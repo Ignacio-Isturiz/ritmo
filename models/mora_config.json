@@ -1,0 +1,32 @@
+{
+  "variables": [
+    "n_vencidas_sin_pago",
+    "tasa_mora_conocida",
+    "dias_retraso_ultimo_pago",
+    "intereses_mora_en_factura",
+    "log_valor",
+    "cambio_valor"
+  ],
+  "conjunto": "historial_pago+factura",
+  "C": 0.1,
+  "peso_clases": "ninguno",
+  "umbral": 0.1482,
+  "regla_simple": "tasa_mora_conocida>=0.5",
+  "subconjuntos_test": [
+    "todos",
+    "sin_H15"
+  ],
+  "criterio_seleccion": "max PR-AUC en val; umbral = max F1 en val",
+  "val": {
+    "n": 65,
+    "moras": 18,
+    "precision": 0.42424242424242425,
+    "recall": 0.7777777777777778,
+    "alertas": 33,
+    "pr_auc": 0.549116377749813,
+    "brier": 0.19417580481353883,
+    "prevalencia": 0.27692307692307694
+  },
+  "huella": "405ecc75dd58c326",
+  "congelado_en": "2026-12-01T13:31:03"
+}

@@ -1,0 +1,22 @@
+name: ritmo
+
+services:
+  backend:
+    build: ./backend
+    environment:
+      RITMO_OUTPUTS_DIR: /data/outputs
+      RITMO_CORS_ORIGINS: '["http://localhost:8080"]'
+    volumes:
+      - ./outputs:/data/outputs:ro   # resultados del notebook, solo lectura
+    ports:
+      - "8000:8000"                  # API y documentación en /docs
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+    restart: unless-stopped

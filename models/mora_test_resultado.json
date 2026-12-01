@@ -1,0 +1,833 @@
+{
+  "huella": "405ecc75dd58c326",
+  "entrenado_con_filas": 165,
+  "evaluado_en": "2026-12-01T13:08:23",
+  "todos": {
+    "modelo": {
+      "n": 86,
+      "moras": 26,
+      "precision": 0.375,
+      "recall": 0.8076923076923077,
+      "alertas": 56,
+      "pr_auc": 0.5777252314971858,
+      "brier": 0.18914088306416674,
+      "prevalencia": 0.3023255813953488
+    },
+    "regla": {
+      "n": 86,
+      "moras": 26,
+      "precision": 0.8333333333333334,
+      "recall": 0.38461538461538464,
+      "alertas": 12,
+      "pr_auc": 0.5065593321407276,
+      "brier": 0.20930232558139536,
+      "prevalencia": 0.3023255813953488
+    },
+    "dif_pr_auc_ic90": [
+      -0.002073817765758087,
+      0.19285365651921596
+    ]
+  },
+  "sin_H15": {
+    "modelo": {
+      "n": 84,
+      "moras": 24,
+      "precision": 0.35185185185185186,
+      "recall": 0.7916666666666666,
+      "alertas": 54,
+      "pr_auc": 0.5298707363897951,
+      "brier": 0.18925231772562545,
+      "prevalencia": 0.2857142857142857
+    },
+    "regla": {
+      "n": 84,
+      "moras": 24,
+      "precision": 0.8,
+      "recall": 0.3333333333333333,
+      "alertas": 10,
+      "pr_auc": 0.4571428571428572,
+      "brier": 0.21428571428571427,
+      "prevalencia": 0.2857142857142857
+    },
+    "dif_pr_auc_ic90": [
+      -0.01135900003166636,
+      0.21027221678400532
+    ]
+  },
+  "predicciones": [
+    {
+      "bill_key": "H01_20260408",
+      "id_service": "H01",
+      "date": "2026-04-08",
+      "mora": 0,
+      "prob": 0.31402315164498845,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H01_20260511",
+      "id_service": "H01",
+      "date": "2026-05-11",
+      "mora": 1,
+      "prob": 0.28099404222618,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H01_20260612",
+      "id_service": "H01",
+      "date": "2026-06-12",
+      "mora": 0,
+      "prob": 0.2380555724664705,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H01_20260710",
+      "id_service": "H01",
+      "date": "2026-07-10",
+      "mora": 0,
+      "prob": 0.2719040501261521,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H02_20260408",
+      "id_service": "H02",
+      "date": "2026-04-08",
+      "mora": 1,
+      "prob": 0.4369142793377823,
+      "pred_modelo": 1,
+      "pred_regla": 1
+    },
+    {
+      "bill_key": "H02_20260511",
+      "id_service": "H02",
+      "date": "2026-05-11",
+      "mora": 1,
+      "prob": 0.4773512363441878,
+      "pred_modelo": 1,
+      "pred_regla": 1
+    },
+    {
+      "bill_key": "H02_20260612",
+      "id_service": "H02",
+      "date": "2026-06-12",
+      "mora": 1,
+      "prob": 0.5019568005938959,
+      "pred_modelo": 1,
+      "pred_regla": 1
+    },
+    {
+      "bill_key": "H02_20260710",
+      "id_service": "H02",
+      "date": "2026-07-10",
+      "mora": 0,
+      "prob": 0.6362596851832963,
+      "pred_modelo": 1,
+      "pred_regla": 1
+    },
+    {
+      "bill_key": "H03_20260408",
+      "id_service": "H03",
+      "date": "2026-04-08",
+      "mora": 1,
+      "prob": 0.2244194126020475,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H03_20260511",
+      "id_service": "H03",
+      "date": "2026-05-11",
+      "mora": 1,
+      "prob": 0.24157871287509394,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H03_20260612",
+      "id_service": "H03",
+      "date": "2026-06-12",
+      "mora": 0,
+      "prob": 0.22881293272191164,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H03_20260710",
+      "id_service": "H03",
+      "date": "2026-07-10",
+      "mora": 0,
+      "prob": 0.23569748169847857,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H04_20260408",
+      "id_service": "H04",
+      "date": "2026-04-08",
+      "mora": 1,
+      "prob": 0.11476070948020384,
+      "pred_modelo": 0,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H04_20260511",
+      "id_service": "H04",
+      "date": "2026-05-11",
+      "mora": 1,
+      "prob": 0.18062006122631424,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H04_20260612",
+      "id_service": "H04",
+      "date": "2026-06-12",
+      "mora": 0,
+      "prob": 0.22894682797561816,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H04_20260710",
+      "id_service": "H04",
+      "date": "2026-07-10",
+      "mora": 0,
+      "prob": 0.3367490577121791,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H05_20260408",
+      "id_service": "H05",
+      "date": "2026-04-08",
+      "mora": 0,
+      "prob": 0.12985204287417787,
+      "pred_modelo": 0,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H05_20260511",
+      "id_service": "H05",
+      "date": "2026-05-11",
+      "mora": 0,
+      "prob": 0.2044758330566961,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H05_20260612",
+      "id_service": "H05",
+      "date": "2026-06-12",
+      "mora": 0,
+      "prob": 0.11954734810787156,
+      "pred_modelo": 0,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H05_20260708",
+      "id_service": "H05",
+      "date": "2026-07-08",
+      "mora": 0,
+      "prob": 0.11984196643072635,
+      "pred_modelo": 0,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H06_20260408",
+      "id_service": "H06",
+      "date": "2026-04-08",
+      "mora": 0,
+      "prob": 0.245132124007923,
+      "pred_modelo": 1,
+      "pred_regla": 1
+    },
+    {
+      "bill_key": "H06_20260509",
+      "id_service": "H06",
+      "date": "2026-05-09",
+      "mora": 1,
+      "prob": 0.16655827599361828,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H06_20260612",
+      "id_service": "H06",
+      "date": "2026-06-12",
+      "mora": 0,
+      "prob": 0.1966486213936559,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H06_20260717",
+      "id_service": "H06",
+      "date": "2026-07-17",
+      "mora": 0,
+      "prob": 0.311047541129832,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H07_20260408",
+      "id_service": "H07",
+      "date": "2026-04-08",
+      "mora": 0,
+      "prob": 0.1510157672547197,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H07_20260509",
+      "id_service": "H07",
+      "date": "2026-05-09",
+      "mora": 0,
+      "prob": 0.1417022596261102,
+      "pred_modelo": 0,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H07_20260612",
+      "id_service": "H07",
+      "date": "2026-06-12",
+      "mora": 0,
+      "prob": 0.15061576270977514,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H07_20260710",
+      "id_service": "H07",
+      "date": "2026-07-10",
+      "mora": 0,
+      "prob": 0.14066982814790166,
+      "pred_modelo": 0,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H08_20260408",
+      "id_service": "H08",
+      "date": "2026-04-08",
+      "mora": 0,
+      "prob": 0.1743541026266919,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H08_20260509",
+      "id_service": "H08",
+      "date": "2026-05-09",
+      "mora": 1,
+      "prob": 0.16589064748633528,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H08_20260624",
+      "id_service": "H08",
+      "date": "2026-06-24",
+      "mora": 0,
+      "prob": 0.2595895898694425,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H08_20260710",
+      "id_service": "H08",
+      "date": "2026-07-10",
+      "mora": 0,
+      "prob": 0.2959908349333415,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H09_20260408",
+      "id_service": "H09",
+      "date": "2026-04-08",
+      "mora": 0,
+      "prob": 0.18456645933745547,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H09_20260509",
+      "id_service": "H09",
+      "date": "2026-05-09",
+      "mora": 0,
+      "prob": 0.152893578449448,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H09_20260612",
+      "id_service": "H09",
+      "date": "2026-06-12",
+      "mora": 0,
+      "prob": 0.1078754035676886,
+      "pred_modelo": 0,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H09_20260710",
+      "id_service": "H09",
+      "date": "2026-07-10",
+      "mora": 1,
+      "prob": 0.12074173393848536,
+      "pred_modelo": 0,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H10_20260408",
+      "id_service": "H10",
+      "date": "2026-04-08",
+      "mora": 0,
+      "prob": 0.21373480027186761,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H10_20260509",
+      "id_service": "H10",
+      "date": "2026-05-09",
+      "mora": 0,
+      "prob": 0.10961785757567097,
+      "pred_modelo": 0,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H10_20260624",
+      "id_service": "H10",
+      "date": "2026-06-24",
+      "mora": 0,
+      "prob": 0.2101554973423978,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H10_20260710",
+      "id_service": "H10",
+      "date": "2026-07-10",
+      "mora": 0,
+      "prob": 0.1511978216433402,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H11_20260408",
+      "id_service": "H11",
+      "date": "2026-04-08",
+      "mora": 0,
+      "prob": 0.18277019046717305,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H11_20260513",
+      "id_service": "H11",
+      "date": "2026-05-13",
+      "mora": 0,
+      "prob": 0.22347241949492166,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H11_20260624",
+      "id_service": "H11",
+      "date": "2026-06-24",
+      "mora": 0,
+      "prob": 0.1927348667615566,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H11_20260710",
+      "id_service": "H11",
+      "date": "2026-07-10",
+      "mora": 0,
+      "prob": 0.1883505085743606,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H12_20260408",
+      "id_service": "H12",
+      "date": "2026-04-08",
+      "mora": 0,
+      "prob": 0.1926220539514151,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H12_20260509",
+      "id_service": "H12",
+      "date": "2026-05-09",
+      "mora": 0,
+      "prob": 0.12385400676758793,
+      "pred_modelo": 0,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H12_20260624",
+      "id_service": "H12",
+      "date": "2026-06-24",
+      "mora": 0,
+      "prob": 0.14050251559978663,
+      "pred_modelo": 0,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H12_20260717",
+      "id_service": "H12",
+      "date": "2026-07-17",
+      "mora": 0,
+      "prob": 0.2248377909900051,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H13_20260408",
+      "id_service": "H13",
+      "date": "2026-04-08",
+      "mora": 0,
+      "prob": 0.1517948016206969,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H13_20260509",
+      "id_service": "H13",
+      "date": "2026-05-09",
+      "mora": 0,
+      "prob": 0.12193905788382144,
+      "pred_modelo": 0,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H13_20260624",
+      "id_service": "H13",
+      "date": "2026-06-24",
+      "mora": 0,
+      "prob": 0.15582570808111393,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H13_20260710",
+      "id_service": "H13",
+      "date": "2026-07-10",
+      "mora": 0,
+      "prob": 0.1434293970788865,
+      "pred_modelo": 0,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H14_20260408",
+      "id_service": "H14",
+      "date": "2026-04-08",
+      "mora": 0,
+      "prob": 0.13011632570114004,
+      "pred_modelo": 0,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H14_20260509",
+      "id_service": "H14",
+      "date": "2026-05-09",
+      "mora": 0,
+      "prob": 0.1273241229903902,
+      "pred_modelo": 0,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H14_20260612",
+      "id_service": "H14",
+      "date": "2026-06-12",
+      "mora": 0,
+      "prob": 0.1108425785701276,
+      "pred_modelo": 0,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H14_20260710",
+      "id_service": "H14",
+      "date": "2026-07-10",
+      "mora": 0,
+      "prob": 0.11647098368660717,
+      "pred_modelo": 0,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H15_20260413",
+      "id_service": "H15",
+      "date": "2026-04-13",
+      "mora": 1,
+      "prob": 0.5461001374051341,
+      "pred_modelo": 1,
+      "pred_regla": 1
+    },
+    {
+      "bill_key": "H15_20260514",
+      "id_service": "H15",
+      "date": "2026-05-14",
+      "mora": 1,
+      "prob": 0.5963960241744855,
+      "pred_modelo": 1,
+      "pred_regla": 1
+    },
+    {
+      "bill_key": "H16_20260408",
+      "id_service": "H16",
+      "date": "2026-04-08",
+      "mora": 1,
+      "prob": 0.30624000253042233,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H16_20260513",
+      "id_service": "H16",
+      "date": "2026-05-13",
+      "mora": 1,
+      "prob": 0.39088231840987514,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H16_20260612",
+      "id_service": "H16",
+      "date": "2026-06-12",
+      "mora": 1,
+      "prob": 0.32285503468039023,
+      "pred_modelo": 1,
+      "pred_regla": 1
+    },
+    {
+      "bill_key": "H16_20260710",
+      "id_service": "H16",
+      "date": "2026-07-10",
+      "mora": 1,
+      "prob": 0.4704025720831352,
+      "pred_modelo": 1,
+      "pred_regla": 1
+    },
+    {
+      "bill_key": "H17_20260408",
+      "id_service": "H17",
+      "date": "2026-04-08",
+      "mora": 0,
+      "prob": 0.1301736553942396,
+      "pred_modelo": 0,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H17_20260509",
+      "id_service": "H17",
+      "date": "2026-05-09",
+      "mora": 0,
+      "prob": 0.1799812723243463,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H17_20260624",
+      "id_service": "H17",
+      "date": "2026-06-24",
+      "mora": 0,
+      "prob": 0.23726806645061999,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H17_20260710",
+      "id_service": "H17",
+      "date": "2026-07-10",
+      "mora": 0,
+      "prob": 0.16769200896274758,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H18_20260408",
+      "id_service": "H18",
+      "date": "2026-04-08",
+      "mora": 0,
+      "prob": 0.13688488002547355,
+      "pred_modelo": 0,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H18_20260509",
+      "id_service": "H18",
+      "date": "2026-05-09",
+      "mora": 0,
+      "prob": 0.11547561672582358,
+      "pred_modelo": 0,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H18_20260612",
+      "id_service": "H18",
+      "date": "2026-06-12",
+      "mora": 0,
+      "prob": 0.11204881229162848,
+      "pred_modelo": 0,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H18_20260710",
+      "id_service": "H18",
+      "date": "2026-07-10",
+      "mora": 0,
+      "prob": 0.10789809025291443,
+      "pred_modelo": 0,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H19_20260408",
+      "id_service": "H19",
+      "date": "2026-04-08",
+      "mora": 0,
+      "prob": 0.14408051566712127,
+      "pred_modelo": 0,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H19_20260509",
+      "id_service": "H19",
+      "date": "2026-05-09",
+      "mora": 1,
+      "prob": 0.09621418278761346,
+      "pred_modelo": 0,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H19_20260612",
+      "id_service": "H19",
+      "date": "2026-06-12",
+      "mora": 1,
+      "prob": 0.11462536631733397,
+      "pred_modelo": 0,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H19_20260710",
+      "id_service": "H19",
+      "date": "2026-07-10",
+      "mora": 0,
+      "prob": 0.21714323714533706,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H20_20260408",
+      "id_service": "H20",
+      "date": "2026-04-08",
+      "mora": 0,
+      "prob": 0.17805212715243895,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H20_20260509",
+      "id_service": "H20",
+      "date": "2026-05-09",
+      "mora": 0,
+      "prob": 0.12657130252564247,
+      "pred_modelo": 0,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H20_20260612",
+      "id_service": "H20",
+      "date": "2026-06-12",
+      "mora": 0,
+      "prob": 0.1054122099150629,
+      "pred_modelo": 0,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H20_20260710",
+      "id_service": "H20",
+      "date": "2026-07-10",
+      "mora": 0,
+      "prob": 0.10862319672350462,
+      "pred_modelo": 0,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H21_20260408",
+      "id_service": "H21",
+      "date": "2026-04-08",
+      "mora": 1,
+      "prob": 0.09703639836024879,
+      "pred_modelo": 0,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H21_20260511",
+      "id_service": "H21",
+      "date": "2026-05-11",
+      "mora": 1,
+      "prob": 0.1665303675702439,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H21_20260612",
+      "id_service": "H21",
+      "date": "2026-06-12",
+      "mora": 0,
+      "prob": 0.14627996425262052,
+      "pred_modelo": 0,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H21_20260710",
+      "id_service": "H21",
+      "date": "2026-07-10",
+      "mora": 1,
+      "prob": 0.15920431234904384,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H22_20260408",
+      "id_service": "H22",
+      "date": "2026-04-08",
+      "mora": 1,
+      "prob": 0.23249120187437683,
+      "pred_modelo": 1,
+      "pred_regla": 0
+    },
+    {
+      "bill_key": "H22_20260513",
+      "id_service": "H22",
+      "date": "2026-05-13",
+      "mora": 1,
+      "prob": 0.27020706265499134,
+      "pred_modelo": 1,
+      "pred_regla": 1
+    },
+    {
+      "bill_key": "H22_20260612",
+      "id_service": "H22",
+      "date": "2026-06-12",
+      "mora": 1,
+      "prob": 0.26473798342379734,
+      "pred_modelo": 1,
+      "pred_regla": 1
+    },
+    {
+      "bill_key": "H22_20260710",
+      "id_service": "H22",
+      "date": "2026-07-10",
+      "mora": 1,
+      "prob": 0.5001275139255239,
+      "pred_modelo": 1,
+      "pred_regla": 1
+    }
+  ]
+}
