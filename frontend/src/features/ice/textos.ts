@@ -1,0 +1,85 @@
+/** Textos de la nota, armados con las cifras del notebook. Tono: claro, honesto y cercano. */
+import { PESOS_ICE, TEXTO_PUNTA } from '../../domain/catalogo';
+import { num, pct } from '../../domain/formato';
+import { pesosEnergia } from '../../domain/ice';
+import type { ClaveSub, HogarCliente, Subindices } from '../../domain/types';
+
+export interface TextoSub {
+  clave: ClaveSub;
+  nombre: string;
+  peso: number;
+  valor: number | null;
+  /** Frase corta (Inicio). */
+  corto: string;
+  /** Explicación con la cifra (Mi nota). */
+  detalle: string;
+  subir: string;
+}
+
+type Datos = Pick<
+  HogarCliente,
+  'pctPermanente' | 'permanenteKw' | 'pctPunta' | 'kwhDia' | 'reactivaPorKwh' | 'inyecta'
+> & {
+  sub: Partial<Subindices>;
+};
+
+const NO_EVALUABLE = 'No se puede medir: tus paneles tapan el consumo real de día.';
+
+function textos(h: Datos): Record<ClaveSub, Pick<TextoSub, 'corto' | 'detalle' | 'subir'>> {
+  const reactiva = h.reactivaPorKwh ?? 0;
+  return {
+    permanente: {
+      corto: `${pct(h.pctPermanente)} de tu consumo es permanente`,
+      detalle:
+        h.sub.permanente === null
+          ? NO_EVALUABLE
+          : `El ${pct(h.pctPermanente)} de lo que gastas es permanente: ${num(h.permanenteKw, 2)} kW aunque nadie use nada.`,
+      subir: 'desconecta de noche lo que queda en espera.',
+    },
+    punta: {
+      corto: `${pct(h.pctPunta)} de tu energía, de ${TEXTO_PUNTA}`,
+      detalle: `El ${pct(h.pctPunta)} de tu energía se va entre ${TEXTO_PUNTA}, la hora más cara.`,
+      subir: 'usa lo de alta potencia antes de las 6 p. m.',
+    },
+    intensidad: {
+      corto: `${num(h.kwhDia, 1)} kWh por día`,
+      detalle: `Usas ${num(h.kwhDia, 1)} kWh por día. Más kWh es más exposición al precio de la energía.`,
+      subir: 'recorta un poco el consumo que sí controlas.',
+    },
+    reactiva: {
+      corto: reactiva >= 0.45 ? 'Reactiva alta en algunas horas' : 'Poca reactiva',
+      detalle: `${num(reactiva, 2)} kVArh de energía reactiva por cada kWh: la que toman algunos equipos con motor.`,
+      subir: 'revisa que los motores tengan mantenimiento.',
+    },
+    pago: {
+      corto: 'Historial de pagos',
+      detalle: 'Sale de la probabilidad de mora del modelo del notebook.',
+      subir: 'acompañar con opciones de pago.',
+    },
+  };
+}
+
+/** Subíndices con su texto. `sinPago` deja solo las 4 partes de energía (lo que ve el cliente). */
+export function textosSubindices(h: Datos, sinPago = true): TextoSub[] {
+  const t = textos(h);
+  const partes = sinPago ? pesosEnergia() : PESOS_ICE;
+  return partes.map((p) => ({
+    clave: p.clave,
+    nombre: p.nombre,
+    peso: p.peso,
+    valor: h.sub[p.clave] ?? null,
+    ...t[p.clave],
+  }));
+}
+
+/** El subíndice que más resta: mayor (100 − valor) × peso. */
+export function loQueMasBaja(subs: TextoSub[]): TextoSub {
+  const resta = (x: TextoSub) => (x.valor === null ? 0 : (100 - x.valor) * x.peso);
+  return [...subs].sort((a, b) => resta(b) - resta(a))[0];
+}
+
+export function colorSub(v: number | null): string {
+  if (v === null) return 'var(--gray)';
+  return v < 50 ? 'var(--orange)' : 'var(--green)';
+}
+export const valorSub = (v: number | null) => (v === null ? 's/d' : String(Math.round(v)));

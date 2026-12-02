@@ -1,0 +1,61 @@
+.lineas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.linea {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) auto;
+  gap: 4px 14px;
+  align-items: start;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.cuadro {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  margin-top: 4px;
+}
+.monto {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-24);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 1023px) {
+  .monto {
+    font-size: var(--fs-15);
+  }
+  .linea {
+    padding: 10px 0;
+  }
+}
+.dosCifras {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.botones {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.facturas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.factura {
+  background: var(--white);
+  border-radius: var(--r-surface);
+  padding: 16px 18px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  align-items: center;
+}

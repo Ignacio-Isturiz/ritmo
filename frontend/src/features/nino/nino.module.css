@@ -1,0 +1,41 @@
+.pasos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 1024px) {
+  .pasos {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.card {
+  padding: 10px 22px;
+}
+.paso {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.num {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--r-inner);
+  display: grid;
+  place-items: center;
+  background: var(--lime);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+.numOscuro {
+  background: var(--ink);
+  color: var(--white);
+}
+.texto {
+  display: flex;
+  flex-direction: column;
+}
