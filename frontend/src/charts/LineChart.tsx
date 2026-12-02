@@ -101,7 +101,7 @@ export function LineChart({
 
 /** En pantallas angostas: primera, la del medio y última. */
 export function reducirEje(eje: EtiquetaEje[]): EtiquetaEje[] {
-  return [eje[0], eje[Math.floor(eje.length / 2)], eje[eje.length - 1]];
+  return [eje[0], eje[Math.floor(eje.length / 2)], eje.at(-1)!];
 }
 
 export const EJE_24H: EtiquetaEje[] = [
@@ -117,6 +117,20 @@ export const EJE_24H_CORTO: EtiquetaEje[] = [
   { indice: 23, texto: '11 p. m.' },
 ];
 
+function MarcaLeyenda({
+  tipo,
+  color,
+}: {
+  tipo?: 'linea' | 'discontinua' | 'punto' | 'cuadro';
+  color: string;
+}) {
+  if (tipo === 'punto') return <span className={s.punto} style={{ background: color }} />;
+  if (tipo === 'cuadro') return <span className={s.cuadro} style={{ background: color }} />;
+  return (
+    <span className={`${s.marcaLinea} ${tipo === 'discontinua' ? s.marcaLineaDash : ''}`} style={{ color }} />
+  );
+}
+
 export function Leyenda({
   items,
 }: {
@@ -126,16 +140,7 @@ export function Leyenda({
     <div className={s.leyenda}>
       {items.map((it) => (
         <span key={it.texto}>
-          {it.tipo === 'punto' ? (
-            <span className={s.punto} style={{ background: it.color }} />
-          ) : it.tipo === 'cuadro' ? (
-            <span className={s.cuadro} style={{ background: it.color }} />
-          ) : (
-            <span
-              className={`${s.marcaLinea} ${it.tipo === 'discontinua' ? s.marcaLineaDash : ''}`}
-              style={{ color: it.color }}
-            />
-          )}
+          <MarcaLeyenda tipo={it.tipo} color={it.color} />
           {it.texto}
         </span>
       ))}

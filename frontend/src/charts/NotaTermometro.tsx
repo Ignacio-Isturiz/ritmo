@@ -2,6 +2,11 @@
  * Termómetro de marcas de la nota: 21 marcas de 0 a 100, la del hogar en cítrico y la referencia de
  * hogares similares con línea discontinua.
  */
+function colorMarca(m: number, esTu: boolean, valor: number): string {
+  if (esTu) return '#7AD400';
+  return m < valor ? '#007934' : '#D9DED3';
+}
+
 export function NotaTermometro({
   valor,
   referencia,
@@ -18,13 +23,15 @@ export function NotaTermometro({
   const y = (v: number) => B - (v / 100) * (B - T);
   const marcas = Array.from({ length: 21 }, (_, i) => i * 5);
   const tu = Math.round(valor / 5) * 5;
+  const comparacion = referencia == null ? '' : `. ${refTexto}: ${referencia}`;
+  const etiqueta = `Tu nota: ${valor} de 100${comparacion}.`;
   return (
     <svg
       viewBox={`0 0 200 ${alto}`}
       width="100%"
       height={alto}
       role="img"
-      aria-label={`Tu nota: ${valor} de 100${referencia != null ? `. ${refTexto}: ${referencia}` : ''}.`}
+      aria-label={etiqueta}
       style={{ maxWidth: 260, display: 'block' }}
     >
       {marcas.map((m) => {
@@ -36,7 +43,7 @@ export function NotaTermometro({
             x2={esTu ? 34 : 22}
             y1={y(m)}
             y2={y(m)}
-            stroke={esTu ? '#7AD400' : m < valor ? '#007934' : '#D9DED3'}
+            stroke={colorMarca(m, esTu, valor)}
             strokeWidth={esTu ? 7 : 3}
             strokeLinecap="round"
           />

@@ -3,14 +3,17 @@ import CargaBase from '../assets/glifos/carga-base.svg?react';
 import Iluminacion from '../assets/glifos/iluminacion-tv.svg?react';
 import Motores from '../assets/glifos/motores.svg?react';
 import Solar from '../assets/glifos/solar.svg?react';
+import Consumo from '../assets/iconos/consumo.svg?react';
 import s from './ui.module.css';
 
+/** `punta` usa el glifo «subida al anochecer»; `consumo` es el ícono de barras (no hay glifo de día). */
 const GLIFOS = {
   base: CargaBase,
   potencia: AltaPotencia,
   motores: Motores,
-  iluminacion: Iluminacion,
+  punta: Iluminacion,
   solar: Solar,
+  consumo: Consumo,
 };
 export type GlyphName = keyof typeof GLIFOS;
 
@@ -23,7 +26,11 @@ export function Glyph({ name, color, size = 'md' }: { name: GlyphName; color: st
       style={{ color, background: `${color}14` }}
       aria-hidden="true"
     >
-      <G width={size === 'sm' ? 28 : 40} height={size === 'sm' ? 14 : 20} />
+      {name === 'consumo' ? (
+        <G width={size === 'sm' ? 18 : 22} height={size === 'sm' ? 18 : 22} />
+      ) : (
+        <G width={size === 'sm' ? 28 : 40} height={size === 'sm' ? 14 : 20} />
+      )}
     </span>
   );
 }
