@@ -1,25 +1,23 @@
 # 012 · Supuestos de ahorro, El Niño y riesgo por alza
 
-**Contexto.** Los ahorros son estimaciones. Deben poder explicarse y estar siempre visibles.
+**Contexto.** Los ahorros son estimaciones. Deben poder explicarse, estar siempre visibles y ser los mismos que usa el notebook.
 
-**Decisión.** Los supuestos viven en `scripts/build-data.ts`, se publican en `sistema.json` y se muestran en las pantallas.
+**Decisión.** Todos los supuestos vienen de `pipeline/supuestos.py` (escenario medio) y se publican en `sistema.json`:
 
-Ahorro por paso del plan:
+- **Horas punta:** 18, 19 y 20 h, es decir, de 6 a 9 p. m.
+- **Conducta:** −5 % del consumo que no es permanente (acción sin compra del plan).
+- **Eficiencia energética:** −20 % de la carga permanente.
+- **Mover consumo:** Solar comunitaria y Solar + Baterías sacan el 10 % del consumo en punta y lo pasan a la madrugada (0 a 5 h). Mover no ahorra energía.
+- **Adopción:** 10 %, 25 % y 50 % según el escenario. Alza de tarifa: +5 %, +15 % y +30 %.
+- **Riesgo por alza:** un hogar está en riesgo si su factura con el alza supera la mayor factura que ya pagó a tiempo. Riesgo agravado si además su probabilidad de mora supera el umbral del modelo.
 
-- **Desconectar lo que queda en espera:** −20 % del consumo permanente.
-- **Eficiencia energética:** otro −20 % del consumo permanente.
-- **Alta potencia antes de las 6 p. m.:** −15 % de la demanda en punta. Ese consumo se mueve, no se ahorra.
-- **Solar comunitaria o baterías:** 30 % del consumo en punta.
-- **Solar:** 50 % del consumo de 9 a. m. a 5 p. m.
-- **EPM a tu puerta** (solo con pista de motores de confianza alta): −50 % de la reactiva en exceso, en pesos.
-- **Prepago:** con 2 o más facturas con mora abiertas.
+Lo que agrega el front, documentado en pantalla:
 
-Nota, riesgo y prioridad:
+- **Pesos del plan:** kWh del notebook × tarifa de energía activa del último recibo. El notebook usa la tarifa con el alza de El Niño; el cliente ve su tarifa actual.
+- **Extrapolación del simulador EPM:** efecto por hogar que participa = resultado del escenario medio ÷ (adopción × 22). Luego × participación × hogares elegidos. Con 25 % y 22 hogares da exactamente el resultado del notebook. Para 100.000 o 1.000.000 de hogares es una extrapolación lineal e ilustrativa.
+- **Riesgo con plan:** el consumo baja en el ahorro del plan; se usa la misma regla del notebook.
+- **Prioridad:** 60 % ahorro del plan + 40 % probabilidad de mora, ambos escalados de 0 a 1. La lista muestra los 8 primeros.
 
-- **Nota con plan:** se recalcula el ICE con el hogar mejorado y se limita a +15 puntos, porque el ICE es relativo entre los 22 hogares.
-- **Riesgo por alza:** la probabilidad de mora sube 1,5 veces el porcentaje de alza. Con plan, el ahorro compensa el alza en la factura (hasta 35 %). Un hogar está en riesgo desde 30 %.
-- **Prioridad:** 60 % ahorro posible + 40 % probabilidad de mora, ambos escalados de 0 a 1. La lista muestra los 8 primeros.
+**Alternativas.** Supuestos propios del front: se separarían del notebook.
 
-**Alternativas.** Supuestos escondidos dentro de los componentes.
-
-**Consecuencias.** Cualquier cambio se hace en un solo lugar y se ve en el simulador, el informe y el chat.
+**Consecuencias.** Si el equipo cambia un supuesto en `pipeline/supuestos.py` y vuelve a correr el notebook, basta con `npm run datos` para que la app lo refleje.

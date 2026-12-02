@@ -13,13 +13,13 @@ npm run dev        # http://localhost:5173
 
 Otros comandos:
 
-| Comando                                  | Qué hace                                          |
-| ---------------------------------------- | ------------------------------------------------- |
-| `npm run build`                          | Revisa tipos y genera `dist/`                     |
-| `npm test`                               | Pruebas con Vitest y Testing Library              |
-| `npm run lint`                           | ESLint con reglas de accesibilidad (`jsx-a11y`)   |
-| `npm run format`                         | Prettier                                          |
-| `npm run datos -- <carpeta-con-los-csv>` | Regenera `src/data/*.json` desde los CSV del reto |
+| Comando                                  | Qué hace                                                                              |
+| ---------------------------------------- | ------------------------------------------------------------------------------------- |
+| `npm run build`                          | Revisa tipos y genera `dist/`                                                         |
+| `npm test`                               | Pruebas con Vitest y Testing Library                                                  |
+| `npm run lint`                           | ESLint con reglas de accesibilidad (`jsx-a11y`)                                       |
+| `npm run format`                         | Prettier                                                                              |
+| `npm run datos -- <carpeta-con-los-csv>` | Regenera `src/data/*.json` con las salidas del notebook y los descriptivos de los CSV |
 
 Con Docker, desde la raíz del repositorio: `docker compose up --build` y abrir http://localhost:8080.
 
@@ -52,15 +52,20 @@ scripts/        build-data.ts: ETL de CSV a JSON
 docs/           decisiones (ADR) y pendientes de diseño
 ```
 
-## Dónde reemplazar los datos
+## De dónde salen los datos
 
-1. **Con los CSV del reto:** pon `consumos.csv`, `facturas.csv`, `cuentas.csv`, `dias_mora.csv`, `fecha_pago.csv` y `portafolio.csv` en una carpeta y corre:
-   ```bash
-   npm run datos -- ../data/raw
-   ```
-   Si existe `../outputs/tabla_ice.csv`, la probabilidad de mora sale del modelo del notebook (`prob_mora_final`). Si no, se estima con el historial de pagos. Para otra ruta, agrega `--mora <archivo>`.
-2. **Con el modelo real del equipo:** genera `src/data/hogares.json`, `sistema.json` y `portafolio.json` con la forma de `src/domain/types.ts`. Ningún componente lee los JSON directo: todo pasa por `src/services/`.
-3. **Con un back:** cambia solo `src/services/datos.ts` (y aplica el filtro del rol Cliente en el servidor, ver ADR 006).
+El análisis es el del notebook del equipo (`notebooks/` + `pipeline/` → `outputs/`). Esta app no lo recalcula:
+
+- **Del notebook:** ICE y subíndices, segmentos, pistas NILM, probabilidad de mora, receta de productos, plan El Niño, impacto y riesgo por alza. Se lee de `outputs/`, `models/mora_config.json` y `pipeline/supuestos.py`.
+- **De los CSV del reto, solo lo descriptivo:** perfil de 24 h, semana típica, consumo mes a mes, recibos y pagos.
+
+Para regenerar `src/data/*.json` después de correr el notebook:
+
+```bash
+npm run datos -- <carpeta-con-los-csv-del-reto>
+```
+
+El script valida los archivos y falla con un mensaje claro si falta alguno o si cambió su formato. Los componentes no leen los JSON directo: todo pasa por `src/services/`. Para conectar un back, cambia solo `src/services/datos.ts` y aplica el filtro del rol Cliente en el servidor (ADR 006).
 
 ## Reglas del reto que aplica el código
 
@@ -79,7 +84,7 @@ En [`docs/decisiones/`](docs/decisiones/):
 - 004 Gráficos en SVG propio
 - 005 Sin estado global
 - 006 Rol en la capa de servicios
-- 007 Cálculos fuera del front
+- 007 El análisis viene del notebook
 - 008 Chat determinista
 - 009 Una sola navegación
 - 010 PDF con impresión
