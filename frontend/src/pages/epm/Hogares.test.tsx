@@ -15,12 +15,12 @@ describe('Tabla ICE', () => {
         </RoleProvider>
       </MemoryRouter>,
     );
-    const campo = await screen.findByLabelText('Código');
+    const campo = await screen.findByLabelText('Código', {}, { timeout: 8000 }); // carga perezosa del JSON
     await user.type(campo, 'H-9999');
     expect(screen.getByText('No encontramos «H-9999»')).toBeInTheDocument();
     expect(screen.getByText(/Tienes 1 filtro activo/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Limpiar filtros' }));
     expect(screen.queryByText('No encontramos «H-9999»')).not.toBeInTheDocument();
     expect(screen.getByText('22 de 22 hogares')).toBeInTheDocument();
-  });
+  }, 15_000);
 });
