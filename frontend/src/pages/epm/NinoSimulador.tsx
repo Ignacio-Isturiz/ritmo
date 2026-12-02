@@ -3,9 +3,16 @@ import { ConDatos } from '../../app/Estados';
 import { Pagina } from '../../app/Pagina';
 import { TABS } from '../../config/tabs';
 import { num, pct } from '../../domain/formato';
-import { ENTRADA_NINO_INICIAL, ESCALAS, simularNino, type EntradaNino } from '../../domain/simuladorNino';
-import type { HogarDatos, Sistema } from '../../domain/types';
-import { aNino, energia, potencia } from '../../features/nino/nino';
+import {
+  ENTRADA_NINO_INICIAL,
+  ESCALAS,
+  simularNino,
+  type EntradaNino,
+  type HogarNino,
+  type ModeloNino,
+} from '../../domain/simuladorNino';
+import type { Sistema } from '../../domain/types';
+import { energia, potencia } from '../../features/nino/nino';
 import { epmService } from '../../services/epmService';
 import { useServicio } from '../../services/useServicio';
 import { Aviso, Card, CardTitle, cx, Segmented, Slider, Stat, TabsRutas, Ticks } from '../../ui';
@@ -37,17 +44,27 @@ function Control({
   );
 }
 
-function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Sistema }) {
+function veredictoDe(e: EntradaNino, r: ReturnType<typeof simularNino>): string {
+  if (r.cumple) return `Con ${pct(e.participacion)} de participación cumples la meta de ${num(e.metaMW)} MW.`;
+  if (r.alcanzable)
+    return `Con ${pct(e.participacion)} no llegas a ${num(e.metaMW)} MW: necesitas ${pct(r.participacionNecesaria)} de participación.`;
+  return `Con ${num(e.escala)} hogares no se llega a ${num(e.metaMW)} MW ni con el 100 % de participación.`;
+}
+
+interface Props {
+  hogares: HogarNino[];
+  modelo: ModeloNino;
+  sistema: Sistema;
+}
+
+function Contenido({ hogares, modelo, sistema }: Props) {
   const [e, setE] = useState<EntradaNino>(ENTRADA_NINO_INICIAL);
   const set = (k: keyof EntradaNino) => (v: number) => setE((x) => ({ ...x, [k]: v }));
-  const r = simularNino(hogares.map(aNino), e, sistema.supuestos);
+  const r = simularNino(hogares, modelo, e);
+  const n = sistema.nino;
   const mw = potencia(r.mw);
   const gwh = energia(r.gwhAnio);
-  const veredicto = r.cumple
-    ? `Con ${pct(e.participacion)} de participación cumples la meta de ${num(e.metaMW)} MW.`
-    : r.alcanzable
-      ? `Con ${pct(e.participacion)} no llegas a ${num(e.metaMW)} MW: necesitas ${pct(r.participacionNecesaria)} de participación.`
-      : `Con ${num(e.escala)} hogares no se llega a ${num(e.metaMW)} MW ni con el 100 % de participación.`;
+  const veredicto = veredictoDe(e, r);
   return (
     <>
       <Card className="solo-pc">
@@ -191,19 +208,18 @@ function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Siste
         </Card>
       </div>
       <Aviso chip="Estimación, no promesa">
-        Cada hogar que participa baja {num(r.kwPorHogar, 3)} kW en punta (
-        {pct(sistema.supuestos.reduccionPunta)} de su demanda) y {num(r.kwhMesPorHogar, 1)} kWh al mes · el
-        alza sube la probabilidad de mora {num(sistema.supuestos.elasticidadMora, 1)} veces su porcentaje ·
-        con el plan, el ahorro compensa el alza en la factura (hasta{' '}
-        {pct(sistema.supuestos.reduccionEfectoMax)}) · en riesgo desde {pct(sistema.supuestos.umbralRiesgo)}{' '}
-        de probabilidad.
+        Del escenario medio del notebook: cada hogar que participa evita {num(modelo.kwPorHogar * 1000, 1)} W
+        en punta y ahorra {num(modelo.kwhAnioPorHogar, 1)} kWh al año ({pct(n.conducta)} del consumo no
+        permanente, Eficiencia quita {pct(n.reduccionPermanente)} de la carga permanente y se mueve{' '}
+        {pct(n.desplazamiento)} de la punta a la madrugada) · más hogares = extrapolación lineal · en riesgo
+        por alza: la factura supera la mayor que el hogar ya pagó a tiempo.
       </Aviso>
     </>
   );
 }
 
 export default function NinoSimulador() {
-  const r = useServicio(() => Promise.all([epmService.hogares(), epmService.sistema()]), []);
+  const r = useServicio(() => epmService.datosNino(), []);
   return (
     <Pagina
       titulo="Impacto ante El Niño"
@@ -211,7 +227,9 @@ export default function NinoSimulador() {
       subtitulo="Simulador para decidir metas y participación"
     >
       <TabsRutas label="El Niño" items={TABS.nino} />
-      <ConDatos r={r}>{([hs, sis]) => <Contenido hogares={hs} sistema={sis} />}</ConDatos>
+      <ConDatos r={r}>
+        {(d) => <Contenido hogares={d.hogares} modelo={d.modelo} sistema={d.sistema} />}
+      </ConDatos>
     </Pagina>
   );
 }

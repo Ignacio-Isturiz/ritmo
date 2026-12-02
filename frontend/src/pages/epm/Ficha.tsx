@@ -4,8 +4,10 @@ import { ConDatos } from '../../app/Estados';
 import { Pagina } from '../../app/Pagina';
 import { EJE_24H, Leyenda, LineChart } from '../../charts/LineChart';
 import { RUTAS } from '../../config/routes';
-import { BANDAS, NIVEL_MORA, PRODUCTOS, SEGMENTOS } from '../../domain/catalogo';
+import { BANDAS, CONFIANZA, NIVEL_MORA, PRODUCTOS } from '../../domain/catalogo';
 import { num, pct, pctSigno, pesos } from '../../domain/formato';
+import { mediana } from '../../domain/ice';
+import { prioridades, TAMANO_LISTA, type Prioridad } from '../../domain/prioridad';
 import type { HogarDatos } from '../../domain/types';
 import { EscenaHogar } from '../../features/hogar/EscenaHogar';
 import { PistaCard } from '../../features/nilm/PistaCard';
@@ -15,7 +17,7 @@ import { Historial } from '../../features/recibo/Historial';
 import { resumenPagos, textoTarde } from '../../features/recibo/recibo';
 import { documentoFichas } from '../../features/reportes/acciones';
 import { useImprimir } from '../../features/reportes/imprimir';
-import { epmService, TAMANO_LISTA } from '../../services/epmService';
+import { epmService } from '../../services/epmService';
 import { useServicio } from '../../services/useServicio';
 import { Button, Card, CardTitle, Chip, Cifra, cx, EmptyState, Icon, Stat, Tabs } from '../../ui';
 import g from '../pages.module.css';
@@ -37,11 +39,12 @@ const ORIGEN: Record<string, { texto: string; to: string }> = {
   reportes: { texto: 'Reportes', to: RUTAS.epm.reportes },
 };
 
-function Resumen({ h, hogares }: { h: HogarDatos; hogares: HogarDatos[] }) {
+function Resumen({ h, hogares, prio }: { h: HogarDatos; hogares: HogarDatos[]; prio: Prioridad }) {
   const prom = hogares.reduce((a, x) => a + x.kwhMes, 0) / hogares.length;
   const dif = h.kwhMes / prom - 1;
-  const enLista = (h.prioridad?.puesto ?? 99) <= TAMANO_LISTA;
-  const razones = h.prioridad?.razones ?? [];
+  const enLista = prio.puesto <= TAMANO_LISTA;
+  const razones = prio.razones;
+  const iceSegmento = mediana(hogares.filter((x) => x.segmento === h.segmento).map((x) => x.ice));
   const titulo = enLista ? 'Por qué está primero' : 'Lo más relevante';
   return (
     <div className={g.grid}>
@@ -55,7 +58,7 @@ function Resumen({ h, hogares }: { h: HogarDatos; hogares: HogarDatos[] }) {
           cabeza={
             <div className={cx(g.entre, 'solo-pc')}>
               <span className="t-56">{h.id}</span>
-              <Chip tono="lime">{SEGMENTOS[h.segmento].nombre}</Chip>
+              <Chip tono="lime">{h.segmentoTexto}</Chip>
             </div>
           }
           pie={
@@ -72,10 +75,10 @@ function Resumen({ h, hogares }: { h: HogarDatos; hogares: HogarDatos[] }) {
             <Stat
               label="ICE"
               nota={
-                <span className="solo-pc">{`${BANDAS[h.banda].nombre} · segmento: ${h.similares.ice}`}</span>
+                <span className="solo-pc">{`${BANDAS[h.banda].nombre} · mediana del segmento: ${num(iceSegmento, 1)}`}</span>
               }
             >
-              <Cifra valor={h.ice} formato={(x) => num(x)} unidad="/100" />
+              <Cifra valor={h.ice} formato={(x) => num(x, 1)} unidad="/100" />
             </Stat>
           </Card>
           <Card className={cx(g.c6, g.m1)}>
@@ -113,7 +116,12 @@ function Resumen({ h, hogares }: { h: HogarDatos; hogares: HogarDatos[] }) {
               }
               nota={<span className="solo-pc">≈ {pesos(h.ahorro.pesosMes)} al mes · estimación</span>}
             >
-              <Cifra valor={h.ahorro.kwhMes} formato={(x) => num(x)} unidad="kWh/mes" color="var(--lime)" />
+              <Cifra
+                valor={h.ahorro.kwhMes}
+                formato={(x) => num(x, 1)}
+                unidad="kWh/mes"
+                color="var(--lime)"
+              />
             </Stat>
           </Card>
           <Card className={cx(g.c12, 'solo-pc')} aria-labelledby="porque">
@@ -145,13 +153,13 @@ function ConsumoPistas({ h }: { h: HogarDatos }) {
         <Leyenda
           items={[
             { texto: h.id, color: '#007934' },
-            { texto: `Su segmento (${SEGMENTOS[h.segmento].nombre})`, color: '#5B615C', tipo: 'discontinua' },
+            { texto: `Su segmento (${h.segmentoTexto})`, color: '#5B615C', tipo: 'discontinua' },
           ]}
         />
         <LineChart
           alto={140}
           eje={EJE_24H}
-          banda={{ desde: 18, hasta: 21 }}
+          banda={{ desde: 18, hasta: 20 }}
           series={[
             { id: 's', valores: h.similares.perfil24, color: '#5B615C', discontinua: true, grosor: 2 },
             { id: 'h', valores: h.perfil24, color: '#007934' },
@@ -174,16 +182,19 @@ function PagosMora({ h }: { h: HogarDatos }) {
     <>
       <div className={g.grid}>
         <Card className={cx(g.c3, g.m1)}>
-          <Stat label="Probabilidad de mora" nota={`Riesgo ${NIVEL_MORA[h.mora.nivel].toLowerCase()}`}>
+          <Stat
+            label="Probabilidad de mora"
+            nota={`Riesgo ${NIVEL_MORA[h.mora.nivel].toLowerCase()} · ICE de pago ${num(h.sub.pago ?? 0)}`}
+          >
             <Cifra valor={h.mora.prob * 100} formato={(x) => `${num(x)} %`} color="var(--orange)" />
           </Stat>
         </Card>
         <Card className={cx(g.c3, g.m1)}>
           <Stat
             label="Facturas con mora"
-            nota={h.mora.maxDias ? `La mayor, de ${h.mora.maxDias} días` : 'Ninguna abierta'}
+            nota={`De ${h.mora.facturasEtiquetadas} etiquetadas por el notebook`}
           >
-            <Cifra valor={h.mora.facturasMora} formato={(x) => num(x)} />
+            <Cifra valor={h.mora.facturasConMora} formato={(x) => num(x)} />
           </Stat>
         </Card>
         <Card className={cx(g.c3, g.m1)}>
@@ -212,6 +223,12 @@ function PagosMora({ h }: { h: HogarDatos }) {
   );
 }
 
+function efectoProducto(x: HogarDatos['productos'][number], tarifa: number): string {
+  if (x.ahorroKwhMes) return `${num(x.ahorroKwhMes, 1)} kWh/mes · ≈ ${pesos(x.ahorroKwhMes * tarifa)}`;
+  if (x.movidoKwhMes) return `${num(x.movidoKwhMes, 1)} kWh/mes fuera de la punta`;
+  return 'Sin estimación de kWh en el notebook';
+}
+
 function ProductosPlan({ h }: { h: HogarDatos }) {
   if (!h.productos.length && !h.plan.length)
     return (
@@ -229,16 +246,11 @@ function ProductosPlan({ h }: { h: HogarDatos }) {
           <Card key={x.id} className={g.c4}>
             <CardTitle>{PRODUCTOS[x.id]}</CardTitle>
             <div className={p.senal}>
-              <span>Señal que lo origina</span>
-              <span className="strong">{x.senal}</span>
+              <span>Señal que lo origina · {CONFIANZA[x.confianza].texto.toLowerCase()}</span>
+              <span>{x.evidencia}</span>
             </div>
-            <p className="muted">{x.porque}</p>
             <span className="strong" style={{ color: 'var(--green)' }}>
-              {x.ahorroKwhMes !== null
-                ? `${num(x.ahorroKwhMes)} kWh/mes · ≈ ${pesos(x.ahorroPesosMes ?? 0)}`
-                : x.ahorroPesosMes !== null
-                  ? `≈ ${pesos(x.ahorroPesosMes)} al mes`
-                  : 'Control del gasto'}
+              {efectoProducto(x, h.tarifa)}
             </span>
           </Card>
         ))}
@@ -262,10 +274,11 @@ function Contenido({ h, hogares }: { h: HogarDatos; hogares: HogarDatos[] }) {
   const { state } = useLocation() as { state: { desde?: string } | null };
   const desde = state?.desde ?? 'hogares';
   const origen = ORIGEN[desde] ?? ORIGEN.hogares;
-  const orden = [...hogares].sort((a, b) => (a.prioridad?.puesto ?? 99) - (b.prioridad?.puesto ?? 99));
-  const i = orden.findIndex((x) => x.id === h.id);
-  const sig = orden[(i + 1) % orden.length];
-  const puesto = h.prioridad?.puesto ?? i + 1;
+  const orden = prioridades(hogares);
+  const i = orden.findIndex((x) => x.hogar.id === h.id);
+  const prio = orden[i];
+  const sig = orden[(i + 1) % orden.length].hogar;
+  const puesto = prio.puesto;
   const enLista = puesto <= TAMANO_LISTA;
   return (
     <>
@@ -289,7 +302,7 @@ function Contenido({ h, hogares }: { h: HogarDatos; hogares: HogarDatos[] }) {
         </div>
       </div>
       <div role="tabpanel" aria-label={PESTANAS.find((x) => x.id === tab)!.label}>
-        {tab === 'resumen' && <Resumen h={h} hogares={hogares} />}
+        {tab === 'resumen' && <Resumen h={h} hogares={hogares} prio={prio} />}
         {tab === 'consumo' && <ConsumoPistas h={h} />}
         {tab === 'pagos' && <PagosMora h={h} />}
         {tab === 'productos' && <ProductosPlan h={h} />}
@@ -311,7 +324,9 @@ export default function Ficha() {
       tituloMovil={`Ficha ${id.toUpperCase()}`}
       volver={{ to: origen.to, texto: origen.texto }}
       subtitulo={
-        h ? `${SEGMENTOS[h.segmento].nombre} · desde Prioridades, Hogares, el Panel o el chat` : undefined
+        h
+          ? `${h.segmentoTexto} · ICE ${num(h.ice, 1)} (puesto ${h.puestoIce} de 22 en el notebook)`
+          : undefined
       }
       accion={
         h ? (

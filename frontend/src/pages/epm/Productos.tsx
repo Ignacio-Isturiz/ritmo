@@ -13,58 +13,63 @@ import g from '../pages.module.css';
 import p from './epm.module.css';
 
 const lista = (ids: string[]) =>
-  ids.length <= 1 ? ids.join('') : `${ids.slice(0, -1).join(', ')} y ${ids[ids.length - 1]}`;
+  ids.length <= 1 ? ids.join('') : `${ids.slice(0, -1).join(', ')} y ${ids.at(-1)}`;
+
+/** La señal que origina el producto: la primera frase de la evidencia del notebook. */
+const senalDe = (evidencia: string) => evidencia.split(/[:;(]/)[0].trim();
+
+interface Efecto {
+  valor: number | null;
+  nota: string;
+}
+
+function efecto(kwh: number, movido: number, tarifa: number): Efecto {
+  if (kwh > 0) return { valor: kwh, nota: `kWh/mes ahorrados · ≈ ${pesos(kwh * tarifa)}` };
+  if (movido > 0) return { valor: movido, nota: 'kWh/mes fuera de la punta' };
+  return { valor: null, nota: 'Sin estimación de kWh en el notebook' };
+}
+
+function mensajeSin(sin: string[]): string {
+  if (!sin.length) return 'Todos los hogares tienen al menos uno.';
+  return `${lista(sin)} no ${sin.length === 1 ? 'tiene' : 'tienen'} ninguno: no hay evidencia suficiente.`;
+}
 
 function Contenido({ hogares, portafolio }: { hogares: HogarDatos[]; portafolio: ProductoPortafolio[] }) {
   const sin = hogares.filter((h) => h.productos.length === 0).map((h) => h.id);
+  const tarifa = hogares.reduce((a, h) => a + h.tarifa, 0) / hogares.length;
   const datos = portafolio.map((prod) => {
     const cands = hogares.filter((h) => h.productos.some((x) => x.id === prod.id));
     const recs = cands.map((h) => h.productos.find((x) => x.id === prod.id)!);
     const kwh = recs.reduce((a, x) => a + (x.ahorroKwhMes ?? 0), 0);
-    const pesosMes = recs.reduce((a, x) => a + (x.ahorroPesosMes ?? 0), 0);
+    const movido = recs.reduce((a, x) => a + (x.movidoKwhMes ?? 0), 0);
     return {
       prod,
       cands,
-      kwh,
-      pesosMes,
-      senal: recs[0]?.senal ?? '—',
-      soloPesos: recs.length > 0 && recs.every((x) => x.ahorroKwhMes === null && x.ahorroPesosMes !== null),
+      efecto: efecto(kwh, movido, tarifa),
+      senal: recs[0] ? senalDe(recs[0].evidencia) : '—',
     };
   });
   return (
     <>
       <Aviso chip="Portafolio" tono="oscuro">
-        Solo los {portafolio.length} productos del reto, máximo 3 por hogar.{' '}
-        {sin.length
-          ? `${lista(sin)} no ${sin.length === 1 ? 'tiene' : 'tienen'} ninguno: su ritmo no muestra una señal clara.`
-          : 'Todos los hogares tienen al menos uno.'}
+        Receta del notebook: solo los {portafolio.length} productos del reto, máximo 3 por hogar.{' '}
+        {mensajeSin(sin)}
       </Aviso>
       <div className={cx(g.grid, 'solo-pc')}>
-        {datos.map(({ prod, cands, kwh, pesosMes, senal, soloPesos }) => (
+        {datos.map(({ prod, cands, efecto: ef, senal }) => (
           <Card key={prod.id} className={cx(g.c4, p.producto)} aria-labelledby={`p-${prod.id}`}>
             <CardTitle id={`p-${prod.id}`}>{PRODUCTOS[prod.id as ProductoId]}</CardTitle>
             <div className={p.prodCifras}>
               <Stat label="Candidatos">
                 <Cifra valor={cands.length} formato={(x) => num(x)} />
               </Stat>
-              <Stat
-                label="Ahorro posible"
-                nota={
-                  kwh > 0
-                    ? `kWh/mes · ≈ ${pesos(pesosMes)}`
-                    : soloPesos
-                      ? 'al mes en reactiva'
-                      : 'Control del gasto'
-                }
-              >
-                {kwh > 0 ? (
-                  <Cifra valor={kwh} formato={(x) => num(x)} color="var(--green)" />
-                ) : soloPesos ? (
-                  <Cifra valor={pesosMes} formato={pesos} color="var(--green)" mediana />
-                ) : (
-                  <span className="t-56" style={{ color: 'var(--green)' }} aria-label="Sin ahorro en kWh">
+              <Stat label="Efecto (plan El Niño)" nota={ef.nota}>
+                {ef.valor === null ? (
+                  <span className="t-24" style={{ color: 'var(--green)' }} aria-label="Sin estimación">
                     —
                   </span>
+                ) : (
+                  <Cifra valor={ef.valor} formato={(x) => num(x, 1)} color="var(--green)" mediana />
                 )}
               </Stat>
             </div>

@@ -348,7 +348,7 @@
   padding: 0;
 }
 .fuentes li {
-  padding: 8px 0;
+  padding: 5px 0;
   border-top: 1px solid var(--line);
   display: grid;
   grid-template-columns: 1fr auto;
@@ -442,4 +442,17 @@
 .compacta th {
   padding-top: 7px !important;
   padding-bottom: 7px !important;
+}
+
+/* Datos y método: la última fila ocupa el alto que queda y sus tarjetas tienen scroll propio */
+@media (min-width: 1024px) {
+  .filasDatos {
+    grid-template-rows: auto auto minmax(0, 1fr);
+    height: calc(100vh - 186px);
+    min-height: 560px;
+  }
+  .tarjetaScroll {
+    min-height: 0;
+    overflow-y: auto;
+  }
 }

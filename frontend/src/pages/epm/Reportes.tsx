@@ -1,12 +1,16 @@
 import { useState } from 'react';
 import { ConDatos } from '../../app/Estados';
 import { Pagina } from '../../app/Pagina';
-import { SEGMENTOS } from '../../domain/catalogo';
-import { ENTRADA_NINO_INICIAL, equivalencias, simularNino } from '../../domain/simuladorNino';
+import { num } from '../../domain/formato';
+import { prioridades } from '../../domain/prioridad';
 import type { HogarDatos, Sistema } from '../../domain/types';
-import { aNino } from '../../features/nino/nino';
-import { documentoFichas, exportarPrioridades, exportarTablaIce } from '../../features/reportes/acciones';
-import { NinoHoja } from '../../features/reportes/HojasEpm';
+import { valorSub } from '../../features/ice/textos';
+import {
+  documentoFichas,
+  documentoNino,
+  exportarPrioridades,
+  exportarTablaIce,
+} from '../../features/reportes/acciones';
 import { useImprimir } from '../../features/reportes/imprimir';
 import { epmService } from '../../services/epmService';
 import { useServicio } from '../../services/useServicio';
@@ -16,19 +20,10 @@ import p from './epm.module.css';
 
 function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Sistema }) {
   const { imprimir, zona } = useImprimir();
-  const primero = hogares.find((h) => h.prioridad?.puesto === 1) ?? hogares[0];
+  const primero = prioridades(hogares)[0]?.hogar ?? hogares[0];
   const [ficha, setFicha] = useState(primero.id);
   const hFicha = hogares.find((h) => h.id === ficha)!;
-  const nino = () => {
-    const e = ENTRADA_NINO_INICIAL;
-    const r = simularNino(hogares.map(aNino), e, sistema.supuestos);
-    const eq = equivalencias(
-      r,
-      sistema.perfilPromedio[20],
-      hogares.reduce((a, h) => a + h.kwhMes, 0) / hogares.length,
-    );
-    imprimir('Aporte RITMO ante El Niño', <NinoHoja r={r} e={e} sistema={sistema} equivalencias={eq} />);
-  };
+  const nino = () => imprimir('Aporte RITMO ante El Niño', documentoNino(hogares, sistema));
   const fichaUna = () => imprimir(`Ficha RITMO ${hFicha.id}`, documentoFichas([hFicha]));
   const fichasTodas = () => imprimir('Fichas RITMO 22 hogares', documentoFichas(hogares));
   const previa = hogares.slice(0, 8);
@@ -51,20 +46,13 @@ function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Siste
         <table className={cx(g.tabla, p.compacta)}>
           <thead>
             <tr>
-              {[
-                'Hogar',
-                'ICE',
-                'Punta',
-                'Permanente',
-                'Similares',
-                'Regularidad',
-                'Reactiva',
-                'Segmento',
-              ].map((c) => (
-                <th key={c} scope="col">
-                  {c}
-                </th>
-              ))}
+              {['Hogar', 'ICE', 'Permanente', 'Pago', 'Punta', 'Intensidad', 'Reactiva', 'Segmento'].map(
+                (c) => (
+                  <th key={c} scope="col">
+                    {c}
+                  </th>
+                ),
+              )}
             </tr>
           </thead>
           <tbody>
@@ -73,13 +61,13 @@ function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Siste
                 <th scope="row" className="strong" style={{ color: 'var(--ink)', position: 'static' }}>
                   {h.id}
                 </th>
-                <td className="strong">{h.ice}</td>
-                <td>{h.sub.punta}</td>
-                <td>{h.sub.permanente}</td>
-                <td>{h.sub.similares}</td>
-                <td>{h.sub.regularidad}</td>
-                <td>{h.sub.reactiva}</td>
-                <td>{SEGMENTOS[h.segmento].nombre}</td>
+                <td className="strong">{num(h.ice, 1)}</td>
+                <td>{valorSub(h.sub.permanente)}</td>
+                <td>{valorSub(h.sub.pago)}</td>
+                <td>{valorSub(h.sub.punta)}</td>
+                <td>{valorSub(h.sub.intensidad)}</td>
+                <td>{valorSub(h.sub.reactiva)}</td>
+                <td>{h.segmentoTexto}</td>
               </tr>
             ))}
           </tbody>

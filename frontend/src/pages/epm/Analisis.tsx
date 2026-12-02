@@ -12,6 +12,11 @@ import { useServicio } from '../../services/useServicio';
 import { Card, CardTitle, cx, TabsRutas } from '../../ui';
 import g from '../pages.module.css';
 
+function colorMes(m: { mes: string; completo: boolean }, pico: string): string {
+  if (m.mes === pico) return 'var(--orange)';
+  return m.completo ? 'var(--bar)' : '#B9C7B5';
+}
+
 function Contenido({ s }: { s: Sistema }) {
   const segs = s.segmentos.filter((x) => x.n > 0);
   const meses = s.mesesPromedio;
@@ -43,7 +48,7 @@ function Contenido({ s }: { s: Sistema }) {
             color: SEGMENTOS[x.id].color,
             grosor: 2.5,
           }))}
-          descripcion={`Consumo promedio por hora de cada segmento: ${segs.map((x) => `${SEGMENTOS[x.id].nombre}, pico a las ${hora(x.perfil24.indexOf(Math.max(...x.perfil24)))}`).join('; ')}.`}
+          descripcion={`Consumo promedio por hora de cada segmento: ${segs.map((x) => SEGMENTOS[x.id].nombre + ', pico a las ' + hora(x.perfil24.indexOf(Math.max(...x.perfil24)))).join('; ')}.`}
         />
         <div className="solo-movil">
           <Leyenda
@@ -93,10 +98,8 @@ function Contenido({ s }: { s: Sistema }) {
           separacion={6}
           valores={meses.map((m) => m.kwh)}
           etiquetas={meses.map((m) => mesInicial(m.mes))}
-          colores={(i) =>
-            meses[i].mes === pico.mes ? 'var(--orange)' : meses[i].completo ? 'var(--bar)' : '#B9C7B5'
-          }
-          descripcion={`Consumo promedio por hogar, ${meses.map((m) => `${mesAnio(m.mes)} ${num(m.kwh)} kWh`).join(', ')}.`}
+          colores={(i) => colorMes(meses[i], pico.mes)}
+          descripcion={`Consumo promedio por hogar, ${meses.map((m) => mesAnio(m.mes) + ' ' + num(m.kwh) + ' kWh').join(', ')}.`}
         />
         <p className="muted">
           Pico en {mesAnio(pico.mes)}: {num(pico.kwh)} kWh.{' '}

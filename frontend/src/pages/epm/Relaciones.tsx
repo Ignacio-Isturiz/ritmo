@@ -17,19 +17,19 @@ function Contenido({ hogares, s }: { hogares: HogarDatos[]; s: Sistema }) {
   const v = s.correlaciones.variables;
   const m = s.correlaciones.matriz;
   const c = (a: string, b: string) => m[v.indexOf(a)][v.indexOf(b)];
-  const masMora = [...hogares].sort((a, b) => b.mora.facturasMora - a.mora.facturasMora)[0];
+  const masMora = [...hogares].sort((a, b) => b.mora.facturasConMora - a.mora.facturasConMora)[0];
   const masConsumo = [...hogares].sort((a, b) => b.kwhDia - a.kwhDia)[0];
   const menosConsumo = [...hogares].sort((a, b) => a.kwhDia - b.kwhDia)[0];
   const relaciones = [
     {
       t: 'Reactiva y mora',
       v: c('Reactiva', 'Mora'),
-      d: `${masMora.id} pesa mucho: ${masMora.inyecta ? 'tiene solar, ' : ''}${num(masMora.reactivaPorKwh, 2)} de reactiva por kWh y ${masMora.mora.facturasMora} facturas con mora.`,
+      d: `${masMora.id} pesa mucho: ${masMora.inyecta ? 'tiene paneles y ' : ''}${masMora.mora.facturasConMora} de ${masMora.mora.facturasEtiquetadas} facturas con mora.`,
     },
     {
-      t: 'Consumo y base',
-      v: c('Consumo', 'Base'),
-      d: 'Quien más consume también tiene base alta: la eficiencia es la mayor palanca.',
+      t: 'Consumo y permanente',
+      v: c('Consumo', 'Permanente'),
+      d: 'Relación entre cuánto consume un hogar y qué parte de ese consumo es permanente.',
     },
     {
       t: 'Consumo e ICE',
@@ -60,24 +60,24 @@ function Contenido({ hogares, s }: { hogares: HogarDatos[]; s: Sistema }) {
       ))}
       <div className={cx(g.c5, g.pila)}>
         <Card className="solo-pc" aria-labelledby="rm">
-          <CardTitle id="rm">Reactiva y mora van juntas</CardTitle>
+          <CardTitle id="rm">Reactiva y probabilidad de mora</CardTitle>
           <Scatter
             alto={170}
             ejeX="Reactiva por kWh"
-            ejeY="Facturas con mora"
+            ejeY="Probabilidad de mora"
             puntos={hogares.map((h) => ({
               id: h.id,
-              x: h.reactivaPorKwh,
-              y: h.mora.facturasMora,
+              x: h.reactivaPorKwh ?? 0,
+              y: h.mora.prob,
               color: h.id === masMora.id ? '#D56B00' : '#3E6E53',
               etiqueta: h.id === masMora.id ? h.id : undefined,
             }))}
-            descripcion={`Reactiva por kWh frente a facturas con mora. Correlación ${r2(c('Reactiva', 'Mora'))}.`}
+            descripcion={`Reactiva por kWh frente a probabilidad de mora. Correlación ${r2(c('Reactiva', 'Mora'))}.`}
           />
         </Card>
         <Card aria-labelledby="ci">
           <CardTitle id="ci">
-            <span className="solo-pc">A más consumo, menor ICE</span>
+            <span className="solo-pc">Consumo e ICE</span>
             <span className="sr-only">Consumo e ICE</span>
           </CardTitle>
           <Scatter

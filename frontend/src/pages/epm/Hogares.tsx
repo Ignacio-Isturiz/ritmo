@@ -6,7 +6,10 @@ import { RUTAS } from '../../config/routes';
 import { TABS } from '../../config/tabs';
 import { NIVEL_MORA, ORDEN_SEGMENTOS, SEGMENTOS } from '../../domain/catalogo';
 import { num } from '../../domain/formato';
-import type { HogarDatos, SegmentoId } from '../../domain/types';
+import type { ClaveSub, HogarDatos, SegmentoId } from '../../domain/types';
+import { valorSub } from '../../features/ice/textos';
+
+const CLAVES: ClaveSub[] = ['permanente', 'pago', 'punta', 'intensidad', 'reactiva'];
 import { filtrarHogares, type Filtro, type Orden } from '../../features/ice/tabla';
 import { exportarTablaIce } from '../../features/reportes/acciones';
 import { epmService } from '../../services/epmService';
@@ -120,10 +123,10 @@ function Contenido({ hogares }: { hogares: HogarDatos[] }) {
                     <th scope="col">Segmento</th>
                     <th scope="col">kWh/mes</th>
                     <th scope="col">ICE</th>
-                    <th scope="col">Punta</th>
                     <th scope="col">Perm.</th>
-                    <th scope="col">Similares</th>
-                    <th scope="col">Regul.</th>
+                    <th scope="col">Pago</th>
+                    <th scope="col">Punta</th>
+                    <th scope="col">Intens.</th>
                     <th scope="col">Reactiva</th>
                     <th scope="col">Mora</th>
                     <th scope="col">
@@ -137,12 +140,12 @@ function Contenido({ hogares }: { hogares: HogarDatos[] }) {
                       <th scope="row" className="strong" style={{ color: 'var(--ink)', position: 'static' }}>
                         {h.id}
                       </th>
-                      <td>{SEGMENTOS[h.segmento].nombre}</td>
+                      <td>{h.segmentoTexto}</td>
                       <td className={cx('strong', g.num)}>{num(h.kwhMes)}</td>
                       <td>
                         <span className={p.barraIce}>
-                          <strong className={g.num} style={{ width: 24 }}>
-                            {h.ice}
+                          <strong className={g.num} style={{ width: 34 }}>
+                            {num(h.ice, 1)}
                           </strong>
                           <Ticks
                             valor={h.ice}
@@ -152,11 +155,11 @@ function Contenido({ hogares }: { hogares: HogarDatos[] }) {
                           />
                         </span>
                       </td>
-                      <td className={g.num}>{h.sub.punta}</td>
-                      <td className={g.num}>{h.sub.permanente}</td>
-                      <td className={g.num}>{h.sub.similares}</td>
-                      <td className={g.num}>{h.sub.regularidad}</td>
-                      <td className={g.num}>{h.sub.reactiva}</td>
+                      {CLAVES.map((k) => (
+                        <td key={k} className={g.num}>
+                          {valorSub(h.sub[k])}
+                        </td>
+                      ))}
                       <td>
                         <Chip tono={h.mora.nivel}>{NIVEL_MORA[h.mora.nivel]}</Chip>
                       </td>

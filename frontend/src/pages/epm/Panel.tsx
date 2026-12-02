@@ -5,7 +5,8 @@ import { Pagina } from '../../app/Pagina';
 import { RUTAS } from '../../config/routes';
 import { SEGMENTOS } from '../../domain/catalogo';
 import { hora, mesAnio, num, pct } from '../../domain/formato';
-import { ENTRADA_NINO_INICIAL, simularNino } from '../../domain/simuladorNino';
+import { prioridades } from '../../domain/prioridad';
+import { ENTRADA_NINO_INICIAL, hogarNino, modeloNino, simularNino } from '../../domain/simuladorNino';
 import type { Alerta, HogarDatos, Sistema } from '../../domain/types';
 import { aCasa, BarrioCard } from '../../features/barrio/BarrioCard';
 import { epmService } from '../../services/epmService';
@@ -70,27 +71,21 @@ function IrAHogar({ hogares }: { hogares: HogarDatos[] }) {
 }
 
 function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Sistema }) {
-  const primero =
-    hogares.filter((h) => h.prioridad).sort((a, b) => a.prioridad!.puesto - b.prioridad!.puesto)[0] ??
-    hogares[0];
+  const primero = prioridades(hogares)[0]?.hogar ?? hogares[0];
   const [sel, setSel] = useState<string>(primero.id);
   const h = hogares.find((x) => x.id === sel)!;
   const casas = useMemo(() => hogares.map(aCasa), [hogares]);
+  const medio = sistema.nino.escenarios.find((e) => e.escenario === 'medio')!;
   const nino = simularNino(
-    hogares.map((x) => ({
-      kwPunta: x.kwPunta,
-      ahorroKwhMes: x.ahorro.kwhMes,
-      kwhMes: x.kwhMes,
-      prob: x.mora.prob,
-    })),
+    hogares.map((x) => hogarNino(x, sistema.mora.umbral)),
+    modeloNino(medio, hogares.length),
     ENTRADA_NINO_INICIAL,
-    sistema.supuestos,
   );
   const consumo = hogares.reduce((a, x) => a + x.kwhMes, 0) / hogares.length;
   const ice = hogares.reduce((a, x) => a + x.ice, 0) / hogares.length;
   const sobre60 = hogares.filter((x) => x.ice >= 60).length;
   const alto = hogares.filter((x) => x.mora.nivel === 'alto').length;
-  const medio = hogares.filter((x) => x.mora.nivel === 'medio').length;
+  const medios = hogares.filter((x) => x.mora.nivel === 'medio').length;
   const pico = sistema.perfilPromedio.indexOf(Math.max(...sistema.perfilPromedio));
   const segs = sistema.segmentos.filter((s) => s.n > 0).length;
   const abrirFicha = { pathname: RUTAS.epm.hogar(h.id) };
@@ -119,9 +114,9 @@ function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Siste
         <Card className={g.m1}>
           <Stat
             label="Riesgo de mora"
-            nota={<span className="solo-pc">{`${alto} alto · ${medio} medio`}</span>}
+            nota={<span className="solo-pc">{`${alto} alto · ${medios} medio`}</span>}
           >
-            <Cifra valor={alto + medio} formato={(x) => num(x)} unidad="hogares" color="var(--orange)" />
+            <Cifra valor={alto + medios} formato={(x) => num(x)} unidad="hogares" color="var(--orange)" />
           </Stat>
         </Card>
         <Card tono="oscura" className={g.m1}>
@@ -216,7 +211,9 @@ function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Siste
                       {a.hogar}
                     </Link>
                   ) : null}{' '}
-                  {a.texto.split(/(\d+ hogares)/).map((t, j) => (j % 2 ? <strong key={j}>{t}</strong> : t))}
+                  {a.texto
+                    .split(/(\d{1,3} hogares)/)
+                    .map((t, j) => (j % 2 ? <strong key={j}>{t}</strong> : t))}
                 </li>
               ))}
             </ul>
