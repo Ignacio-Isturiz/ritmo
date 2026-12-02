@@ -96,5 +96,6 @@ En [`docs/decisiones/`](docs/decisiones/):
 - 010 PDF con impresión
 - 011 GSAP solo en la firma
 - 012 Supuestos
+- 013 Chat con IA
 
 Lo que falta del diseño está en [`docs/pendientes-diseno.md`](docs/pendientes-diseno.md).
