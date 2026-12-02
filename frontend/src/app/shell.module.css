@@ -48,6 +48,8 @@
 }
 .rolCard {
   display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -106,6 +108,13 @@
   gap: 10px;
   color: var(--ink-muted);
   padding: 0 4px;
+}
+
+/* En pantallas bajas el selector de hogar necesita el espacio de la firma */
+@media (min-width: 1024px) and (max-height: 760px) {
+  .pie {
+    display: none;
+  }
 }
 
 /* ---------- Barra inferior ---------- */

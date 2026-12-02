@@ -6,18 +6,19 @@ import { Heatmap } from '../../charts/Heatmap';
 import { EJE_24H, Leyenda, LineChart } from '../../charts/LineChart';
 import { TABS } from '../../config/tabs';
 import { capital, DIAS, mesAnio, mesInicial, mesNombre, num, pct, pctSigno } from '../../domain/formato';
-import type { HogarCliente } from '../../domain/types';
+import type { HogarCliente, Sistema } from '../../domain/types';
 import {
   frenteAlMesAnterior,
   mesesHastaReferencia,
   momentoMaximo,
   promedioDiaMes,
 } from '../../features/hogar/consumo';
+import { TarjetaRitmo } from '../../features/hogar/Ritmo';
 import { useServicio } from '../../services/useServicio';
 import { Card, CardHead, CardTitle, Cifra, cx, Stat, TabsRutas } from '../../ui';
 import g from '../pages.module.css';
 
-function Contenido({ h }: { h: HogarCliente }) {
+function Contenido({ h, ritmos }: { h: HogarCliente; ritmos: Sistema['ritmos'] }) {
   const ref = h.mesReferencia;
   const meses = mesesHastaReferencia(h);
   const dif = h.similares.difPct;
@@ -97,6 +98,8 @@ function Contenido({ h }: { h: HogarCliente }) {
         <p className="muted">Más naranja, más consumo.</p>
       </Card>
 
+      <TarjetaRitmo ritmo={h.ritmo} curvas={ritmos} vista="cliente" className={cx(g.c12, g.mo3)} />
+
       <Card className={cx(g.c12, 'solo-pc')} aria-labelledby="mes">
         <CardTitle id="mes">Mes a mes</CardTitle>
         <Bars
@@ -139,15 +142,15 @@ function Contenido({ h }: { h: HogarCliente }) {
 
 export default function ConsumoCuando() {
   const cliente = useCliente();
-  const r = useServicio(() => cliente.hogar(), [cliente]);
+  const r = useServicio(() => Promise.all([cliente.hogar(), cliente.contexto()]), [cliente]);
   const sub =
     r.estado === 'listo'
-      ? `Hogar ${r.datos.id} · datos del reto hasta ${mesAnio(r.datos.mesReferencia.mes)}`
+      ? `Hogar ${r.datos[0].id} · datos del reto hasta ${mesAnio(r.datos[0].mesReferencia.mes)}`
       : undefined;
   return (
     <Pagina titulo="Consumo" subtitulo={sub}>
       <TabsRutas label="Consumo" items={TABS.consumo} />
-      <ConDatos r={r}>{(h) => <Contenido h={h} />}</ConDatos>
+      <ConDatos r={r}>{([h, c]) => <Contenido h={h} ritmos={c.ritmos} />}</ConDatos>
     </Pagina>
   );
 }

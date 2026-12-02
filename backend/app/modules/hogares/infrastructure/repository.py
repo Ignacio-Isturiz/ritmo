@@ -33,8 +33,8 @@ class HogaresRepository:
                 for r in leer(self.dir / "receta.csv") if r["id_service"] == id_service]
         p = next((r for r in leer(self.dir / "plan_nino.csv") if r["id_service"] == id_service), None)
         plan = None if p is None else PlanNino(
-            kwh_mes=float(p["kwh_mes"]), ahorro_eficiencia_kwh_mes=float(p["ahorro_eficiencia_kwh_mes"]),
-            ahorro_conducta_kwh_mes=float(p["ahorro_conducta_kwh_mes"]),
+            kwh_mes=float(p["kwh_mes"]), ahorro_base_kwh_mes=float(p["ahorro_base_kwh_mes"]),
+            ahorro_resto_kwh_mes=float(p["ahorro_resto_kwh_mes"]),
             ahorro_total_kwh_mes=float(p["ahorro_total_kwh_mes"]), ahorro_pesos_mes=entero(p["ahorro_pesos_mes"]) or 0,
             movible_fuera_punta_kwh_mes=float(p["movible_fuera_punta_kwh_mes"]),
             alza_sin_plan_pesos_mes=entero(p["alza_sin_plan_pesos_mes"]) or 0,

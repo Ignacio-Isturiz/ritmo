@@ -9,6 +9,10 @@ export default defineConfig({
     // Íconos, glifos, logo y casa se importan como componentes: `import Casa from './casa.svg?react'`
     svgr({ svgrOptions: { svgo: false, titleProp: true } }),
   ],
+  server: {
+    // En desarrollo, /api va al backend local (en Docker lo hace nginx).
+    proxy: { '/api': 'http://localhost:8000' },
+  },
   test: {
     environment: 'jsdom',
     globals: false,

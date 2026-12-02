@@ -81,13 +81,31 @@ def _vv():
                          "kwh_punta_dia": [3.0, 1.5], "tarifa_kwh": [800.0, 800.0]})
 
 
+def _usos():
+    return pd.DataFrame({"id_service": ["H01", "H02"], "categoria": "base", "kwh_mes": [144.0, 72.0],
+                         "kwh_mes_punta": [18.0, 9.0]})  # 0,2 y 0,1 kW
+
+
 def test_mover_no_cambia_energia_y_ahorrar_si():
     rec = pd.DataFrame({"id_service": ["H01", "H02"], "codigo": ["SOLAR_COMUNITARIA", "EFICIENCIA"]})
-    r = impact.simular(_matriz(), _vv(), rec, "medio", [18, 19, 20])
+    r = impact.simular(_matriz(), _usos(), rec, "medio", [18, 19, 20])
     assert abs(r["energia_cambia_al_mover_kwh"]) < 1e-9
-    assert r["movido_kwh_ano"] > 0 and r["ahorro_eficiencia_kwh_ano"] > 0
-    esperado_ef = 0.1 * S.valor("reduccion_carga_permanente") * S.valor("adopcion") * 48 * 365 / 2
-    assert np.isclose(r["ahorro_eficiencia_kwh_ano"], esperado_ef)
+    assert r["movido_kwh_ano"] > 0 and r["ahorro_base_kwh_ano"] > 0
+    esperado_ef = 0.3 * S.valor("reduccion_carga_permanente") * S.valor("adopcion") * 48 * 365 / 2
+    assert np.isclose(r["ahorro_base_kwh_ano"], esperado_ef)
+
+
+def test_plan_nino_usa_el_nilm_y_baja_el_riesgo():
+    rec = pd.DataFrame({"id_service": [], "codigo": []})
+    plan = impact.plan_nino(_vv(), _usos(), rec)
+    red, cond = S.valor("reduccion_carga_permanente", "bajo"), S.valor("ahorro_conducta_nino")
+    assert np.isclose(plan["ahorro_total_kwh_mes"].iloc[0], 144 * red + (720 - 144) * cond)
+    sin, con = plan["alza_sin_plan_pesos_mes"], plan["alza_con_plan_pesos_mes"]
+    ra = pd.DataFrame({"id_service": ["H01", "H02"], "escenario_alza": "medio", "factura_ref": 100000.0,
+                       "mayor_pagada_a_tiempo": [100000 + (sin[0] + con[0]) / 2, 10**9]})
+    r = impact.riesgo_con_plan(plan, ra)
+    assert r["en_riesgo_sin_plan"].tolist() == [True, False]
+    assert r["en_riesgo_con_plan"].tolist() == [False, False]
 
 
 def test_demanda_simultanea_no_suma_picos_individuales():

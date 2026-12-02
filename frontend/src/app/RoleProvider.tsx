@@ -7,6 +7,7 @@ interface ContextoRol {
   /** Hogar del rol Cliente. */
   hogarId?: string;
   cliente?: ClienteService;
+  cambiarHogar?: (id: string) => void;
 }
 
 const Ctx = createContext<ContextoRol | null>(null);
@@ -14,19 +15,22 @@ const Ctx = createContext<ContextoRol | null>(null);
 export function RoleProvider({
   rol,
   hogarId,
+  cambiarHogar,
   children,
 }: {
   rol: Rol;
   hogarId?: string;
+  cambiarHogar?: (id: string) => void;
   children: ReactNode;
 }) {
   const valor = useMemo<ContextoRol>(
     () => ({
       rol,
       hogarId,
+      cambiarHogar,
       cliente: rol === 'cliente' && hogarId ? crearClienteService(hogarId) : undefined,
     }),
-    [rol, hogarId],
+    [rol, hogarId, cambiarHogar],
   );
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>;
 }

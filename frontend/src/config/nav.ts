@@ -10,6 +10,8 @@ export type Rol = 'cliente' | 'epm';
 export interface ItemNav {
   id: string;
   label: string;
+  /** Nombre corto para la barra inferior del celular. */
+  labelCorto?: string;
   to: string;
   icon: IconName;
   /** Solo activo en la ruta exacta. */
@@ -36,7 +38,7 @@ export const NAV: Record<Rol, NavRol> = {
     principales: [
       { id: 'inicio', label: 'Inicio', to: RUTAS.cliente.inicio, icon: 'inicio', end: true },
       { id: 'consumo', label: 'Consumo', to: RUTAS.cliente.consumo, icon: 'consumo' },
-      { id: 'plan', label: 'Mi plan', to: RUTAS.cliente.plan, icon: 'plan' },
+      { id: 'plan', label: 'Mi plan / El Niño', labelCorto: 'Mi plan', to: RUTAS.cliente.plan, icon: 'plan' },
       { id: 'recibo', label: 'Recibo', to: RUTAS.cliente.recibo, icon: 'recibo' },
     ],
     mas: [
@@ -53,9 +55,15 @@ export const NAV: Record<Rol, NavRol> = {
   epm: {
     principales: [
       { id: 'panel', label: 'Panel', to: RUTAS.epm.panel, icon: 'inicio', end: true },
-      { id: 'prioridades', label: 'Prioridades', to: RUTAS.epm.prioridades, icon: 'prioridades' },
-      { id: 'hogares', label: 'Hogares', to: RUTAS.epm.hogares, icon: 'hogares', activoEn: ['/epm/hogar/'] },
+      {
+        id: 'hogares',
+        label: 'Hogares / ICE',
+        to: RUTAS.epm.hogares,
+        icon: 'hogares',
+        activoEn: ['/epm/hogar/'],
+      },
       { id: 'nino', label: 'El Niño', to: RUTAS.epm.nino, icon: 'nino' },
+      { id: 'prioridades', label: 'Prioridades', to: RUTAS.epm.prioridades, icon: 'prioridades' },
     ],
     mas: [
       { id: 'analisis', label: 'Análisis', to: RUTAS.epm.analisis, icon: 'analisis' },

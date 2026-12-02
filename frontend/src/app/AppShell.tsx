@@ -7,6 +7,7 @@ import { useServicio } from '../services/useServicio';
 import { cx, Icon } from '../ui';
 import { Logo } from '../ui/Logo';
 import { useRol } from './RoleProvider';
+import { SelectorHogar } from './SelectorHogar';
 import s from './shell.module.css';
 
 function useDesde(): string | undefined {
@@ -44,7 +45,7 @@ function ItemMenu({ it, activo }: { it: ItemNav; activo: boolean }) {
 }
 
 export function Sidebar() {
-  const { rol, hogarId } = useRol();
+  const { rol, hogarId, cambiarHogar } = useRol();
   const nav = NAV[rol];
   const { pathname } = useLocation();
   const activo = itemActivo(rol, pathname, useDesde());
@@ -55,10 +56,11 @@ export function Sidebar() {
         <Logo sobreOscuro alto={38} />
       </Link>
       <div className={s.rolCard}>
-        <span>{nav.rolTexto(hogarId)}</span>
+        <span>{cambiarHogar ? 'Cliente' : nav.rolTexto(hogarId)}</span>
         <Link to={RUTAS.selector} aria-label="Cambiar de rol">
           Cambiar
         </Link>
+        {hogarId && cambiarHogar && <SelectorHogar valor={hogarId} onCambiar={cambiarHogar} oscuro />}
       </div>
       <nav aria-label="Secciones">
         <ul className={s.navList}>
@@ -103,7 +105,7 @@ export function BottomNav() {
             <span className={s.bIcon}>
               <Icon name={it.icon} />
             </span>
-            <span>{it.label}</span>
+            <span>{it.labelCorto ?? it.label}</span>
           </Link>
         );
       })}

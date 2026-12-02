@@ -19,10 +19,6 @@ export const TABS = {
     { label: 'Tabla ICE', to: RUTAS.epm.hogares },
     { label: 'Por producto', to: RUTAS.epm.productos },
   ],
-  nino: [
-    { label: 'Impacto', to: RUTAS.epm.nino },
-    { label: 'Simulador', to: RUTAS.epm.ninoSimulador },
-  ],
   analisis: [
     { label: 'Patrones', to: RUTAS.epm.analisis },
     { label: 'Relaciones', to: RUTAS.epm.relaciones },

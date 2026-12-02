@@ -30,7 +30,7 @@ SUPUESTOS = {
         "estado": ESTADO,
     },
     "reduccion_carga_permanente": {
-        "descripcion": "Fracción de la carga permanente que se elimina con eficiencia energética (AHORRA energía)",
+        "descripcion": "Fracción que cada hogar reduce de nevera y aparatos en espera (categoría base del NILM; AHORRA energía)",
         "escenarios": {"bajo": 0.10, "medio": 0.20, "alto": 0.30},
         "estado": ESTADO,
     },
@@ -50,6 +50,10 @@ SUPUESTOS = {
         "estado": ESTADO,
     },
 }
+
+
+# El plan El Niño que se muestra aplica la reducción prudente (10 %); 20 % y 30 % se reportan al lado.
+ESCENARIO_REDUCCION_PLAN = "bajo"
 
 
 def valor(nombre: str, escenario: str | None = None):

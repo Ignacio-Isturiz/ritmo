@@ -5,7 +5,6 @@ import Datos from '../pages/epm/Datos';
 import Ficha from '../pages/epm/Ficha';
 import Hogares from '../pages/epm/Hogares';
 import Nino from '../pages/epm/Nino';
-import NinoSimulador from '../pages/epm/NinoSimulador';
 import Panel from '../pages/epm/Panel';
 import Prioridades from '../pages/epm/Prioridades';
 import Productos from '../pages/epm/Productos';
@@ -28,7 +27,6 @@ export default function RutasEpm() {
           <Route path="hogares" element={<Hogares />} />
           <Route path="hogares/productos" element={<Productos />} />
           <Route path="nino" element={<Nino />} />
-          <Route path="nino/simulador" element={<NinoSimulador />} />
           <Route path="analisis" element={<Analisis />} />
           <Route path="analisis/relaciones" element={<Relaciones />} />
           <Route path="analisis/datos" element={<Datos />} />

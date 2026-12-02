@@ -80,9 +80,16 @@ Generado por el notebook (`pipeline/decisiones.py`). Las cifras salen del códig
 - **Cifras:** 113 pistas; 25 altas, 67 sin evidencia
 - **Cómo verificar:** nilm.pistas; tests/test_nilm_split.py::test_pistas_solo_niveles_validos_y_sin_aparatos
 
+### D11. Categorías de uso estimadas (5), siempre rotuladas como estimación
+
+- **Motivo:** El enunciado permite categorías de uso; los datos no traen consumo por aparato, así que no se mide el acierto
+- **Alternativa:** Atribuir kWh a aparatos específicos (televisor, licuadora): no sostenible con datos horarios
+- **Cifras:** base 50%, sin identificar 23%
+- **Cómo verificar:** DES.desagregar; tests/test_desagregacion.py; outputs/desagregacion.csv
+
 ## 6. Split
 
-### D11. Split temporal por emisión con hueco: train < 2026-01-01, val ene-mar 2026, test desde 2026-04-01
+### D12. Split temporal por emisión con hueco: train < 2026-01-01, val ene-mar 2026, test desde 2026-04-01
 
 - **Motivo:** Entrenar solo con etiquetas conocidas antes del bloque siguiente
 - **Alternativa:** Split aleatorio (mezcla futuro y pasado) o sin hueco (fuga de etiquetas)
@@ -91,21 +98,28 @@ Generado por el notebook (`pipeline/decisiones.py`). Las cifras salen del códig
 
 ## 7. Modelos
 
-### D12. Perfiles: no hay grupos claros; segmento por regla descriptiva
+### D13. Perfiles: no hay grupos claros; segmento por regla descriptiva
 
 - **Motivo:** Ningún k es estable con grupos de al menos 2 hogares (k=[6] es estable pero deja algún grupo de 1 hogar): no hay grupos claros
 - **Alternativa:** Forzar el k con mejor silueta aunque sea inestable
 - **Cifras:** k=2: silueta 0.28, estabilidad 0.41; k=3: silueta 0.26, estabilidad 0.35; k=4: silueta 0.28, estabilidad 0.52; k=5: silueta 0.28, estabilidad 0.60; k=6: silueta 0.28, estabilidad 0.63
 - **Cómo verificar:** SEG.evaluar_k / SEG.elegir_k; cambiar n_init en segmentation._km para ver la fragilidad
 
-### D13. Mora: logística con 'historial_pago+factura', C=0.1, peso=ninguno, umbral=0.148; regla de comparación 'tasa_mora_conocida>=0.5'
+### D14. Perfil de ritmo: mezcla de 2 ritmos diarios (NMF) por hogar
+
+- **Motivo:** Los hogares no forman grupos; los ritmos son estables al remuestrear hogares y se repiten en el tiempo
+- **Alternativa:** K-means de hogares, días, semanas o meses; tipos de día por hogar; 3 a 6 ritmos
+- **Cifras:** similitud 0.965 (p10 0.928), explica 27%, correlación entre mitades 0.90
+- **Cómo verificar:** SEG.evaluar_ritmos / SEG.ajustar_ritmos; outputs/ritmos.png; tabla_ice.csv (ritmo_dia, perfil_ritmo)
+
+### D15. Mora: logística con 'historial_pago+factura', C=0.1, peso=ninguno, umbral=0.148; regla de comparación 'tasa_mora_conocida>=0.5'
 
 - **Motivo:** Mayor PR-AUC en validación (empates: menos variables); umbral = máximo F1 en validación
 - **Alternativa:** Otros 11 candidatos y 2 reglas (tabla de candidatos)
 - **Cifras:** Val: PR-AUC 0.549 (prevalencia 0.277), precisión 0.42, recall 0.78, 18 moras
 - **Cómo verificar:** models/mora_config.json (huella 405ecc75dd58c326) escrito antes de evaluar test
 
-### D14. Resultado en test (evaluado una vez)
+### D16. Resultado en test (evaluado una vez)
 
 - **Motivo:** Medir el modelo congelado frente a la regla, con y sin H15
 - **Alternativa:** —
@@ -114,14 +128,14 @@ Generado por el notebook (`pipeline/decisiones.py`). Las cifras salen del códig
 
 ## 8. Scoring
 
-### D15. Separar probabilidades fuera de muestra (evaluadas) de las del scoring final (no evaluadas)
+### D17. Separar probabilidades fuera de muestra (evaluadas) de las del scoring final (no evaluadas)
 
 - **Motivo:** El modelo final usa todas las etiquetas; no queda nada para evaluarlo aparte
 - **Alternativa:** Mostrar una sola probabilidad (ocultaría cuál fue evaluada)
 - **Cifras:** test (modelo con lo conocido antes de test): prob media 0.21 vs mora real 0.30 (86 facturas); val (modelo entrenado con train): prob media 0.17 vs mora real 0.28 (65 facturas)
 - **Cómo verificar:** Columnas prob_mora_final y prob_fuera_muestra_media en outputs/tabla_ice.csv
 
-### D16. ICE con pesos permanente 0,30 · pago 0,25 · punta 0,20 · intensidad 0,15 · reactiva 0,10
+### D18. ICE con pesos permanente 0,30 · pago 0,25 · punta 0,20 · intensidad 0,15 · reactiva 0,10
 
 - **Motivo:** Prioriza energía evitable y capacidad de pago; ver justificación por subíndice
 - **Alternativa:** Pesos iguales (también probado)
@@ -130,32 +144,39 @@ Generado por el notebook (`pipeline/decisiones.py`). Las cifras salen del códig
 
 ## 9. Receta e impacto
 
-### D17. Receta por reglas con evidencia; máximo 3; puede ser ninguno; sin precios
+### D19. Receta por reglas con evidencia; máximo 3; puede ser ninguno; sin precios
 
 - **Motivo:** Cada producto exige una pista medida (confianza alta/media) o una probabilidad del modelo
 - **Alternativa:** Recomendar a todos los productos más rentables (no hay datos de precio ni de ahorro por producto)
 - **Cifras:** 32 recomendaciones en 19 hogares; 3 hogares sin producto; EFICIENCIA=4, EPM_A_TU_PUERTA=8, PREPAGO=7, SOLAR=6, SOLAR_BATERIAS=1, SOLAR_COMUNITARIA=6
 - **Cómo verificar:** outputs/receta.csv; tests/test_scoring_receta_impacto.py (receta)
 
-### D18. Impacto simulado hora a hora con demanda simultánea; ahorrar y mover por separado; 3 escenarios × 2 puntas
+### D20. Impacto simulado hora a hora con demanda simultánea; ahorrar y mover por separado; 3 escenarios × 2 puntas
 
 - **Motivo:** Sumar picos individuales sobreestima los MW; mover no ahorra energía
 - **Alternativa:** Multiplicar promedios por número de clientes (extrapolación no permitida)
-- **Cifras:** Medio 18-21 h: 0.50 MWh/año ahorrados, 54 kWh/año movidos, 0.122 kW evitados en punta; rango bajo-alto 0.09-1.81 MWh/año
+- **Cifras:** Medio 18-21 h: 1.23 MWh/año ahorrados, 53 kWh/año movidos, 0.207 kW evitados en punta; rango bajo-alto 0.23-3.93 MWh/año
 - **Cómo verificar:** outputs/impacto_escenarios.csv; tests (mover no cambia energía; demanda simultánea)
 
-### D19. Riesgo por alza = factura con alza > mayor factura pagada a tiempo; agravado si además prob ≥ umbral
+### D21. Riesgo por alza = factura con alza > mayor factura pagada a tiempo; agravado si además prob ≥ umbral
 
 - **Motivo:** Es la capacidad de pago demostrada por el propio hogar; la probabilidad sola ya existía sin alza
 - **Alternativa:** Contar como riesgo a todo hogar con probabilidad sobre el umbral (marcaría casi a todos)
 - **Cifras:** bajo (+5%): 4 en riesgo, 4 agravados; medio (+15%): 9 en riesgo, 7 agravados; alto (+30%): 18 en riesgo, 13 agravados
 - **Cómo verificar:** outputs/riesgo_alza.csv; tests/test_scoring_receta_impacto.py::test_riesgo_alza_crece_con_el_alza
 
+### D22. Plan El Niño sobre las categorías del NILM: 10 % de nevera y espera + 5 % del resto en todos los hogares
+
+- **Motivo:** Da una acción concreta por hogar; 10 % es el escenario prudente al aplicarlo a todos
+- **Alternativa:** Aplicar el recorte solo a los hogares con EFICIENCIA; usar 20 % como cifra principal
+- **Cifras:** recortando 10% de nevera y espera y 5% del resto, los 22 hogares ahorran 248 kWh/mes (7.5%; 3.02 MWh/año = 0.0030 GWh) y evitan 0.41 kW (0.00041 MW) en punta; con un alza de 15% los hogares en riesgo pasan de 9 a 4
+- **Cómo verificar:** impact.plan_nino / resumen_nino; outputs/plan_nino.csv; outputs/nino_resumen.csv
+
 ## 10. Conclusiones
 
-### D20. Entregables generados
+### D23. Entregables generados
 
 - **Motivo:** Cierre del análisis
 - **Alternativa:** —
-- **Cifras:** tabla_ice.csv, fichas_clientes.md, impacto_escenarios.csv, riesgo_alza.csv, plan_nino.csv, receta.csv, resumen.md, decisiones.md y gráficas
+- **Cifras:** tabla_ice.csv, fichas_clientes.md, impacto_escenarios.csv, riesgo_alza.csv, plan_nino.csv, nino_resumen.csv, desagregacion.csv, receta.csv, resumen.md, decisiones.md y gráficas
 - **Cómo verificar:** Carpeta outputs/

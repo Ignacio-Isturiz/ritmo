@@ -1,23 +1,23 @@
-﻿id_service,ICE,banda,segmento,sub_permanente,sub_punta,sub_intensidad,sub_reactiva,sub_pago,ice_p5,ice_p95,prob_mora_final,prob_fuera_muestra_media,facturas_fuera_muestra,kwh_dia,autogeneracion,puesto
-H08,76.2,bueno,consumo bajo · sin rasgo dominante,65.0,95.2,81.0,71.4,73.4,72.4,80.1,0.266,0.209,7,3.66,False,1
-H12,74.1,bueno,consumo medio · diurno alto,100.0,47.6,42.9,85.7,78.2,66.0,82.1,0.218,0.161,7,5.07,False,2
-H03,68.1,bueno,consumo bajo · punta alta,90.0,19.0,71.4,81.0,73.8,58.5,76.3,0.262,0.215,7,3.85,False,3
-H07,68.0,bueno,consumo bajo · punta alta,85.0,14.3,85.7,61.9,82.3,57.7,76.9,0.177,0.138,6,3.63,False,4
-H13,67.2,bueno,consumo medio · punta alta,95.0,23.8,33.3,76.2,85.3,56.2,77.9,0.147,0.127,7,6.02,False,5
-H14,65.4,bueno,consumo alto · sin rasgo dominante,60.0,61.9,28.6,90.5,86.9,57.7,72.2,0.131,0.121,7,6.21,False,6
-H04,61.1,bueno,consumo medio · reactiva alta,75.0,42.9,61.9,4.8,81.2,51.8,68.6,0.188,0.178,7,4.05,False,7
-H17,61.0,bueno,consumo medio · sin rasgo dominante,55.0,33.3,52.4,95.2,81.6,54.3,68.1,0.184,0.164,7,4.5,False,8
-H21,57.4,medio,consumo alto · diurno alto,80.0,52.4,4.8,52.4,67.7,47.9,66.0,0.323,0.123,7,7.38,False,9
-H20,55.8,medio,consumo alto · diurno alto,40.0,85.7,14.3,28.6,86.8,44.9,65.8,0.132,0.139,7,6.8,False,10
-H01,54.3,medio,consumo bajo · permanente alto,0.0,81.0,100.0,66.7,65.9,40.0,66.3,0.341,0.243,7,2.27,False,11
-H09,53.9,medio,consumo alto · diurno alto,45.0,90.5,9.5,19.0,75.9,43.0,63.6,0.241,0.126,7,7.01,False,12
-H05,50.7,medio,consumo bajo · permanente alto,10.0,66.7,76.2,9.5,87.8,38.2,61.8,0.122,0.135,7,3.78,False,13
-H18,50.6,medio,consumo alto · diurno alto,35.0,57.1,23.8,33.3,86.9,42.0,59.1,0.131,0.115,7,6.22,False,14
-H16,49.3,medio,consumo bajo · sin rasgo dominante,70.0,38.1,66.7,47.6,23.7,42.6,56.3,0.763,0.309,7,3.9,False,15
-H02,47.5,medio,consumo bajo · reactiva alta,15.0,100.0,95.2,0.0,35.0,33.6,61.6,0.65,0.391,7,3.43,False,16
-H22,46.9,medio,consumo alto · diurno alto,30.0,71.4,19.0,42.9,65.7,39.0,53.9,0.343,0.263,7,6.6,False,17
-H10,45.5,medio,consumo medio · punta alta,50.0,9.5,38.1,23.8,81.8,36.4,54.6,0.182,0.175,7,5.2,False,18
-H06,43.5,medio,consumo medio · sin rasgo dominante,25.0,28.6,47.6,57.1,69.8,37.2,50.1,0.302,0.243,7,4.54,False,19
-H19,40.8,medio,consumo alto · permanente alto,20.0,76.2,0.0,14.3,72.6,28.7,51.7,0.274,0.154,7,7.73,False,20
-H15,33.7,atención,consumo bajo · autogenera,,0.0,90.5,100.0,0.2,15.6,54.5,0.998,0.461,5,3.53,True,21
-H11,32.8,atención,consumo medio · punta alta,5.0,4.8,57.1,38.1,71.9,22.6,42.8,0.281,0.182,7,4.48,False,22
+﻿id_service,ICE,banda,segmento,sub_permanente,sub_punta,sub_intensidad,sub_reactiva,sub_pago,ice_p5,ice_p95,prob_mora_final,prob_fuera_muestra_media,facturas_fuera_muestra,kwh_dia,autogeneracion,puesto,ritmo_dia,ritmo_dia_mitad1,ritmo_dia_mitad2,perfil_ritmo,cambio_ritmo
+H08,76.2,bueno,consumo bajo · sin rasgo dominante,65.0,95.2,81.0,71.4,73.4,72.4,80.1,0.266,0.209,7,3.66,False,1,0.569,0.582,0.556,mixto,False
+H12,74.1,bueno,consumo medio · diurno alto,100.0,47.6,42.9,85.7,78.2,66.0,82.1,0.218,0.161,7,5.07,False,2,0.656,0.665,0.647,diurno,False
+H03,68.1,bueno,consumo bajo · punta alta,90.0,19.0,71.4,81.0,73.8,58.5,76.3,0.262,0.215,7,3.85,False,3,0.716,0.724,0.709,diurno,False
+H07,68.0,bueno,consumo bajo · punta alta,85.0,14.3,85.7,61.9,82.3,57.7,76.9,0.177,0.138,6,3.63,False,4,0.536,0.52,0.552,mixto,False
+H13,67.2,bueno,consumo medio · punta alta,95.0,23.8,33.3,76.2,85.3,56.2,77.9,0.147,0.127,7,6.02,False,5,0.446,0.556,0.337,nocturno,True
+H14,65.4,bueno,consumo alto · sin rasgo dominante,60.0,61.9,28.6,90.5,86.9,57.7,72.2,0.131,0.121,7,6.21,False,6,0.527,0.541,0.513,mixto,False
+H04,61.1,bueno,consumo medio · reactiva alta,75.0,42.9,61.9,4.8,81.2,51.8,68.6,0.188,0.178,7,4.05,False,7,0.574,0.589,0.559,mixto,False
+H17,61.0,bueno,consumo medio · sin rasgo dominante,55.0,33.3,52.4,95.2,81.6,54.3,68.1,0.184,0.164,7,4.5,False,8,0.5,0.495,0.505,mixto,False
+H21,57.4,medio,consumo alto · diurno alto,80.0,52.4,4.8,52.4,67.7,47.9,66.0,0.323,0.123,7,7.38,False,9,0.708,0.724,0.693,diurno,False
+H20,55.8,medio,consumo alto · diurno alto,40.0,85.7,14.3,28.6,86.8,44.9,65.8,0.132,0.139,7,6.8,False,10,0.61,0.632,0.587,diurno,False
+H01,54.3,medio,consumo bajo · permanente alto,0.0,81.0,100.0,66.7,65.9,40.0,66.3,0.341,0.243,7,2.27,False,11,0.522,0.528,0.516,mixto,False
+H09,53.9,medio,consumo alto · diurno alto,45.0,90.5,9.5,19.0,75.9,43.0,63.6,0.241,0.126,7,7.01,False,12,0.668,0.66,0.677,diurno,False
+H05,50.7,medio,consumo bajo · permanente alto,10.0,66.7,76.2,9.5,87.8,38.2,61.8,0.122,0.135,7,3.78,False,13,0.532,0.529,0.534,mixto,False
+H18,50.6,medio,consumo alto · diurno alto,35.0,57.1,23.8,33.3,86.9,42.0,59.1,0.131,0.115,7,6.22,False,14,0.61,0.619,0.6,diurno,False
+H16,49.3,medio,consumo bajo · sin rasgo dominante,70.0,38.1,66.7,47.6,23.7,42.6,56.3,0.763,0.309,7,3.9,False,15,0.384,0.375,0.393,nocturno,False
+H02,47.5,medio,consumo bajo · reactiva alta,15.0,100.0,95.2,0.0,35.0,33.6,61.6,0.65,0.391,7,3.43,False,16,0.212,0.207,0.218,nocturno,False
+H22,46.9,medio,consumo alto · diurno alto,30.0,71.4,19.0,42.9,65.7,39.0,53.9,0.343,0.263,7,6.6,False,17,0.654,0.698,0.61,diurno,False
+H10,45.5,medio,consumo medio · punta alta,50.0,9.5,38.1,23.8,81.8,36.4,54.6,0.182,0.175,7,5.2,False,18,0.596,0.596,0.596,mixto,False
+H06,43.5,medio,consumo medio · sin rasgo dominante,25.0,28.6,47.6,57.1,69.8,37.2,50.1,0.302,0.243,7,4.54,False,19,0.403,0.391,0.415,nocturno,False
+H19,40.8,medio,consumo alto · permanente alto,20.0,76.2,0.0,14.3,72.6,28.7,51.7,0.274,0.154,7,7.73,False,20,0.508,0.495,0.521,mixto,False
+H15,33.7,atención,consumo bajo · autogenera,,0.0,90.5,100.0,0.2,15.6,54.5,0.998,0.461,5,3.53,True,21,,,,no evaluable,False
+H11,32.8,atención,consumo medio · punta alta,5.0,4.8,57.1,38.1,71.9,22.6,42.8,0.281,0.182,7,4.48,False,22,0.588,0.607,0.565,mixto,False

@@ -1,5 +1,4 @@
 import { Route, Routes } from 'react-router-dom';
-import { HOGAR_DEMO } from '../config/routes';
 import Chat from '../pages/cliente/Chat';
 import ConsumoCuando from '../pages/cliente/ConsumoCuando';
 import ConsumoPistas from '../pages/cliente/ConsumoPistas';
@@ -12,14 +11,17 @@ import Plan from '../pages/cliente/Plan';
 import PlanSimulador from '../pages/cliente/PlanSimulador';
 import Recibo from '../pages/cliente/Recibo';
 import { NoEncontrada } from '../pages/NoEncontrada';
+import { useHogarElegido } from '../services/hogarElegido';
 import { AppShell } from './AppShell';
 import { RoleProvider } from './RoleProvider';
 
 /** Rutas del rol Cliente (se cargan con React.lazy al entrar al rol). */
 export default function RutasCliente() {
+  const [hogarId, elegirHogar] = useHogarElegido();
   return (
-    <RoleProvider rol="cliente" hogarId={HOGAR_DEMO}>
-      <Routes>
+    <RoleProvider rol="cliente" hogarId={hogarId} cambiarHogar={elegirHogar}>
+      {/* La clave reinicia la pantalla (y el chat) al cambiar de hogar */}
+      <Routes key={hogarId}>
         <Route element={<AppShell />}>
           <Route index element={<Inicio />} />
           <Route path="consumo" element={<ConsumoCuando />} />

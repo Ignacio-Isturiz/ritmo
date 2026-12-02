@@ -34,7 +34,7 @@ describe.each<Rol>(['cliente', 'epm'])('navegación del rol %s', (rol) => {
   it('barra inferior: las mismas 4 secciones, en el mismo orden, y «Más»', () => {
     conRol(rol, <BottomNav />);
     expect(nombres(screen.getByRole('navigation', { name: 'Secciones' }))).toEqual([
-      ...nav.principales.map((i) => i.label),
+      ...nav.principales.map((i) => i.labelCorto ?? i.label),
       'Más',
     ]);
   });

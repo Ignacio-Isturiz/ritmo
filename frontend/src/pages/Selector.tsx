@@ -4,9 +4,11 @@ import { HourStrip } from '../charts/HourStrip';
 import { RhythmLines } from '../charts/RhythmLines';
 import { esPunta } from '../domain/catalogo';
 import { hora, num } from '../domain/formato';
-import { RUTAS, HOGAR_DEMO } from '../config/routes';
+import { SelectorHogar } from '../app/SelectorHogar';
+import { RUTAS } from '../config/routes';
 import { House3D } from '../features/hogar/House3D';
 import { epmService } from '../services/epmService';
+import { useHogarElegido } from '../services/hogarElegido';
 import { useServicio } from '../services/useServicio';
 import { ButtonLink, Skeleton } from '../ui';
 import { Logo } from '../ui/Logo';
@@ -19,6 +21,7 @@ function colorPerfil(h: number, valle: Set<number>): string {
 
 /** Entrada de la demo: qué es RITMO y selector de rol (no es un inicio de sesión real). */
 export function Selector() {
+  const [hogarId, elegirHogar] = useHogarElegido();
   useEffect(() => {
     document.title = 'RITMO · Revisa tu ritmo de energía';
   }, []);
@@ -54,8 +57,9 @@ export function Selector() {
             <span className={s.etiquetaVerde}>Rol Cliente</span>
             <h3 id="rol-cliente">Ver mi hogar</h3>
             <p className="muted">
-              Tu nota, en qué se va tu energía y tu plan de ahorro. Hogar de ejemplo {HOGAR_DEMO}.
+              Tu nota, en qué se va tu energía y tu plan de ahorro. Elige el hogar que quieres analizar.
             </p>
+            <SelectorHogar valor={hogarId} onCambiar={elegirHogar} />
             <ButtonLink to={RUTAS.cliente.inicio} pequeno aria-label="Entrar como cliente">
               Entrar
             </ButtonLink>

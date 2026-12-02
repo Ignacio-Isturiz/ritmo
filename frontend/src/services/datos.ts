@@ -32,6 +32,11 @@ export function cargarFuente(): Promise<Fuente> {
   return cache;
 }
 
+/** Códigos de los hogares, para el selector de la demo (solo códigos, ningún dato). */
+export async function idsHogares(): Promise<string[]> {
+  return (await cargarFuente()).hogares.map((h) => h.id).sort();
+}
+
 export class HogarNoEncontrado extends Error {
   constructor(public readonly id: string) {
     super(`No encontramos «${id}»`);

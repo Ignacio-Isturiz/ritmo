@@ -3,7 +3,9 @@ import { Pagina } from '../../app/Pagina';
 import { useCliente } from '../../app/RoleProvider';
 import { RUTAS } from '../../config/routes';
 import { TABS } from '../../config/tabs';
-import { mesAnio, num, pesos } from '../../domain/formato';
+import { enFrase, USOS } from '../../domain/catalogo';
+import { mesAnio, num, pct, pesos } from '../../domain/formato';
+import { focos } from '../../domain/nino';
 import type { HogarCliente } from '../../domain/types';
 import { PasoCard, PasoFila } from '../../features/plan/Paso';
 import s from '../../features/plan/plan.module.css';
@@ -24,7 +26,51 @@ function SinPlan() {
   );
 }
 
-function Contenido({ h }: { h: HogarCliente }) {
+/** El Niño para una sola casa: cuánto subiría el recibo, en qué se va la energía y por dónde empezar. */
+function Nino({ h, alza }: { h: HogarCliente; alza: number }) {
+  const { alzaSinPlan, alzaConPlan } = h.nino;
+  return (
+    <Card aria-labelledby="nino">
+      <div className={s.aporte}>
+        <div className={s.aporteTexto}>
+          <span className={s.icono}>
+            <Icon name="nino" />
+          </span>
+          <div className={g.texto2}>
+            <h2 id="nino" className="strong">
+              Si la energía sube {pct(alza)} por El Niño
+            </h2>
+            <span>
+              Tu recibo subiría cerca de <strong>{pesos(alzaSinPlan)}</strong> al mes.{' '}
+              {alzaConPlan <= 0 ? (
+                <>
+                  Si cumples tu plan, <strong>pagarías igual o menos que hoy</strong>.
+                </>
+              ) : (
+                <>
+                  Si cumples tu plan, subiría solo <strong>{pesos(alzaConPlan)}</strong>.
+                </>
+              )}
+            </span>
+            <span className="muted">
+              Donde más se te va (estimación):{' '}
+              {focos(h.usos)
+                .map((u) => `${enFrase(USOS[u.categoria].nombre)} ${pct(u.fraccion)}`)
+                .join(' y ')}
+              .
+            </span>
+            <span>
+              Empieza por: <strong>{enFrase(h.plan[0]?.titulo ?? '')}</strong>
+            </span>
+          </div>
+        </div>
+        <span className="muted">Es una estimación, no una promesa. RITMO no vende ni contrata.</span>
+      </div>
+    </Card>
+  );
+}
+
+function Contenido({ h, alza }: { h: HogarCliente; alza: number }) {
   if (!h.plan.length) return <SinPlan />;
   return (
     <>
@@ -82,39 +128,22 @@ function Contenido({ h }: { h: HogarCliente }) {
         </ButtonLink>
       </div>
 
-      <Card>
-        <div className={s.aporte}>
-          <div className={s.aporteTexto}>
-            <span className={s.icono}>
-              <Icon name="nino" />
-            </span>
-            <div className={g.texto2}>
-              <span className="strong">Tu aporte ante El Niño</span>
-              <span className="muted">
-                {h.ahorro.movidoKwhMes > 0
-                  ? `Con tu plan sacas ${num(h.ahorro.movidoKwhMes, 1)} kWh al mes de la hora más cara (6 a 9 p. m.). Sumado a miles de hogares, ayuda a cuidar los embalses.`
-                  : 'Cada kWh que ahorras en la hora punta, sumado a miles de hogares, ayuda a cuidar los embalses.'}
-              </span>
-            </div>
-          </div>
-          <span className="muted">RITMO no vende ni contrata productos: solo recomienda.</span>
-        </div>
-      </Card>
+      <Nino h={h} alza={alza} />
     </>
   );
 }
 
 export default function Plan() {
   const cliente = useCliente();
-  const r = useServicio(() => cliente.hogar(), [cliente]);
+  const r = useServicio(() => Promise.all([cliente.hogar(), cliente.contexto()]), [cliente]);
   const sub =
     r.estado === 'listo'
-      ? `Hogar ${r.datos.id} · datos del reto hasta ${mesAnio(r.datos.mesReferencia.mes)}`
+      ? `Hogar ${r.datos[0].id} · datos del reto hasta ${mesAnio(r.datos[0].mesReferencia.mes)}`
       : undefined;
   return (
     <Pagina titulo="Mi plan" subtitulo={sub}>
       <TabsRutas label="Mi plan" items={TABS.plan} />
-      <ConDatos r={r}>{(h) => <Contenido h={h} />}</ConDatos>
+      <ConDatos r={r}>{([h, c]) => <Contenido h={h} alza={c.alza} />}</ConDatos>
     </Pagina>
   );
 }

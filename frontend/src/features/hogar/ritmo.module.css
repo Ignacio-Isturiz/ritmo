@@ -1,0 +1,21 @@
+.barra {
+  display: flex;
+  gap: 2px;
+  height: 18px;
+  border-radius: var(--r-inner);
+  overflow: hidden;
+}
+.cifras {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cambio {
+  align-self: flex-start;
+  margin: 0;
+  background: var(--amber-soft);
+  color: var(--amber-ink);
+  border-radius: var(--r-inner);
+  padding: 4px 10px;
+  font-weight: 600;
+}

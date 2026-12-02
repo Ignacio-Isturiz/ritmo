@@ -32,8 +32,8 @@ class Recomendacion(BaseModel):
 
 class PlanNino(BaseModel):
     kwh_mes: float
-    ahorro_eficiencia_kwh_mes: float
-    ahorro_conducta_kwh_mes: float
+    ahorro_base_kwh_mes: float
+    ahorro_resto_kwh_mes: float
     ahorro_total_kwh_mes: float
     ahorro_pesos_mes: int
     movible_fuera_punta_kwh_mes: float

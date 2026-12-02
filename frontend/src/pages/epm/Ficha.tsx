@@ -8,8 +8,9 @@ import { BANDAS, CONFIANZA, NIVEL_MORA, PRODUCTOS } from '../../domain/catalogo'
 import { num, pct, pctSigno, pesos } from '../../domain/formato';
 import { mediana } from '../../domain/ice';
 import { prioridades, TAMANO_LISTA, type Prioridad } from '../../domain/prioridad';
-import type { HogarDatos } from '../../domain/types';
+import type { HogarDatos, Sistema } from '../../domain/types';
 import { EscenaHogar } from '../../features/hogar/EscenaHogar';
+import { TarjetaRitmo } from '../../features/hogar/Ritmo';
 import { PistaCard } from '../../features/nilm/PistaCard';
 import { PasoCard } from '../../features/plan/Paso';
 import ps from '../../features/plan/plan.module.css';
@@ -145,7 +146,7 @@ function Resumen({ h, hogares, prio }: { h: HogarDatos; hogares: HogarDatos[]; p
   );
 }
 
-function ConsumoPistas({ h }: { h: HogarDatos }) {
+function ConsumoPistas({ h, ritmos }: { h: HogarDatos; ritmos: Sistema['ritmos'] }) {
   return (
     <div className={g.grid}>
       <Card className={g.c12} aria-labelledby="cuando">
@@ -167,6 +168,7 @@ function ConsumoPistas({ h }: { h: HogarDatos }) {
           descripcion={`Consumo por hora de ${h.id} frente a su segmento. ${pct(h.pctPunta)} en hora punta.`}
         />
       </Card>
+      <TarjetaRitmo ritmo={h.ritmo} curvas={ritmos} vista="epm" className={g.c12} />
       {h.pistas.map((x) => (
         <div key={x.senal} className={g.c4} style={{ display: 'flex', flexDirection: 'column' }}>
           <PistaCard p={x} perfil24={h.perfil24} />
@@ -269,7 +271,15 @@ function ProductosPlan({ h }: { h: HogarDatos }) {
   );
 }
 
-function Contenido({ h, hogares }: { h: HogarDatos; hogares: HogarDatos[] }) {
+function Contenido({
+  h,
+  hogares,
+  ritmos,
+}: {
+  h: HogarDatos;
+  hogares: HogarDatos[];
+  ritmos: Sistema['ritmos'];
+}) {
   const [tab, setTab] = useState<Pestana>('resumen');
   const { state } = useLocation() as { state: { desde?: string } | null };
   const desde = state?.desde ?? 'hogares';
@@ -303,7 +313,7 @@ function Contenido({ h, hogares }: { h: HogarDatos; hogares: HogarDatos[] }) {
       </div>
       <div role="tabpanel" aria-label={PESTANAS.find((x) => x.id === tab)!.label}>
         {tab === 'resumen' && <Resumen h={h} hogares={hogares} prio={prio} />}
-        {tab === 'consumo' && <ConsumoPistas h={h} />}
+        {tab === 'consumo' && <ConsumoPistas h={h} ritmos={ritmos} />}
         {tab === 'pagos' && <PagosMora h={h} />}
         {tab === 'productos' && <ProductosPlan h={h} />}
       </div>
@@ -313,7 +323,10 @@ function Contenido({ h, hogares }: { h: HogarDatos; hogares: HogarDatos[] }) {
 
 export default function Ficha() {
   const { id = '' } = useParams();
-  const r = useServicio(() => Promise.all([epmService.hogar(id), epmService.hogares()]), [id]);
+  const r = useServicio(
+    () => Promise.all([epmService.hogar(id), epmService.hogares(), epmService.sistema()]),
+    [id],
+  );
   const { imprimir, zona } = useImprimir();
   const { state } = useLocation() as { state: { desde?: string } | null };
   const origen = ORIGEN[state?.desde ?? 'hogares'] ?? ORIGEN.hogares;
@@ -337,7 +350,9 @@ export default function Ficha() {
       }
     >
       <ConDatos r={r} forma="escena">
-        {([hogar, hogares]) => <Contenido key={hogar.id} h={hogar} hogares={hogares} />}
+        {([hogar, hogares, sistema]) => (
+          <Contenido key={hogar.id} h={hogar} hogares={hogares} ritmos={sistema.ritmos} />
+        )}
       </ConDatos>
       {zona}
     </Pagina>

@@ -129,3 +129,23 @@ def grafica_ice(tabla: pd.DataFrame, ruta=None):
     ax.set_xlabel("ICE (barras: P5-P95 con pesos aleatorios)")
     ax.set_title("ICE por hogar (rojo: atención, naranja: medio, verde: bueno)")
     return _guardar(fig, ruta)
+
+
+def grafica_ritmos(curvas: pd.DataFrame, ritmos: pd.DataFrame, ruta):
+    """Las dos curvas de ritmo y la mezcla de cada hogar."""
+    import matplotlib.pyplot as plt
+
+    fig, (a, b) = plt.subplots(1, 2, figsize=(12, 4.5), gridspec_kw={"width_ratios": [1, 1.3]})
+    for col, color, nombre in [("dia", "#d56b00", "De día"), ("noche", "#2a6fb0", "De noche")]:
+        a.plot(curvas.index, 100 * curvas[col], color=color, linewidth=2, label=nombre)
+    a.set(title="Los dos ritmos", xlabel="Hora del día", ylabel="% del consumo del ritmo")
+    a.legend()
+    t = ritmos["ritmo_dia"].dropna().sort_values()
+    b.bar(t.index, 100 * t, color="#d56b00", label="De día")
+    b.bar(t.index, 100 * (1 - t), bottom=100 * t, color="#2a6fb0", label="De noche")
+    b.set(title="Mezcla de cada hogar", ylabel="%")
+    b.tick_params(axis="x", rotation=90)
+    fig.tight_layout()
+    fig.savefig(ruta, dpi=130)
+    plt.close(fig)
+    return fig

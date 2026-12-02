@@ -3,7 +3,16 @@
  * Aquí no se calcula nada nuevo: solo se leen y se validan los archivos.
  */
 import { join } from 'node:path';
-import type { Banda, Confianza, ProductoId, SegmentoId, SenalId } from '../../src/domain/types.ts';
+import type {
+  Banda,
+  Confianza,
+  ProductoId,
+  RitmoHogar,
+  SegmentoId,
+  SenalId,
+  Sistema,
+  Uso,
+} from '../../src/domain/types.ts';
 import { leerCsv, leerTexto, numeroONull, type Fila } from './util.ts';
 
 export interface IceNotebook {
@@ -11,6 +20,7 @@ export interface IceNotebook {
   ice: number;
   banda: Banda;
   segmentoTexto: string;
+  ritmo: RitmoHogar | null;
   sub: {
     permanente: number | null;
     pago: number | null;
@@ -47,15 +57,31 @@ export interface Notebook {
   receta: Map<string, Fila[]>;
   plan: Map<string, Fila>;
   riesgo: Map<string, Fila[]>;
-  impacto: Fila[];
+  nino: Fila[];
   fichas: Map<string, FichaNotebook>;
   umbralMora: number;
+  ritmos: Sistema['ritmos'];
+  usos: Map<string, Uso[]>;
   ventana: { desde: string; hasta: string };
   supuestos: Record<string, Record<string, unknown>>;
   resumen: string[];
 }
 
 const BANDAS: Record<string, Banda> = { bueno: 'bueno', medio: 'medio', atención: 'atencion' };
+
+function leerRitmo(fila: Fila): RitmoHogar | null {
+  if (fila.ritmo_dia === '') return null;
+  const perfil = fila.perfil_ritmo;
+  if (perfil !== 'nocturno' && perfil !== 'mixto' && perfil !== 'diurno')
+    throw new Error(`Perfil de ritmo desconocido en tabla_ice.csv: ${perfil}`);
+  return {
+    dia: Number(fila.ritmo_dia),
+    mitad1: Number(fila.ritmo_dia_mitad1),
+    mitad2: Number(fila.ritmo_dia_mitad2),
+    perfil,
+    cambio: fila.cambio_ritmo === 'True',
+  };
+}
 
 function leerIce(fila: Fila): IceNotebook {
   const banda = BANDAS[fila.banda];
@@ -65,6 +91,7 @@ function leerIce(fila: Fila): IceNotebook {
     ice: Number(fila.ICE),
     banda,
     segmentoTexto: fila.segmento,
+    ritmo: leerRitmo(fila),
     sub: {
       permanente: numeroONull(fila.sub_permanente),
       pago: numeroONull(fila.sub_pago),
@@ -78,6 +105,18 @@ function leerIce(fila: Fila): IceNotebook {
     kwhDia: Number(fila.kwh_dia),
     autogeneracion: fila.autogeneracion === 'True',
     puesto: Number(fila.puesto),
+  };
+}
+
+function leerUso(f: Fila): Uso {
+  return {
+    categoria: f.categoria as Uso['categoria'],
+    kwhMes: Math.round(Number(f.kwh_mes) * 10) / 10,
+    kwhPunta: Math.round(Number(f.kwh_mes_punta) * 10) / 10,
+    kwhMin: Math.round(Number(f.kwh_mes_min) * 10) / 10,
+    kwhMax: Math.round(Number(f.kwh_mes_max) * 10) / 10,
+    fraccion: Math.round(Number(f.fraccion) * 1e3) / 1e3,
+    estabilidad: f.estabilidad as Uso['estabilidad'],
   };
 }
 
@@ -155,6 +194,9 @@ export function leerNotebook(raiz: string): Notebook {
   const resumen = leerTexto(join(out, 'resumen.md'));
   const ventana = /ventana común (\d{4}-\d\d-\d\d) a (\d{4}-\d\d-\d\d)/.exec(resumen);
   if (!ventana) throw new Error('outputs/resumen.md no indica la ventana común.');
+  const explica = /explican (\d+)% de la variación entre días/.exec(resumen);
+  if (!explica) throw new Error('outputs/resumen.md no indica cuánto explican los ritmos.');
+  const curvas = leerCsv(join(out, 'ritmos_curvas.csv'));
   const py = leerTexto(join(raiz, 'pipeline', 'supuestos.py'));
   const config = JSON.parse(leerTexto(join(raiz, 'models', 'mora_config.json'))) as { umbral: number };
   return {
@@ -162,9 +204,17 @@ export function leerNotebook(raiz: string): Notebook {
     receta: agrupar(leerCsv(join(out, 'receta.csv'))),
     plan: new Map(leerCsv(join(out, 'plan_nino.csv')).map((f) => [f.id_service, f])),
     riesgo: agrupar(leerCsv(join(out, 'riesgo_alza.csv'))),
-    impacto: leerCsv(join(out, 'impacto_escenarios.csv')),
+    nino: leerCsv(join(out, 'nino_resumen.csv')),
     fichas: leerFichas(join(out, 'fichas_clientes.md')),
+    usos: new Map(
+      [...agrupar(leerCsv(join(out, 'desagregacion.csv')))].map(([id, filas]) => [id, filas.map(leerUso)]),
+    ),
     umbralMora: config.umbral,
+    ritmos: {
+      dia: curvas.map((f) => Math.round(Number(f.dia) * 1e4) / 1e4),
+      noche: curvas.map((f) => Math.round(Number(f.noche) * 1e4) / 1e4),
+      explica: Number(explica[1]) / 100,
+    },
     ventana: { desde: ventana[1], hasta: ventana[2] },
     supuestos: Object.fromEntries(NOMBRES_SUPUESTOS.map((n) => [n, escenariosDe(py, n)])),
     resumen: resumen

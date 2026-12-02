@@ -4,14 +4,19 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
-    RITMO_OUTPUTS_DIR=/data/outputs
+    PYTHONPATH=/srv \
+    RITMO_OUTPUTS_DIR=/data/outputs \
+    RITMO_DATA_DIR=/data/data \
+    RITMO_MODELS_DIR=/data/models
 
 WORKDIR /srv
 
-COPY requirements.txt .
+# El contexto es la raíz del proyecto (el chat reutiliza pipeline/)
+COPY backend/requirements.txt .
 RUN pip install -r requirements.txt
 
-COPY app ./app
+COPY backend/app ./app
+COPY pipeline ./pipeline
 
 RUN useradd --create-home --uid 10001 ritmo
 USER ritmo

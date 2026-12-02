@@ -12,10 +12,10 @@ router = APIRouter(prefix="/impacto", tags=["impacto"])
 class EscenarioImpacto(BaseModel):
     escenario: str
     punta: str
-    hogares_eficiencia: int
+    hogares_base: int
     hogares_mover: int
-    ahorro_eficiencia_kwh_ano: float
-    ahorro_conducta_kwh_ano: float
+    ahorro_base_kwh_ano: float
+    ahorro_resto_kwh_ano: float
     ahorro_total_mwh_ano: float
     gwh_ahorrados_ano: float
     movido_kwh_ano: float

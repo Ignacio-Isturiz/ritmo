@@ -21,7 +21,6 @@ export const RUTAS = {
     hogares: '/epm/hogares',
     productos: '/epm/hogares/productos',
     nino: '/epm/nino',
-    ninoSimulador: '/epm/nino/simulador',
     analisis: '/epm/analisis',
     relaciones: '/epm/analisis/relaciones',
     datos: '/epm/analisis/datos',
