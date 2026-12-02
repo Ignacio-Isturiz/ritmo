@@ -2,7 +2,7 @@ import { ConDatos } from '../../app/Estados';
 import { Pagina } from '../../app/Pagina';
 import { useCliente } from '../../app/RoleProvider';
 import { RUTAS } from '../../config/routes';
-import { capital, mesAnio, mesNombre, num, pesos } from '../../domain/formato';
+import { capital, mesAnio, mesNombre, num, pct, pesos } from '../../domain/formato';
 import type { HogarCliente } from '../../domain/types';
 import { frenteAlMesAnterior } from '../../features/hogar/consumo';
 import { EscenaHogar } from '../../features/hogar/EscenaHogar';
@@ -12,19 +12,15 @@ import { useServicio } from '../../services/useServicio';
 import { Card, CardTitle, Cifra, cx, Stat, TextLink } from '../../ui';
 import g from '../pages.module.css';
 
-const ORDEN_INICIO = ['punta', 'regularidad', 'reactiva', 'similares'];
-
 function Contenido({ h }: { h: HogarCliente }) {
-  const subs = textosSubindices(h)
-    .filter((x) => x.clave !== 'permanente')
-    .sort((a, b) => ORDEN_INICIO.indexOf(a.clave) - ORDEN_INICIO.indexOf(b.clave));
+  const subs = textosSubindices(h);
   const ref = h.mesReferencia;
   const mes = mesNombre(ref.mes);
   const siguiente = h.plan[0];
   return (
     <div className={cx(g.grid, g.alto, g.filaFlexible)}>
       <Card className={cx(g.c3, g.m1, g.mo2, g.llenar)}>
-        <NotaResumen ice={h.ice} banda={h.banda} similares={h.similares.ice} />
+        <NotaResumen ice={h.ice} banda={h.banda} similares={h.iceSimilares} />
         <div className="solo-pc">
           <TextLink to={RUTAS.cliente.nota}>Qué sube o baja mi nota</TextLink>
         </div>
@@ -57,13 +53,13 @@ function Contenido({ h }: { h: HogarCliente }) {
       <Card className={cx(g.c3, 'solo-pc')}>
         <Stat
           label="Consumo permanente"
-          nota={`${num(h.permanenteKwh * 24 * 30.4)} kWh al mes sin que nadie use nada`}
+          nota={`El ${pct(h.pctPermanente)} de tu consumo, aunque nadie use nada`}
         >
-          <Cifra valor={h.permanenteKwh} formato={(x) => num(x, 2)} unidad="kWh/h" />
+          <Cifra valor={h.permanenteKw} formato={(x) => num(x, 2)} unidad="kW" />
         </Stat>
       </Card>
       <Card className={cx(g.c3, g.m1, g.mo5)}>
-        <Stat label="En hora punta" nota={<span className="solo-pc">De 6 a 10 p. m., la hora más cara</span>}>
+        <Stat label="En hora punta" nota={<span className="solo-pc">De 6 a 9 p. m., la hora más cara</span>}>
           <Cifra valor={h.pctPunta * 100} formato={(x) => `${num(x)} %`} color="var(--orange)" />
         </Stat>
       </Card>
@@ -79,7 +75,7 @@ function Contenido({ h }: { h: HogarCliente }) {
         >
           <Cifra
             valor={h.ahorro.kwhMes}
-            formato={(x) => num(x)}
+            formato={(x) => num(x, 1)}
             prefijo="≈ "
             unidad="kWh/mes"
             color="var(--lime)"

@@ -26,7 +26,6 @@ function SinPlan() {
 
 function Contenido({ h }: { h: HogarCliente }) {
   if (!h.plan.length) return <SinPlan />;
-  const paso2 = h.plan.find((p) => p.kwPunta !== null);
   return (
     <>
       <Card tono="oscura">
@@ -39,7 +38,7 @@ function Contenido({ h }: { h: HogarCliente }) {
             <div className={s.heroCifras}>
               <Cifra
                 valor={h.ahorro.kwhMes}
-                formato={(x) => num(x)}
+                formato={(x) => num(x, 1)}
                 prefijo="≈ "
                 unidad="kWh"
                 color="var(--lime)"
@@ -92,8 +91,8 @@ function Contenido({ h }: { h: HogarCliente }) {
             <div className={g.texto2}>
               <span className="strong">Tu aporte ante El Niño</span>
               <span className="muted">
-                {paso2
-                  ? `Con el paso ${paso2.orden} tu hogar gasta ${num(paso2.kwPunta ?? 0, 2)} kW menos en la hora más cara. Sumado a miles de hogares, ayuda a cuidar los embalses.`
+                {h.ahorro.movidoKwhMes > 0
+                  ? `Con tu plan sacas ${num(h.ahorro.movidoKwhMes, 1)} kWh al mes de la hora más cara (6 a 9 p. m.). Sumado a miles de hogares, ayuda a cuidar los embalses.`
                   : 'Cada kWh que ahorras en la hora punta, sumado a miles de hogares, ayuda a cuidar los embalses.'}
               </span>
             </div>

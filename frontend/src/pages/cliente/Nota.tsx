@@ -5,16 +5,17 @@ import { BANDAS } from '../../domain/catalogo';
 import { DIAS_MINIMOS_NOTA, InfoInsuficiente } from '../../features/ice/InfoInsuficiente';
 import { BandasIce, NotaResumen, PesosIce, SubindicesFilas } from '../../features/ice/Nota';
 import { loQueMasBaja, textosSubindices } from '../../features/ice/textos';
+import { pesosEnergia } from '../../domain/ice';
 import { useServicio } from '../../services/useServicio';
 import { Card, CardTitle, cx } from '../../ui';
 import g from '../pages.module.css';
 
 const RESUMEN_BAJA: Record<string, string> = {
-  punta: 'Tu consumo de 6 a 10 p. m.',
+  punta: 'Tu consumo de 6 a 9 p. m.',
   permanente: 'Lo que tu casa gasta cuando nadie usa nada.',
-  similares: 'Gastas más por día que hogares con tu ritmo.',
-  regularidad: 'Tus horarios cambian mucho de un día a otro.',
+  intensidad: 'Cuántos kWh usas por día.',
   reactiva: 'La energía reactiva en exceso.',
+  pago: '',
 };
 
 export default function Nota() {
@@ -29,9 +30,9 @@ export default function Nota() {
           return (
             <div className={cx(g.grid, g.alto)}>
               <Card className={cx(g.c4, g.llenar)}>
-                <NotaResumen ice={h.ice} banda={h.banda} similares={h.similares.ice} />
+                <NotaResumen ice={h.ice} banda={h.banda} similares={h.iceSimilares} />
                 <p className="solo-movil muted">
-                  {BANDAS[h.banda].nombre} · Hogares similares: {h.similares.ice}
+                  {BANDAS[h.banda].nombre} · Hogares similares: {h.iceSimilares}
                 </p>
                 <div className="solo-pc">
                   <BandasIce banda={h.banda} />
@@ -39,10 +40,13 @@ export default function Nota() {
               </Card>
               <Card className={cx(g.c8, g.llenar)} aria-labelledby="sube">
                 <CardTitle id="sube">Qué sube y qué baja tu nota</CardTitle>
-                <p className="muted">Tu nota junta cinco partes. Cada una va de 0 a 100 y pesa distinto.</p>
+                <p className="muted">
+                  Tu nota junta cuatro partes de energía. Cada una va de 0 a 100 y pesa distinto. Sale del
+                  análisis del equipo con tus datos.
+                </p>
                 <SubindicesFilas subs={subs} />
                 <div className={cx(g.empuja, 'solo-pc')}>
-                  <PesosIce />
+                  <PesosIce partes={pesosEnergia()} />
                 </div>
               </Card>
               <Card className="solo-movil">

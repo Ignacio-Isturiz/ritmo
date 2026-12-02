@@ -5,17 +5,7 @@ import { Bars } from '../../charts/Bars';
 import { Heatmap } from '../../charts/Heatmap';
 import { EJE_24H, Leyenda, LineChart } from '../../charts/LineChart';
 import { TABS } from '../../config/tabs';
-import {
-  capital,
-  DIAS,
-  diaMes,
-  mesAnio,
-  mesInicial,
-  mesNombre,
-  num,
-  pct,
-  pctSigno,
-} from '../../domain/formato';
+import { capital, DIAS, mesAnio, mesInicial, mesNombre, num, pct, pctSigno } from '../../domain/formato';
 import type { HogarCliente } from '../../domain/types';
 import {
   frenteAlMesAnterior,
@@ -65,12 +55,12 @@ function Contenido({ h }: { h: HogarCliente }) {
           <span className="strong" style={{ color: 'var(--orange-ink)' }}>
             Aviso
           </span>
-          <h2>Casi cero desde el {diaMes(h.aviso.desde)}</h2>
-          <p className="muted">¿Estuviste fuera? No lo contamos en tu nota.</p>
+          <h2>{h.aviso.dias} días casi en cero</h2>
+          <p className="muted">Tu medidor marcó casi nada esos días. ¿Estuviste fuera?</p>
         </Card>
       ) : (
         <Card className={cx(g.c3, 'solo-pc')}>
-          <Stat label="En hora punta" nota="De 6 a 10 p. m., la hora más cara">
+          <Stat label="En hora punta" nota="De 6 a 9 p. m., la hora más cara">
             <Cifra valor={h.pctPunta * 100} formato={(x) => `${num(x)} %`} color="var(--orange)" />
           </Stat>
         </Card>
@@ -115,7 +105,7 @@ function Contenido({ h }: { h: HogarCliente }) {
           etiquetas={meses.map((m) => mesInicial(m.mes))}
           colores={(i) => (i === meses.length - 1 ? 'var(--lime)' : 'var(--bar)')}
           rotulo={(i) => (i === meses.length - 1 ? num(meses[i].kwh) : null)}
-          descripcion={`Consumo de ${mesAnio(meses[0].mes)} a ${mesAnio(ref.mes)}: ${meses.map((m) => `${mesNombre(m.mes)} ${num(m.kwh)} kWh`).join(', ')}.`}
+          descripcion={`Consumo de ${mesAnio(meses[0].mes)} a ${mesAnio(ref.mes)}: ${meses.map((m) => mesNombre(m.mes) + ' ' + num(m.kwh) + ' kWh').join(', ')}.`}
         />
       </Card>
 

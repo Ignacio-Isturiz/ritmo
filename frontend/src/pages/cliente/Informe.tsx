@@ -24,7 +24,7 @@ function Contenido({ h }: { h: HogarCliente }) {
     ['Consumo por hora y por mes', 'Frente a hogares similares'],
     ['Pistas de uso', `${h.pistas.length} señales con su confianza`],
     ['Recibo explicado', h.recibo ? capital(mesAnio(h.recibo.emitida.slice(0, 7))) : 'Sin recibo'],
-    ['Mi plan', `${num(h.ahorro.kwhMes)} kWh y ${pesos(h.ahorro.pesosMes)} al mes`],
+    ['Mi plan', `${num(h.ahorro.kwhMes, 1)} kWh y ${pesos(h.ahorro.pesosMes)} al mes`],
     ['Sigo igual o cumplo el plan', 'Comparación'],
   ];
   return (

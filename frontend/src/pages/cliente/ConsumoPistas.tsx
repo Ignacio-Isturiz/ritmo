@@ -5,14 +5,26 @@ import { RUTAS } from '../../config/routes';
 import { TABS } from '../../config/tabs';
 import { PistaCard } from '../../features/nilm/PistaCard';
 import { useServicio } from '../../services/useServicio';
-import { ButtonLink, Card, CardTitle, cx, TabsRutas } from '../../ui';
+import { ButtonLink, cx, TabsRutas } from '../../ui';
 import g from '../pages.module.css';
 
+/**
+ * Las 6 pistas del notebook. «Cómo leer tus pistas» va en el subtítulo: con 6 pistas no cabe una tarjeta
+ * aparte sin pasar de 900 px de alto.
+ */
 export default function ConsumoPistas() {
   const cliente = useCliente();
   const r = useServicio(() => cliente.hogar(), [cliente]);
   return (
-    <Pagina titulo="Consumo" subtitulo="Pistas de uso leídas de tu medidor">
+    <Pagina
+      titulo="Consumo"
+      subtitulo="Señales del medidor, hora a hora: no identifican aparatos ni marcas. La forma del ícono es la forma de la señal y las marcas dicen cuánta evidencia hay."
+      accion={
+        <ButtonLink to={RUTAS.cliente.plan} variante="lime">
+          Ver mi plan
+        </ButtonLink>
+      }
+    >
       <TabsRutas label="Consumo" items={TABS.consumo} />
       <ConDatos r={r}>
         {(h) => (
@@ -22,21 +34,6 @@ export default function ConsumoPistas() {
                 <PistaCard p={p} perfil24={h.perfil24} />
               </div>
             ))}
-            <Card tono="oscura" className={cx(g.c4, 'solo-pc')} aria-labelledby="leer">
-              <CardTitle id="leer">Cómo leer tus pistas</CardTitle>
-              <p className={g.claro}>
-                Son señales del medidor, hora a hora. No identifican aparatos ni marcas.
-              </p>
-              <p className={g.claro}>
-                La forma de cada ícono es la forma de la señal. Las barras de color muestran a qué horas
-                aparece. Las marcas dicen cuánta evidencia hay.
-              </p>
-              <div className={g.empuja}>
-                <ButtonLink to={RUTAS.cliente.plan} variante="lime">
-                  Ver mi plan
-                </ButtonLink>
-              </div>
-            </Card>
             <p className={cx('solo-movil', 'muted')}>
               Pistas, no aparatos ni marcas.
               <br />

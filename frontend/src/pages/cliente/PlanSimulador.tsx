@@ -5,7 +5,7 @@ import { useCliente } from '../../app/RoleProvider';
 import { Bars } from '../../charts/Bars';
 import { TABS } from '../../config/tabs';
 import { mesAnio, num, pct, pesos } from '../../domain/formato';
-import { ATAJOS_CUMPLIMIENTO, simularCliente } from '../../domain/simuladorCliente';
+import { ATAJOS_CUMPLIMIENTO, entradaDelHogar, simularCliente } from '../../domain/simuladorCliente';
 import type { HogarCliente } from '../../domain/types';
 import s from '../../features/plan/plan.module.css';
 import { useServicio } from '../../services/useServicio';
@@ -15,18 +15,7 @@ import g from '../pages.module.css';
 function Contenido({ h }: { h: HogarCliente }) {
   const [c, setC] = useState(0.6);
   const ref = h.mesReferencia;
-  const r = simularCliente(
-    {
-      consumoMes: ref.kwh,
-      tarifa: h.tarifa,
-      ahorroPlanKwh: h.ahorro.kwhMes,
-      iceActual: h.ice,
-      iceConPlan: h.iceConPlan,
-      puntaMes: ref.kwhPunta,
-      puntaAhorroKwh: h.ahorro.kwhPuntaMes,
-    },
-    c,
-  );
+  const r = simularCliente(entradaDelHogar(h), c);
   const pctTxt = pct(c);
   const filas = [
     {
@@ -41,7 +30,12 @@ function Contenido({ h }: { h: HogarCliente }) {
       plan: pesos(r.conPlan.pago),
       corto: 'Pago',
     },
-    { nombre: 'Tu nota ICE', igual: num(r.sigoIgual.nota), plan: num(r.conPlan.nota), corto: 'Nota' },
+    {
+      nombre: 'Alza por El Niño (+15 %)',
+      igual: pesos(r.sigoIgual.alza),
+      plan: pesos(r.conPlan.alza),
+      corto: 'Alza',
+    },
     {
       nombre: 'Consumo en hora punta',
       igual: `${num(r.sigoIgual.punta, 1)} kWh`,
@@ -77,7 +71,7 @@ function Contenido({ h }: { h: HogarCliente }) {
           <div className={cx(s.ahorraBox, 'solo-pc')} aria-live="polite">
             <span className="muted">Ahorras al mes</span>
             <span className="t-24">
-              {num(r.ahorroKwh)} kWh · {pesos(r.ahorroPesos)}
+              {num(r.ahorroKwh, 1)} kWh · {pesos(r.ahorroPesos)}
             </span>
           </div>
         </Card>
@@ -129,7 +123,7 @@ function Contenido({ h }: { h: HogarCliente }) {
               valores={r.acumulado.map((v) => Math.max(v, 1))}
               etiquetas={r.acumulado.map((_, i) => `Mes ${i + 1}`)}
               colores={() => 'var(--lime)'}
-              descripcion={`Ahorro acumulado: ${r.acumulado.map((v, i) => `mes ${i + 1} ${pesos(v)}`).join(', ')}.`}
+              descripcion={`Ahorro acumulado: ${r.acumulado.map((v, i) => 'mes ' + (i + 1) + ' ' + pesos(v)).join(', ')}.`}
             />
           </div>
         </Card>
@@ -137,8 +131,8 @@ function Contenido({ h }: { h: HogarCliente }) {
       <Aviso chip="Estimación, no promesa">
         <span className="solo-pc">
           Supuestos: {mesAnio(ref.mes)} ({num(ref.kwh)} kWh) como punto de partida · tarifa {pesos(h.tarifa)}
-          /kWh · plan completo = {num(h.ahorro.kwhMes)} kWh/mes · la nota sube hasta {h.iceConPlan} al bajar
-          el consumo en punta y el permanente.
+          /kWh · plan completo = {num(h.ahorro.kwhMes, 1)} kWh/mes y alza por El Niño, del plan del escenario
+          medio del análisis del equipo.
         </span>
       </Aviso>
     </>
