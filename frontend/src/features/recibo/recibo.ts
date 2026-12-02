@@ -55,7 +55,7 @@ export function resumenPagos(facturas: Factura[]): ResumenPagos {
     aTiempo: ultimas.filter((f) => f.estado === 'Pagada' && f.diasTarde === 0).length,
     tarde,
     promedio: pagadas.length ? pagadas.reduce((a, f) => a + f.valor, 0) / pagadas.length : null,
-    desde: pagadas.length ? pagadas[pagadas.length - 1].emitida : null,
+    desde: pagadas.at(-1)?.emitida ?? null,
     hasta: pagadas.length ? pagadas[0].emitida : null,
   };
 }

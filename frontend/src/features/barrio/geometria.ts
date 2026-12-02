@@ -109,13 +109,19 @@ export interface CasaBarrio {
   inyecta: boolean;
 }
 
-export const ORDEN: SegmentoId[] = ['noche', 'base', 'bajo', 'dia', 'solar'];
+export const ORDEN: SegmentoId[] = ['punta', 'permanente', 'diurno', 'reactiva', 'sinRasgo', 'autogenera'];
 const PASO = 2.3;
 
 export interface Barrio {
   figuras: Figura[];
   etiquetas: { x: number; y: number; segmento: SegmentoId }[];
   viewBox: string;
+}
+
+function puntosDe(f: Figura): [number, number][] {
+  if (f.puntos) return f.puntos.split(' ').map((p) => p.split(',').map(Number) as [number, number]);
+  if (f.cx != null && f.cy != null) return [[f.cx, f.cy]];
+  return [];
 }
 
 export function construirBarrio(casas: CasaBarrio[], escala = 17, ox = 430, oy = 110): Barrio {
@@ -247,13 +253,7 @@ export function construirBarrio(casas: CasaBarrio[], escala = 17, ox = 430, oy =
   });
 
   // viewBox ajustado a lo dibujado (como `vb` en la referencia)
-  const nums = g.items.flatMap((f) =>
-    f.puntos
-      ? f.puntos.split(' ').map((p) => p.split(',').map(Number) as [number, number])
-      : f.cx != null
-        ? [[f.cx, f.cy!] as [number, number]]
-        : [],
-  );
+  const nums = g.items.flatMap(puntosDe);
   const xs = nums.map((p) => p[0]).concat(etiquetas.map((e) => e.x));
   const ys = nums.map((p) => p[1]).concat(etiquetas.map((e) => e.y));
   const x0 = Math.min(...xs) - 70;

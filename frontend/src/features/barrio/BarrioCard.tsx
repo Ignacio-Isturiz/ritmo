@@ -11,6 +11,12 @@ import { Barrio3D, type CasaConPerfil } from './Barrio3D';
 
 gsap.registerPlugin(useGSAP);
 
+function colorHora(h: number, sel: boolean, noche: boolean): string {
+  if (sel) return '#7AD400';
+  if (esPunta(h)) return '#D56B00';
+  return noche ? '#2F5A44' : '#AFC3A6';
+}
+
 export const aCasa = (h: HogarDatos): CasaConPerfil => ({
   id: h.id,
   segmento: h.segmento,
@@ -82,7 +88,7 @@ export function BarrioCard({ casas, perfilPromedio, seleccion, onSeleccion, hoga
         oscuro={noche}
         alto={44}
         eje={null}
-        color={(hh, sel) => (sel ? '#7AD400' : esPunta(hh) ? '#D56B00' : noche ? '#2F5A44' : '#AFC3A6')}
+        color={(hh, sel) => colorHora(hh, sel, noche)}
         etiqueta={(hh) => `${hora(hh)}: ${num(perfilPromedio[hh], 2)} kWh promedio`}
         descripcion="Consumo promedio por hora. Elige una hora para ver qué ventanas se encienden."
       />

@@ -1,5 +1,6 @@
 /** Exportar a Excel (SheetJS, cargado bajo demanda) y a CSV. */
-import { BANDAS, NIVEL_MORA, SEGMENTOS } from '../../domain/catalogo';
+import { BANDAS, NIVEL_MORA } from '../../domain/catalogo';
+import type { Prioridad } from '../../domain/prioridad';
 import type { HogarDatos } from '../../domain/types';
 
 type Fila = Record<string, string | number>;
@@ -7,29 +8,29 @@ type Fila = Record<string, string | number>;
 export function filasTablaIce(hogares: HogarDatos[]): Fila[] {
   return hogares.map((h) => ({
     Hogar: h.id,
-    Segmento: SEGMENTOS[h.segmento].nombre,
+    Segmento: h.segmentoTexto,
     'kWh/mes': h.kwhMes,
     ICE: h.ice,
     Banda: BANDAS[h.banda].nombre,
-    Punta: h.sub.punta,
-    Permanente: h.sub.permanente,
-    Similares: h.sub.similares,
-    Regularidad: h.sub.regularidad,
-    Reactiva: h.sub.reactiva,
+    Permanente: h.sub.permanente ?? '',
+    Pago: h.sub.pago ?? '',
+    Punta: h.sub.punta ?? '',
+    Intensidad: h.sub.intensidad ?? '',
+    Reactiva: h.sub.reactiva ?? '',
     'Riesgo de mora': NIVEL_MORA[h.mora.nivel],
     'Probabilidad de mora': h.mora.prob,
   }));
 }
 
-export function filasPrioridades(hogares: HogarDatos[], porque: (h: HogarDatos) => string): Fila[] {
-  return hogares.map((h) => ({
-    Puesto: h.prioridad?.puesto ?? '',
-    Hogar: h.id,
-    'Por qué': porque(h),
-    'Ahorro posible (kWh/mes)': h.ahorro.kwhMes,
-    'Ahorro posible ($/mes, estimación)': h.ahorro.pesosMes,
-    'Riesgo de mora': NIVEL_MORA[h.mora.nivel],
-    Puntaje: h.prioridad?.puntaje ?? '',
+export function filasPrioridades(lista: Prioridad[], porque: (p: Prioridad) => string): Fila[] {
+  return lista.map((p) => ({
+    Puesto: p.puesto,
+    Hogar: p.hogar.id,
+    'Por qué': porque(p),
+    'Ahorro posible (kWh/mes)': p.hogar.ahorro.kwhMes,
+    'Ahorro posible ($/mes, estimación)': p.hogar.ahorro.pesosMes,
+    'Riesgo de mora': NIVEL_MORA[p.hogar.mora.nivel],
+    Puntaje: Math.round(p.puntaje * 1000) / 1000,
   }));
 }
 
@@ -46,7 +47,7 @@ function descargar(blob: Blob, nombre: string) {
 
 const celdaCsv = (v: string | number) => {
   const s = String(v);
-  return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  return /[",\n;]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
 };
 
 export function aCsv(filas: Fila[]): string {

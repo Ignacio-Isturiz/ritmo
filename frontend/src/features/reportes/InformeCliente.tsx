@@ -4,12 +4,12 @@ import { EJE_24H, Leyenda, LineChart } from '../../charts/LineChart';
 import { useAncho } from '../../charts/useAncho';
 import { CONCEPTOS, CONFIANZA, SENALES } from '../../domain/catalogo';
 import { capital, mesAnio, num, pesos } from '../../domain/formato';
-import { simularCliente } from '../../domain/simuladorCliente';
+import { entradaDelHogar, simularCliente } from '../../domain/simuladorCliente';
 import type { HogarCliente } from '../../domain/types';
 import { Ticks } from '../../ui';
 import { Logo } from '../../ui/Logo';
 import { mesesHastaReferencia } from '../hogar/consumo';
-import { textosSubindices } from '../ice/textos';
+import { textosSubindices, valorSub } from '../ice/textos';
 import { cifraPaso } from '../plan/Paso';
 import { lineasOrdenadas, mesRecibo } from '../recibo/recibo';
 import s from './hoja.module.css';
@@ -51,18 +51,7 @@ export function paginasInformeCliente(h: HogarCliente): { titulo: string; nodo: 
   const ref = h.mesReferencia;
   const subs = textosSubindices(h);
   const meses = mesesHastaReferencia(h);
-  const full = simularCliente(
-    {
-      consumoMes: ref.kwh,
-      tarifa: h.tarifa,
-      ahorroPlanKwh: h.ahorro.kwhMes,
-      iceActual: h.ice,
-      iceConPlan: h.iceConPlan,
-      puntaMes: ref.kwhPunta,
-      puntaAhorroKwh: h.ahorro.kwhPuntaMes,
-    },
-    1,
-  );
+  const full = simularCliente(entradaDelHogar(h), 1);
   const mes = capital(mesAnio(ref.mes));
   return [
     {
@@ -73,7 +62,7 @@ export function paginasInformeCliente(h: HogarCliente): { titulo: string; nodo: 
           <div className={s.cajas}>
             <div className={s.caja}>
               <span className={s.texto}>Nota ICE</span>
-              <span className={s.valor}>{h.ice}/100</span>
+              <span className={s.valor}>{Math.round(h.ice)}/100</span>
             </div>
             <div className={s.caja}>
               <span className={s.texto}>Consumo</span>
@@ -90,8 +79,8 @@ export function paginasInformeCliente(h: HogarCliente): { titulo: string; nodo: 
               <li key={x.clave}>
                 <span>{x.nombre}</span>
                 <span style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-                  <Ticks valor={x.valor} />
-                  <strong style={{ width: 28, textAlign: 'right' }}>{x.valor}</strong>
+                  <Ticks valor={x.valor ?? 0} />
+                  <strong style={{ width: 28, textAlign: 'right' }}>{valorSub(x.valor)}</strong>
                 </span>
               </li>
             ))}
@@ -175,16 +164,14 @@ export function paginasInformeCliente(h: HogarCliente): { titulo: string; nodo: 
                   <span>
                     {p.orden}. {p.titulo}
                   </span>
-                  <strong>
-                    {c.formato(c.valor)} {c.unidad === 'kWh/mes' ? 'kWh' : c.unidad === 'kW' ? 'kW' : ''}
-                  </strong>
+                  <strong>{c ? `${c.formato(c.valor)} ${c.corta}` : '—'}</strong>
                 </li>
               );
             })}
             <li>
               <strong>Ahorro al mes</strong>
               <strong>
-                {num(h.ahorro.kwhMes)} kWh · {pesos(h.ahorro.pesosMes)}
+                {num(h.ahorro.kwhMes, 1)} kWh · {pesos(h.ahorro.pesosMes)}
               </strong>
             </li>
           </ul>
@@ -206,9 +193,9 @@ export function paginasInformeCliente(h: HogarCliente): { titulo: string; nodo: 
               </strong>
             </li>
             <li>
-              <span>Nota ICE</span>
+              <span>Alza por El Niño (+15 %)</span>
               <strong>
-                {full.sigoIgual.nota} → {full.conPlan.nota}
+                {pesos(full.sigoIgual.alza)} → {pesos(full.conPlan.alza)}
               </strong>
             </li>
             <li>
@@ -221,7 +208,8 @@ export function paginasInformeCliente(h: HogarCliente): { titulo: string; nodo: 
           <span className={s.seccion}>Supuestos</span>
           <p className={s.texto}>
             Tarifa de tu último recibo: {pesos(h.tarifa)} por kWh. Los ahorros son estimaciones con tus datos
-            hasta {mesAnio(ref.mes)}, no promesas. RITMO no vende ni contrata productos.
+            hasta {mesAnio(ref.mes)} y el plan El Niño del escenario medio, no promesas. RITMO no vende ni
+            contrata productos.
           </p>
         </Hoja>
       ),

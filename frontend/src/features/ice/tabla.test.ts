@@ -20,7 +20,9 @@ describe('filtrarHogares (Tabla ICE)', () => {
   });
   it('filtra por segmento y puede quedar vacío', async () => {
     const { hogares } = await cargarFuente();
-    expect(filtrarHogares(hogares, '', 'solar', 'ice').every((h) => h.segmento === 'solar')).toBe(true);
+    expect(filtrarHogares(hogares, '', 'autogenera', 'ice').every((h) => h.segmento === 'autogenera')).toBe(
+      true,
+    );
     expect(filtrarHogares(hogares, 'H9999', 'todos', 'consumo')).toHaveLength(0);
   });
 });

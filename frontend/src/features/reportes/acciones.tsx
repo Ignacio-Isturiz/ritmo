@@ -1,11 +1,17 @@
 /** Descargas de EPM reutilizadas por Reportes, Prioridades, Hogares, la Ficha y el chat. */
-import type { HogarDatos } from '../../domain/types';
-import { TAMANO_LISTA } from '../../services/epmService';
+import { prioridades, TAMANO_LISTA } from '../../domain/prioridad';
+import {
+  ENTRADA_NINO_INICIAL,
+  equivalencias,
+  hogarNino,
+  modeloNino,
+  simularNino,
+  type EntradaNino,
+} from '../../domain/simuladorNino';
+import type { HogarDatos, Sistema } from '../../domain/types';
+import { porqueTexto } from '../prioridades/prioridades';
 import { descargarCsv, descargarExcel, filasPrioridades, filasTablaIce } from './exportar';
-import { FichaHoja } from './HojasEpm';
-
-export const porqueTexto = (h: HogarDatos) =>
-  (h.prioridad?.razones ?? []).slice(1).join(' ').replace(/\.$/, '') || h.prioridad?.razones[0] || '';
+import { FichaHoja, NinoHoja } from './HojasEpm';
 
 export const exportarTablaIce = (hs: HogarDatos[], formato: 'xlsx' | 'csv' = 'xlsx') =>
   formato === 'xlsx'
@@ -14,16 +20,32 @@ export const exportarTablaIce = (hs: HogarDatos[], formato: 'xlsx' | 'csv' = 'xl
 
 export const exportarPrioridades = (hs: HogarDatos[]) =>
   descargarExcel(
-    filasPrioridades(
-      hs
-        .filter((h) => h.prioridad && h.prioridad.puesto <= TAMANO_LISTA)
-        .sort((a, b) => a.prioridad!.puesto - b.prioridad!.puesto),
-      porqueTexto,
-    ),
+    filasPrioridades(prioridades(hs).slice(0, TAMANO_LISTA), porqueTexto),
     'ritmo-prioridades.xlsx',
     'Prioridades',
   );
 
 export function documentoFichas(hs: HogarDatos[]) {
   return hs.map((h, i) => <FichaHoja key={h.id} h={h} pagina={i + 1} total={hs.length} />);
+}
+
+/** Hoja «Aporte ante El Niño» con los supuestos elegidos (por defecto, el escenario medio del notebook). */
+export function documentoNino(
+  hogares: HogarDatos[],
+  sistema: Sistema,
+  e: EntradaNino = ENTRADA_NINO_INICIAL,
+) {
+  const medio = sistema.nino.escenarios.find((x) => x.escenario === 'medio')!;
+  const m = modeloNino(medio, hogares.length);
+  const r = simularNino(
+    hogares.map((h) => hogarNino(h, sistema.mora.umbral)),
+    m,
+    e,
+  );
+  const eq = equivalencias(
+    r,
+    sistema.perfilPromedio[20],
+    hogares.reduce((a, h) => a + h.kwhMes, 0) / hogares.length,
+  );
+  return <NinoHoja r={r} e={e} m={m} sistema={sistema} equivalencias={eq} />;
 }

@@ -22,6 +22,11 @@ interface Props {
   etiqueta: (c: CasaConPerfil) => string;
 }
 
+function trazo(f: { clase?: string; stroke?: string }, sel: boolean, color: string): string | undefined {
+  if (sel) return color;
+  return f.clase === 'seleccion' ? 'none' : f.stroke;
+}
+
 const APAGADA_NOCHE = '#35503F';
 const APAGADA_DIA = '#CFE3E8';
 const ENCENDIDA = '#FFD978';
@@ -44,7 +49,8 @@ export function Barrio3D({ casas, hora, noche, seleccion, onSeleccion, etiqueta 
       const ventanas = Array.from(raiz.querySelectorAll<SVGPolygonElement>('.ventana'));
       const color = (el: SVGPolygonElement) => {
         const c = porId.get(el.dataset.hogar ?? '');
-        return c && ventanaEncendida(c.perfil24, hora) ? ENCENDIDA : noche ? APAGADA_NOCHE : APAGADA_DIA;
+        if (c && ventanaEncendida(c.perfil24, hora)) return ENCENDIDA;
+        return noche ? APAGADA_NOCHE : APAGADA_DIA;
       };
       if (primera.current || prefiereMenosMovimiento()) {
         ventanas.forEach((v) => gsap.set(v, { fill: color(v) }));
@@ -114,14 +120,24 @@ export function Barrio3D({ casas, hora, noche, seleccion, onSeleccion, etiqueta 
             fill={f.fill}
             className={f.clase}
             data-hogar={f.hogar}
-            stroke={sel ? colorEtiqueta : f.clase === 'seleccion' ? 'none' : f.stroke}
+            stroke={trazo(f, sel, colorEtiqueta)}
             strokeWidth={f.sw}
             strokeLinejoin="round"
           />
         );
       })}
       {barrio.etiquetas.map((e) => (
-        <text key={e.segmento} x={e.x} y={e.y} textAnchor="middle" className="etiqueta" fill={colorEtiqueta}>
+        <text
+          key={e.segmento}
+          x={e.x}
+          y={e.y}
+          textAnchor="middle"
+          className="etiqueta"
+          fill={colorEtiqueta}
+          stroke={noche ? '#0E2A1C' : '#E3ECD9'}
+          strokeWidth={4}
+          paintOrder="stroke"
+        >
           {SEGMENTOS[e.segmento].nombre}
         </text>
       ))}

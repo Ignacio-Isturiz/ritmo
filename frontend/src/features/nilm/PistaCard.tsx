@@ -1,6 +1,6 @@
 import { EJE_24H_CORTO } from '../../charts/LineChart';
 import { HourStrip } from '../../charts/HourStrip';
-import { CONFIANZA, SENALES } from '../../domain/catalogo';
+import { CONFIANZA, SENALES, sinEvidencia } from '../../domain/catalogo';
 import { hora, num } from '../../domain/formato';
 import type { Pista } from '../../domain/types';
 import { Card, Confianza, SinEvidencia } from '../../ui';
@@ -13,7 +13,7 @@ export function PistaCabeza({ p }: { p: Pista }) {
   const conf = CONFIANZA[p.confianza];
   return (
     <div className={s.cabeza}>
-      <Glyph name={p.senal} color={p.confianza === 'sin' ? '#5B615C' : sen.color} />
+      <Glyph name={sen.glifo} color={sinEvidencia(p.confianza) ? '#5B615C' : sen.color} />
       <div className={s.titulos}>
         <h3 className={s.nombre}>{sen.nombre}</h3>
         <Confianza marcas={conf.marcas} texto={conf.texto} color="var(--ink)" />
@@ -25,14 +25,18 @@ export function PistaCabeza({ p }: { p: Pista }) {
 /** Tarjeta de pista: qué se ve, a qué horas aparece y qué se puede hacer. */
 export function PistaCard({ p, perfil24 }: { p: Pista; perfil24: number[] }) {
   const sen = SENALES[p.senal];
-  const sin = p.confianza === 'sin';
+  const sin = sinEvidencia(p.confianza);
   return (
     <Card className={s.card} aria-label={`${sen.nombre}: ${CONFIANZA[p.confianza].texto}`}>
       <PistaCabeza p={p} />
       <p className="solo-pc">{p.descripcion}</p>
       <div className="solo-pc">
         {sin ? (
-          <SinEvidencia>No aparece en tus datos. No la usamos para recomendarte nada.</SinEvidencia>
+          <SinEvidencia>
+            {p.confianza === 'noEvaluable'
+              ? 'No se puede medir con tus datos. No la usamos para recomendarte nada.'
+              : 'No aparece con fuerza en tus datos. No la usamos para recomendarte nada.'}
+          </SinEvidencia>
         ) : (
           <HourStrip
             valores={perfil24}

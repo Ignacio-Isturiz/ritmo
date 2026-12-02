@@ -8,6 +8,11 @@ const chipEstado = (f: Factura) => (
   <Chip tono={f.estado === 'Pendiente' ? 'atencion' : 'positivo'}>{f.estado}</Chip>
 );
 
+function textoRetraso(dias: number): string {
+  if (dias <= 0) return '';
+  return ` · ${dias} ${dias === 1 ? 'día' : 'días'} tarde`;
+}
+
 /** Historial de recibos: tabla en PC, tarjetas en celular. Sin los cancelados. */
 export function Historial({ facturas, max = 7 }: { facturas: Factura[]; max?: number }) {
   const historial = facturas.filter((f) => f.estado !== 'Cancelada').slice(0, max);
@@ -32,7 +37,7 @@ export function Historial({ facturas, max = 7 }: { facturas: Factura[]; max?: nu
               <td>{fechaCorta(f.vence)}</td>
               <td>
                 {f.pagada ? fechaCorta(f.pagada) : '—'}
-                {f.diasTarde > 0 ? ` · ${f.diasTarde} ${f.diasTarde === 1 ? 'día' : 'días'} tarde` : ''}
+                {textoRetraso(f.diasTarde)}
               </td>
               <td>{f.medio ?? '—'}</td>
               <td>{chipEstado(f)}</td>

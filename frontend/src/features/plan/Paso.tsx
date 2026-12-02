@@ -1,63 +1,65 @@
+import { TEXTO_PUNTA } from '../../domain/catalogo';
 import { num, pct, pesos } from '../../domain/formato';
 import type { PasoPlan } from '../../domain/types';
 import { Card, Chip, Cifra, cx, Ticks } from '../../ui';
 import s from './plan.module.css';
 
-/** Cifra principal de un paso: kWh al mes, kW en punta o pesos (reactiva). */
-export function cifraPaso(p: PasoPlan): {
+export interface CifraPaso {
   valor: number;
   formato: (x: number) => string;
   unidad: string;
+  /** Unidad corta para filas («kWh»). */
+  corta: string;
   nota: string;
-} {
-  if (p.kwhMes !== null)
-    return {
-      valor: p.kwhMes,
-      formato: (x) => num(x),
-      unidad: 'kWh/mes',
-      nota: `≈ ${pesos(p.pesosMes ?? 0)} al mes`,
-    };
-  if (p.kwPunta !== null)
-    return {
-      valor: -p.kwPunta,
-      formato: (x) => num(x, 2),
-      unidad: 'kW',
-      nota: 'En la hora punta, de 6 a 10 p. m.',
-    };
-  return {
-    valor: p.pesosMes ?? 0,
-    formato: (x) => pesos(x),
-    unidad: 'al mes',
-    nota: 'Menos reactiva en exceso en tu recibo',
-  };
 }
 
-function parteTexto(p: PasoPlan): string | null {
-  if (p.parte === null) return null;
-  return p.kwhMes !== null ? `${pct(p.parte)} de tu ahorro` : `${pct(p.parte)} menos en hora punta`;
+/** Cifra principal de un paso: kWh ahorrados al mes, kWh que salen de la punta, o nada (sin estimación). */
+export function cifraPaso(p: PasoPlan): CifraPaso | null {
+  if (p.kwhMes !== null && p.kwhMes > 0)
+    return {
+      valor: p.kwhMes,
+      formato: (x) => num(x, 1),
+      unidad: 'kWh/mes',
+      corta: 'kWh',
+      nota: `≈ ${pesos(p.pesosMes ?? 0)} al mes`,
+    };
+  if (p.movidoKwhMes !== null && p.movidoKwhMes > 0)
+    return {
+      valor: p.movidoKwhMes,
+      formato: (x) => num(x, 1),
+      unidad: 'kWh/mes',
+      corta: 'kWh movidos',
+      nota: `Fuera de la hora punta (${TEXTO_PUNTA}). Mover no baja tu factura: cuida los embalses.`,
+    };
+  return null;
 }
+
+const ETIQUETA = { accion: 'Sin compra', producto: 'Producto sugerido' } as const;
 
 /** Tarjeta de un paso del plan, con la señal que lo justifica («Por qué»). */
 export function PasoCard({ p }: { p: PasoPlan }) {
   const c = cifraPaso(p);
-  const parte = parteTexto(p);
   return (
     <Card className={s.paso} aria-label={`Paso ${p.orden}: ${p.titulo}`}>
       <div className={s.cabeza}>
         <span className={cx(s.num, p.tipo === 'producto' && s.numOscuro)}>{p.orden}</span>
-        <Chip tono={p.tipo === 'accion' ? 'positivo' : 'oscuro'}>
-          {p.tipo === 'accion' ? 'Sin compra' : 'Producto sugerido'}
-        </Chip>
+        <Chip tono={p.tipo === 'accion' ? 'positivo' : 'oscuro'}>{ETIQUETA[p.tipo]}</Chip>
       </div>
       <h2 className={s.titulo}>{p.titulo}</h2>
       <div className={s.cifra}>
-        <Cifra valor={c.valor} formato={c.formato} unidad={c.unidad} color="var(--green)" />
-        <span className="muted">{c.nota}</span>
+        {c ? (
+          <>
+            <Cifra valor={c.valor} formato={c.formato} unidad={c.unidad} color="var(--green)" />
+            <span className="muted">{c.nota}</span>
+          </>
+        ) : (
+          <span className="muted">El notebook no estima un ahorro en kWh para este producto.</span>
+        )}
       </div>
-      {parte && (
+      {p.parte !== null && p.parte > 0 && (
         <div className={s.parte}>
-          <Ticks valor={(p.parte ?? 0) * 100} color="var(--green)" label={parte} />
-          <span className="strong">{parte}</span>
+          <Ticks valor={p.parte * 100} color="var(--green)" label={`${pct(p.parte)} de tu ahorro`} />
+          <span className="strong">{pct(p.parte)} de tu ahorro</span>
         </div>
       )}
       <div className={s.porque}>
@@ -75,15 +77,10 @@ export function PasoFila({ p }: { p: PasoPlan }) {
     <li className={s.fila}>
       <span className={cx(s.num, p.tipo === 'producto' && s.numOscuro)}>{p.orden}</span>
       <div className={s.filaTexto}>
-        <span className={p.tipo === 'accion' ? s.tagAccion : s.tagProducto}>
-          {p.tipo === 'accion' ? 'Sin compra' : 'Producto sugerido'}
-        </span>
+        <span className={p.tipo === 'accion' ? s.tagAccion : s.tagProducto}>{ETIQUETA[p.tipo]}</span>
         <span className="strong">{p.titulo}</span>
       </div>
-      <span className={s.filaValor}>
-        {c.formato(c.valor)}
-        {c.unidad === 'kWh/mes' ? ' kWh' : c.unidad === 'kW' ? ' kW' : ''}
-      </span>
+      <span className={s.filaValor}>{c ? `${c.formato(c.valor)} ${c.corta}` : '—'}</span>
     </li>
   );
 }

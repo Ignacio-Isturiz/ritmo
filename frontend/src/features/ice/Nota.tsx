@@ -1,16 +1,16 @@
 import { StackBar } from '../../charts/Bars';
 import { NotaTermometro } from '../../charts/NotaTermometro';
-import { BANDAS, ORDEN_BANDAS, PESOS_ICE } from '../../domain/catalogo';
+import { BANDAS, ORDEN_BANDAS } from '../../domain/catalogo';
 import { num, pct } from '../../domain/formato';
 import type { Banda } from '../../domain/types';
 import { Chip, Cifra, cx, Ticks, type TonoChip } from '../../ui';
 import s from './ice.module.css';
-import { colorSub, type TextoSub } from './textos';
+import { colorSub, valorSub, type TextoSub } from './textos';
 
-export const tonoBanda = (b: Banda): TonoChip =>
-  b === 'eficiente' || b === 'estable' ? 'positivo' : b === 'ajustar' ? 'atencion' : 'alto';
+const TONO_BANDA: Record<Banda, TonoChip> = { bueno: 'positivo', medio: 'atencion', atencion: 'alto' };
+export const tonoBanda = (b: Banda): TonoChip => TONO_BANDA[b];
 
-/** «Tu nota ICE · 43 /100 · Ritmo por ajustar» con el termómetro de marcas. */
+/** «Tu nota ICE · 46 /100 · Ritmo medio» con el termómetro de marcas. */
 export function NotaResumen({
   ice,
   banda,
@@ -36,12 +36,15 @@ export function NotaResumen({
       </span>
       {termometro && (
         <div className={`${s.notaTermo} solo-pc`}>
-          <NotaTermometro valor={ice} referencia={similares} />
+          <NotaTermometro valor={Math.round(ice)} referencia={similares} />
         </div>
       )}
     </div>
   );
 }
+
+const etiquetaSub = (x: TextoSub) =>
+  x.valor === null ? `${x.nombre}: no evaluable` : `${x.nombre}: ${valorSub(x.valor)} de 100`;
 
 /** Lista compacta: nombre, cifra, 20 marcas y una frase. */
 export function SubindicesCompactos({ subs }: { subs: TextoSub[] }) {
@@ -52,10 +55,10 @@ export function SubindicesCompactos({ subs }: { subs: TextoSub[] }) {
           <div className={s.filaTop}>
             <span>{x.nombre}</span>
             <span className={s.valor} style={{ color: colorSub(x.valor) }}>
-              {x.valor}
+              {valorSub(x.valor)}
             </span>
           </div>
-          <Ticks valor={x.valor} label={`${x.nombre}: ${x.valor} de 100`} />
+          <Ticks valor={x.valor ?? 0} color={colorSub(x.valor)} label={etiquetaSub(x)} />
           <span className="muted">{x.corto}</span>
         </li>
       ))}
@@ -73,9 +76,9 @@ export function SubindicesFilas({ subs }: { subs: TextoSub[] }) {
             <div className="strong">{x.nombre}</div>
             <div className="muted">Pesa {pct(x.peso)}</div>
           </div>
-          <Ticks valor={x.valor} label={`${x.nombre}: ${x.valor} de 100`} />
+          <Ticks valor={x.valor ?? 0} color={colorSub(x.valor)} label={etiquetaSub(x)} />
           <span className={s.valor} style={{ color: colorSub(x.valor) }}>
-            {x.valor}
+            {valorSub(x.valor)}
           </span>
           <div>
             <div>{x.detalle}</div>
@@ -104,16 +107,20 @@ export function BandasIce({ banda }: { banda: Banda }) {
   );
 }
 
-export function PesosIce() {
+export function PesosIce({
+  partes,
+}: {
+  partes: { clave: string; nombre: string; peso: number; color: string }[];
+}) {
   return (
     <div className={s.pesos}>
       <span className="strong">Cuánto pesa cada parte</span>
       <StackBar
-        partes={PESOS_ICE.map((p) => ({ valor: p.peso, color: p.color }))}
-        descripcion={PESOS_ICE.map((p) => `${p.nombre} ${pct(p.peso)}`).join(', ')}
+        partes={partes.map((p) => ({ valor: p.peso, color: p.color }))}
+        descripcion={partes.map((p) => `${p.nombre} ${pct(p.peso)}`).join(', ')}
       />
       <div className={s.pesosEtiquetas} aria-hidden="true">
-        {PESOS_ICE.map((p) => (
+        {partes.map((p) => (
           <span key={p.clave} style={{ flexGrow: p.peso, flexBasis: 0 }}>
             {pct(p.peso)}
           </span>

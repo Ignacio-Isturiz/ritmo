@@ -1,5 +1,6 @@
-import type { HogarDatos } from '../../domain/types';
+import type { Prioridad } from '../../domain/prioridad';
 
 /** La razón principal sin repetir el ahorro (que tiene su propia columna). */
-export const razonPrincipal = (h: HogarDatos) =>
-  (h.prioridad?.razones[1] ?? h.prioridad?.razones[0] ?? '').replace(/\.$/, '');
+export const razonPrincipal = (p: Prioridad) => (p.razones[1] ?? p.razones[0] ?? '').replace(/\.$/, '');
+/** Todas las razones menos el ahorro, en una línea. */
+export const porqueTexto = (p: Prioridad) => p.razones.slice(1).join(' ') || p.razones[0] || '';
