@@ -1,0 +1,40 @@
+import { Route, Routes } from 'react-router-dom';
+import { HOGAR_DEMO } from '../config/routes';
+import Chat from '../pages/cliente/Chat';
+import ConsumoCuando from '../pages/cliente/ConsumoCuando';
+import ConsumoPistas from '../pages/cliente/ConsumoPistas';
+import Informe from '../pages/cliente/Informe';
+import Inicio from '../pages/cliente/Inicio';
+import Mas from '../pages/Mas';
+import Nota from '../pages/cliente/Nota';
+import Pagos from '../pages/cliente/Pagos';
+import Plan from '../pages/cliente/Plan';
+import PlanSimulador from '../pages/cliente/PlanSimulador';
+import Recibo from '../pages/cliente/Recibo';
+import { NoEncontrada } from '../pages/NoEncontrada';
+import { AppShell } from './AppShell';
+import { RoleProvider } from './RoleProvider';
+
+/** Rutas del rol Cliente (se cargan con React.lazy al entrar al rol). */
+export default function RutasCliente() {
+  return (
+    <RoleProvider rol="cliente" hogarId={HOGAR_DEMO}>
+      <Routes>
+        <Route element={<AppShell />}>
+          <Route index element={<Inicio />} />
+          <Route path="consumo" element={<ConsumoCuando />} />
+          <Route path="consumo/pistas" element={<ConsumoPistas />} />
+          <Route path="nota" element={<Nota />} />
+          <Route path="plan" element={<Plan />} />
+          <Route path="plan/simulador" element={<PlanSimulador />} />
+          <Route path="recibo" element={<Recibo />} />
+          <Route path="recibo/pagos" element={<Pagos />} />
+          <Route path="informe" element={<Informe />} />
+          <Route path="chat" element={<Chat />} />
+          <Route path="mas" element={<Mas />} />
+          <Route path="*" element={<NoEncontrada />} />
+        </Route>
+      </Routes>
+    </RoleProvider>
+  );
+}
