@@ -1,0 +1,11 @@
+:root{
+  --ink:#0E2A1C; --green:#007934; --lime:#7AD400; --bg:#F3F5EE; --gray:#5B615C; --line:#E3E8DD;
+  --orange:#D56B00; --amber:#D5A000; --cream:#EEF8DC; --peach:#FFF3E5; --white:#FFFFFF;
+  --window-night:#FFD978; --window-day:#CFE3E8; --stage-day:#E3ECD9;
+  --font-display:"Nunito", sans-serif;  /* 800 y 900 */
+  --font-ui:"Figtree", sans-serif;      /* 300, 400, 600 y 700 */
+  --fs-56:56px; --fs-24:24px; --fs-15:15px;
+  --r-surface:20px; --r-control:12px; --r-inner:8px; --r-data:4px;
+  --gap:16px; --touch:44px;
+  --chat-bg:radial-gradient(90% 70% at 85% 105%, #D7F25A 0%, #8FD12A 28%, rgba(46,158,46,0) 62%), linear-gradient(160deg, #0E2A1C 0%, #0F4A26 38%, #1E8A3A 70%, #6FC22A 100%);
+}
