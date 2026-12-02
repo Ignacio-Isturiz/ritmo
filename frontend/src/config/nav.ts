@@ -84,9 +84,15 @@ export const DESCRIPCION_MAS: Record<string, string> = {
  * Qué opción del menú está activa. La ficha del hogar marca «Prioridades» si se abrió desde allí
  * (lo indica `desde`) y «Hogares» en los demás casos.
  */
+function sinBarraFinal(ruta: string): string {
+  let r = ruta;
+  while (r.length > 1 && r.endsWith('/')) r = r.slice(0, -1);
+  return r || '/';
+}
+
 export function itemActivo(rol: Rol, pathname: string, desde?: string): string | null {
   const nav = NAV[rol];
-  const ruta = pathname.replace(/\/+$/, '') || '/';
+  const ruta = sinBarraFinal(pathname);
   if (desde && ruta.startsWith('/epm/hogar/')) {
     const it = [...nav.principales, ...nav.mas].find((i) => i.id === desde);
     if (it) return it.id;
