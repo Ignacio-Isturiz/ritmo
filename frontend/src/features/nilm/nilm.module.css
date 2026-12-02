@@ -1,0 +1,40 @@
+.card {
+  gap: 12px;
+}
+.cabeza {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.titulos {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.nombre {
+  font-family: var(--font-ui);
+  font-size: var(--fs-15);
+  font-weight: 700;
+}
+.accion {
+  margin-top: auto;
+  background: var(--bg);
+  border-radius: var(--r-control);
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.accionTitulo {
+  color: var(--green);
+  font-weight: 700;
+}
+@media (max-width: 1023px) {
+  .accion {
+    background: none;
+    padding: 0 0 0 70px;
+    margin-top: -6px;
+    color: var(--gray);
+  }
+}

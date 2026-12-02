@@ -1,0 +1,199 @@
+.pasos {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
+.paso {
+  gap: 10px;
+  padding: 18px 20px;
+}
+.cabeza {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.num {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: var(--r-inner);
+  display: grid;
+  place-items: center;
+  background: var(--lime);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+.numOscuro {
+  background: var(--ink);
+  color: var(--white);
+}
+.titulo {
+  min-height: 2.4em;
+}
+.cifra {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.parte {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.porque {
+  margin-top: auto;
+  background: var(--bg);
+  border-radius: var(--r-control);
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.porque > span:first-child {
+  color: var(--gray);
+}
+.hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.heroCifras {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.heroBotones {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.tarifa {
+  display: inline-flex;
+  background: var(--peach);
+  color: var(--orange-ink);
+  border-radius: var(--r-control);
+  padding: 4px 12px;
+  font-weight: 700;
+  width: fit-content;
+}
+.filas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.fila {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.fila:first-child {
+  border-top: 0;
+}
+.filaTexto {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.filaValor {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--green);
+  white-space: nowrap;
+}
+.tagAccion {
+  color: var(--green);
+  font-weight: 600;
+}
+.tagProducto {
+  color: var(--gray);
+  font-weight: 600;
+}
+.aporte {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.aporteTexto {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.icono {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-control);
+  background: var(--cream);
+  color: var(--green);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+/* Simulador */
+.simIzq {
+  gap: 14px;
+}
+.ahorraBox {
+  margin-top: auto;
+  background: var(--cream);
+  border-radius: var(--r-control);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+}
+.comparar {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+}
+.comparar > * > * {
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.cab {
+  border-bottom: 0 !important;
+  border-radius: var(--r-control);
+  padding: 10px 16px !important;
+  margin: 0 4px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-24);
+}
+.cabIgual {
+  background: var(--bg);
+}
+.cabPlan {
+  background: var(--ink);
+  color: var(--white);
+}
+.valorSim {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-24);
+  padding-left: 20px !important;
+  font-variant-numeric: tabular-nums;
+}
+.valorPlan {
+  color: var(--green);
+}
+@media (max-width: 1023px) {
+  .cab {
+    font-size: var(--fs-15);
+    font-family: var(--font-ui);
+    padding: 8px 10px !important;
+  }
+  .valorSim {
+    font-size: var(--fs-15);
+    padding-left: 10px !important;
+  }
+}

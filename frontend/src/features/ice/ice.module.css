@@ -1,0 +1,99 @@
+.nota {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+}
+.notaTermo {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-height: 0;
+}
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.lista > li {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.lista > li:first-child {
+  border-top: 0;
+  padding-top: 4px;
+}
+.filaTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-weight: 700;
+}
+.valor {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-24);
+}
+
+/* Filas completas de Mi nota */
+.filas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.fila {
+  display: grid;
+  grid-template-columns: minmax(150px, 1.3fr) auto 48px minmax(180px, 1.6fr);
+  gap: 16px;
+  align-items: center;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.fila:last-child {
+  border-bottom: 1px solid var(--line);
+}
+@media (max-width: 1023px) {
+  .fila {
+    grid-template-columns: 1fr auto;
+    gap: 6px 12px;
+  }
+  .fila > :nth-child(2) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .fila > :nth-child(4) {
+    grid-column: 1 / -1;
+  }
+}
+.bandas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.bandas li {
+  display: flex;
+  justify-content: space-between;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+  color: var(--gray);
+}
+.bandaActiva {
+  color: var(--ink) !important;
+  font-weight: 700;
+}
+.pesos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pesosEtiquetas {
+  display: flex;
+  gap: 3px;
+  color: var(--gray);
+}

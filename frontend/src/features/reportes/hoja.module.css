@@ -1,0 +1,121 @@
+/* Hojas imprimibles (carta). Mismo diseño en la vista previa y en el PDF. */
+.hoja {
+  width: 720px;
+  min-height: 930px;
+  background: var(--white);
+  color: var(--ink);
+  padding: 32px 36px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-size: var(--fs-15);
+  box-sizing: border-box;
+  break-after: page;
+  page-break-after: always;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.hoja:last-child {
+  break-after: auto;
+  page-break-after: auto;
+}
+@media print {
+  .hoja {
+    width: 100%;
+    min-height: 0;
+    height: 245mm;
+    padding: 0;
+  }
+}
+.cab {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--gray);
+}
+.seccion {
+  color: var(--green);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.cajas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.caja {
+  background: var(--bg);
+  border-radius: var(--r-control);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+}
+.cajaOscura {
+  background: var(--ink);
+  color: var(--white);
+}
+.cajaOscura .valor {
+  color: var(--lime);
+}
+.valor {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-24);
+}
+.filas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.filas li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+.pie {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  color: var(--gray);
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.dos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.texto {
+  color: var(--gray);
+}
+
+/* Vista previa en pantalla: hojas reducidas */
+.previa {
+  background: #e7ebe1;
+  border-radius: var(--r-surface);
+  padding: 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+.marco {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+}
+.recorte {
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--r-inner);
+  box-shadow: 0 8px 24px rgba(14, 42, 28, 0.12);
+  background: var(--white);
+}
+.escala {
+  transform-origin: top left;
+}
