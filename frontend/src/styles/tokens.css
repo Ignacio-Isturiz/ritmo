@@ -1,0 +1,70 @@
+/*
+ * Tokens del Sistema v2. Base: src/assets/tokens.css (no editar aquella; es la referencia del diseño).
+ * Solo 3 tamaños de letra (56 / 24 / 15) y 4 radios (20 / 12 / 8 / 4).
+ */
+:root {
+  /* Color */
+  --ink: #0e2a1c;
+  --green: #007934;
+  --lime: #7ad400;
+  --bg: #f3f5ee;
+  --gray: #5b615c;
+  --line: #e3e8dd;
+  --orange: #d56b00;
+  --amber: #d5a000;
+  --cream: #eef8dc;
+  --peach: #fff3e5;
+  --white: #ffffff;
+  --window-night: #ffd978;
+  --window-day: #cfe3e8;
+  --stage-day: #e3ecd9;
+
+  /* Derivados para cumplir contraste AA con texto de 15 px */
+  --amber-ink: #6b5000; /* texto sobre --amber-soft */
+  --amber-soft: #fbf1d4;
+  --orange-ink: #a34f00; /* texto naranja de 15 px sobre blanco o durazno */
+  --ink-2: #183a2a; /* superficie dentro del menú oscuro */
+  --ink-muted: #a9b8ad; /* texto secundario sobre tinta */
+  --bar: #3e6e53; /* barras de datos neutras (tira de 24 h, mes a mes) */
+  --bar-soft: #dde3d6; /* barras apagadas */
+  --steel: #3f6f8f; /* serie «motores» y 5.º peso del ICE */
+  --brown: #8a6200; /* serie «día activo» */
+
+  /* Tipografía */
+  --font-display: 'Nunito', system-ui, sans-serif; /* 800 y 900 */
+  --font-ui: 'Figtree', system-ui, sans-serif; /* 300, 400, 600 y 700 */
+  --fs-56: 56px;
+  --fs-24: 24px;
+  --fs-15: 15px;
+
+  /* Radios: superficies, controles, dentro de un control, marcas de datos */
+  --r-surface: 20px;
+  --r-control: 12px;
+  --r-inner: 8px;
+  --r-data: 4px;
+
+  /* Espacio */
+  --s-4: 4px;
+  --s-8: 8px;
+  --s-12: 12px;
+  --s-16: 16px;
+  --s-24: 24px;
+  --gap: 16px;
+  --touch: 44px;
+
+  /* Marco */
+  --menu-w: 248px;
+  --topbar-h: 68px;
+  --bottombar-h: 80px;
+
+  --t-fast: 160ms;
+  --chat-bg:
+    radial-gradient(90% 70% at 85% 105%, #d7f25a 0%, #8fd12a 28%, rgba(46, 158, 46, 0) 62%),
+    linear-gradient(160deg, #0e2a1c 0%, #0f4a26 38%, #1e8a3a 70%, #6fc22a 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-fast: 0ms;
+  }
+}

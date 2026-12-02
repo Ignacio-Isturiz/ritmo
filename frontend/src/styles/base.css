@@ -1,0 +1,122 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--fs-15);
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-24);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--lime);
+  outline-offset: 2px;
+  border-radius: var(--r-inner);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Mismo componente en PC y celular: estas clases solo cambian qué se ve en cada layout */
+@media (max-width: 1023px) {
+  .solo-pc {
+    display: none !important;
+  }
+}
+@media (min-width: 1024px) {
+  .solo-movil {
+    display: none !important;
+  }
+}
+
+/* Utilidades de texto: solo los 3 tamaños */
+.t-56 {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: var(--fs-56);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.t-24 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-24);
+  line-height: 1.2;
+}
+.muted {
+  color: var(--gray);
+}
+.strong {
+  font-weight: 700;
+}
+.semi {
+  font-weight: 600;
+}
+
+/* Impresión: solo el documento que se está imprimiendo */
+@media print {
+  @page {
+    size: letter;
+    margin: 12mm;
+  }
+  body.imprimiendo #root {
+    display: none !important;
+  }
+  body:not(.imprimiendo) .zona-impresion {
+    display: none;
+  }
+  html,
+  body {
+    background: #fff;
+  }
+}
+@media screen {
+  .zona-impresion {
+    display: none;
+  }
+}
