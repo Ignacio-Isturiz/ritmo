@@ -8,6 +8,7 @@ import { NIVEL_MORA, ORDEN_SEGMENTOS, SEGMENTOS } from '../../domain/catalogo';
 import { num } from '../../domain/formato';
 import type { ClaveSub, HogarDatos, SegmentoId } from '../../domain/types';
 import { valorSub } from '../../features/ice/textos';
+import { nombreRitmo } from '../../features/hogar/mezclaRitmo';
 
 const CLAVES: ClaveSub[] = ['permanente', 'pago', 'punta', 'intensidad', 'reactiva'];
 import { filtrarHogares, type Filtro, type Orden } from '../../features/ice/tabla';
@@ -35,6 +36,7 @@ const ORDENES: { valor: Orden; label: string }[] = [
   { valor: 'consumo', label: 'Consumo' },
   { valor: 'ice', label: 'ICE' },
   { valor: 'mora', label: 'Riesgo de mora' },
+  { valor: 'ritmo', label: 'Ritmo' },
 ];
 
 function Contenido({ hogares }: { hogares: HogarDatos[] }) {
@@ -140,7 +142,12 @@ function Contenido({ hogares }: { hogares: HogarDatos[] }) {
                       <th scope="row" className="strong" style={{ color: 'var(--ink)', position: 'static' }}>
                         {h.id}
                       </th>
-                      <td>{h.segmentoTexto}</td>
+                      <td>
+                        {h.segmentoTexto}
+                        <span className="muted" style={{ display: 'block' }}>
+                          {h.ritmo ? `Ritmo ${nombreRitmo(h.ritmo).toLowerCase()}` : 'Ritmo no evaluable'}
+                        </span>
+                      </td>
                       <td className={cx('strong', g.num)}>{num(h.kwhMes)}</td>
                       <td>
                         <span className={p.barraIce}>

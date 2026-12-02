@@ -27,7 +27,7 @@ export default function Chat() {
           <ChatPanel
             ctx={{ rol: 'cliente', hogar: h, periodo: c.periodo }}
             saludo={`Hola, hogar ${h.id}`}
-            promesas={['Solo sobre tu hogar', 'No invento cifras', 'Cada respuesta trae su fuente']}
+            promesas={['Solo sobre tu hogar', 'Cifras desde los datos', 'Cada respuesta trae su fuente']}
             sugerencias={SUGERENCIAS_CLIENTE.slice(1, 4)}
             perfilFirma={h.perfil24}
             preguntaInicial={params.get('q')}

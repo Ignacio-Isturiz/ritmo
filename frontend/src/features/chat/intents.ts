@@ -3,11 +3,21 @@
  * fuente y botones. Las cifras salen SIEMPRE de los datos (notebook) o de las funciones de domain/.
  */
 import { RUTAS } from '../../config/routes';
-import { CONFIANZA, NIVEL_MORA, PRODUCTOS, SEGMENTOS, SENALES, TEXTO_PUNTA } from '../../domain/catalogo';
+import {
+  ACCION_USO,
+  CONFIANZA,
+  enFrase,
+  NIVEL_MORA,
+  PRODUCTOS,
+  SEGMENTOS,
+  SENALES,
+  TEXTO_PUNTA,
+  USOS,
+} from '../../domain/catalogo';
 import { diaMesCorto, hora, mesAnio, mesNombre, num, pct, pesos } from '../../domain/formato';
+import { casasEnApuros, focos, usosDelSistema } from '../../domain/nino';
 import { prioridades } from '../../domain/prioridad';
 import { entradaDelHogar, simularCliente } from '../../domain/simuladorCliente';
-import { ENTRADA_NINO_INICIAL, hogarNino, modeloNino, simularNino } from '../../domain/simuladorNino';
 import type { HogarCliente, HogarDatos, Sistema } from '../../domain/types';
 import { loQueMasBaja, textosSubindices, valorSub } from '../ice/textos';
 import { mesRecibo } from '../recibo/recibo';
@@ -50,6 +60,8 @@ export interface IntencionCliente {
 
 export const SUGERENCIAS_CLIENTE = [
   '¿Por qué bajó mi nota?',
+  '¿Cómo me afecta El Niño?',
+  '¿En qué se va mi energía?',
   '¿Cuánto podría ahorrar?',
   '¿Qué es el consumo permanente?',
   '¿Por qué me cobran reactiva?',
@@ -229,6 +241,40 @@ function consumo({ hogar: h }: CtxCliente): Respuesta {
   };
 }
 
+const NOTA_USOS = 'reparto estimado (NILM): los datos no traen consumo por aparato';
+
+function usosCliente({ hogar: h }: CtxCliente): Respuesta {
+  return {
+    intencion: 'usos',
+    partes: ['Así se reparte tu energía en un mes. Es una estimación, no una medición por aparato:'],
+    tabla: h.usos.map((u) => [USOS[u.categoria].nombre, pct(u.fraccion), `≈ ${pesos(u.kwhMes * h.tarifa)}`]),
+    fuente: NOTA_USOS,
+    acciones: [{ tipo: 'ir', texto: 'Ver mis pistas', to: RUTAS.cliente.pistas }],
+  };
+}
+
+function ninoCliente({ hogar: h }: CtxCliente): Respuesta {
+  const { alzaSinPlan, alzaConPlan } = h.nino;
+  const [mayor] = focos(h.usos);
+  const partes: Parte[] = [
+    'Si El Niño encarece la energía como suponemos, tu recibo subiría cerca de ',
+    { cifra: pesos(alzaSinPlan) },
+    ' al mes. ',
+  ];
+  if (alzaConPlan <= 0) partes.push('Si cumples tu plan, pagarías igual o menos que hoy.');
+  else partes.push('Si cumples tu plan, subiría solo ', { cifra: pesos(alzaConPlan) }, '.');
+  if (mayor)
+    partes.push(
+      ` Donde más se te va es en ${enFrase(USOS[mayor.categoria].nombre)} (${pct(mayor.fraccion)}, estimación): ${enFrase(ACCION_USO[mayor.categoria])}.`,
+    );
+  return {
+    intencion: 'nino',
+    partes,
+    fuente: `plan El Niño del ${FUENTE_NOTEBOOK} · alza supuesta · ${NOTA_USOS}`,
+    acciones: [{ tipo: 'ir', texto: 'Ver mi plan', to: RUTAS.cliente.plan }],
+  };
+}
+
 export const INTENCIONES_CLIENTE: IntencionCliente[] = [
   {
     id: 'simular',
@@ -236,6 +282,12 @@ export const INTENCIONES_CLIENTE: IntencionCliente[] = [
     responder: simular,
   },
   { id: 'nota', patrones: [/\b(nota|ice|calificacion|puntaje)\b/], responder: nota },
+  { id: 'nino', patrones: [/\b(nino|alza|embalses?|sube la energia)\b/], responder: ninoCliente },
+  {
+    id: 'usos',
+    patrones: [/\b(en que se (me )?(va|gasta)|usos?|nilm|nevera|lavadora|ducha|television)\b/],
+    responder: usosCliente,
+  },
   {
     id: 'permanente',
     patrones: [/\b(permanente|carga base|espera|stand ?by|sin uso|nadie usa)\b/],
@@ -243,11 +295,11 @@ export const INTENCIONES_CLIENTE: IntencionCliente[] = [
   },
   { id: 'reactiva', patrones: [/\breactiva\b/, /\bmotor/], responder: reactiva },
   { id: 'ahorro', patrones: [/\b(ahorr|plan|que hago|que puedo hacer)/], responder: ahorro },
-  { id: 'punta', patrones: [/\b(punta|6 a 9|hora cara|nino|embalse)\b/], responder: punta },
+  { id: 'punta', patrones: [/\b(punta|6 a 9|hora cara)\b/], responder: punta },
   { id: 'recibo', patrones: [/\b(recibo|factura|cuanto debo|pagar|pague|vence)\b/], responder: recibo },
   {
     id: 'pistas',
-    patrones: [/\b(en que se va|pistas|senal|senales|nilm)\b/],
+    patrones: [/\b(pistas|senal|senales)\b/],
     responder: ({ hogar: h }) => ({
       intencion: 'pistas',
       partes: ['Estas son las pistas que leemos de tu medidor. Son señales, no aparatos:'],
@@ -284,10 +336,11 @@ export interface IntencionEpm {
 }
 
 export const SUGERENCIAS_EPM = [
+  '¿Cómo ayudamos ante El Niño?',
+  '¿En qué se va la energía?',
   '¿Quién tiene más riesgo de mora?',
   '¿Qué hogares inyectan energía?',
   'Tabla ICE en Excel',
-  '¿Cuántos MW evitamos si participa la mitad?',
   '¿A quién atiendo primero?',
 ];
 
@@ -317,7 +370,11 @@ function hogarEpm({ hogares }: CtxEpm, t: string): Respuesta {
       { cifra: num(h.ice, 1) },
       ', ',
       { cifra: `${num(h.kwhMes)} kWh/mes` },
-      `, riesgo de mora ${NIVEL_MORA[h.mora.nivel].toLowerCase()} (${pct(h.mora.prob)}) y ahorro del plan El Niño de `,
+      `, riesgo de mora ${NIVEL_MORA[h.mora.nivel].toLowerCase()} (${pct(h.mora.prob)}), donde más se le va: ${focos(
+        h.usos,
+      )
+        .map((u) => `${enFrase(USOS[u.categoria].nombre)} ${pct(u.fraccion)}`)
+        .join(' y ')} (estimación) y ahorro del plan El Niño de `,
       { cifra: `${num(h.ahorro.kwhMes, 1)} kWh/mes` },
       '.',
     ],
@@ -326,25 +383,34 @@ function hogarEpm({ hogares }: CtxEpm, t: string): Respuesta {
   };
 }
 
-function mw({ hogares, sistema }: CtxEpm, t: string): Respuesta {
-  const part = porcentajeEn(t) ?? ENTRADA_NINO_INICIAL.participacion;
-  const medio = sistema.nino.escenarios.find((e) => e.escenario === 'medio')!;
-  const r = simularNino(
-    hogares.map((h) => hogarNino(h, sistema.mora.umbral)),
-    modeloNino(medio, hogares.length),
-    { ...ENTRADA_NINO_INICIAL, participacion: part },
-  );
+function ninoEpm({ hogares, sistema }: CtxEpm): Respuesta {
+  const n = sistema.nino;
+  const e = n.escenarios.find((x) => x.central)!;
+  const primero = casasEnApuros(hogares).filter((c) => !c.sale);
   return {
-    intencion: 'mw',
+    intencion: 'nino',
     partes: [
-      `Si participa el ${pct(part)} de ${num(ENTRADA_NINO_INICIAL.escala)} hogares, se evitan cerca de `,
-      { cifra: `${num(r.mw, 1)} MW` },
-      ' en hora punta y se ahorran ',
-      { cifra: `${num(r.gwhAnio, 1)} GWh al año` },
-      '. Es una extrapolación lineal, no una promesa.',
+      `Si la energía sube ${pct(n.alza)} por El Niño y las ${hogares.length} casas cumplen el plan, se ahorran `,
+      { cifra: `${num(e.ahorroKwhMes)} kWh al mes` },
+      ' y las casas en apuros para pagar pasan de ',
+      { cifra: `${e.riesgoSin} a ${e.riesgoCon}` },
+      `. En hora punta son ${num(e.kwPunta, 2)} kW menos (${num(e.mwPunta, 5)} MW) y al año ${num(e.mwhAnio, 1)} MWh (${num(e.gwhAnio, 4)} GWh). Necesitan además apoyo de pago:`,
     ],
-    fuente: `impacto del ${FUENTE_NOTEBOOK} (escenario medio)`,
-    acciones: [{ tipo: 'ir', texto: 'Abrir simulador', to: RUTAS.epm.ninoSimulador }],
+    tabla: primero.map((c) => [c.hogar.id, `recibo con plan ${pesos(c.reciboCon)}`]),
+    fuente: `plan El Niño del ${FUENTE_NOTEBOOK} · supuestos: alza ${pct(n.alza)}, recorte ${pct(e.reduccion)} en nevera y espera`,
+    acciones: [{ tipo: 'ir', texto: 'Ver El Niño', to: RUTAS.epm.nino }],
+  };
+}
+
+function usosEpm({ hogares }: CtxEpm): Respuesta {
+  return {
+    intencion: 'usos',
+    partes: [
+      'Entre todas las casas, así se reparte la energía (todo el día · de 6 a 9 p. m.). Es una estimación:',
+    ],
+    tabla: usosDelSistema(hogares).map((u) => [USOS[u.categoria].nombre, pct(u.parte), pct(u.partePunta)]),
+    fuente: 'reparto estimado (NILM): los datos no traen consumo por aparato',
+    acciones: [{ tipo: 'ir', texto: 'Ver El Niño', to: RUTAS.epm.nino }],
   };
 }
 
@@ -445,7 +511,16 @@ function iceEpm({ hogares }: CtxEpm): Respuesta {
 
 export const INTENCIONES_EPM: IntencionEpm[] = [
   { id: 'hogar', patrones: [/\bh ?\d{1,4}\b/], responder: hogarEpm },
-  { id: 'mw', patrones: [/\b(mw|megavatio|participa|participacion)\b/], responder: mw },
+  {
+    id: 'nino',
+    patrones: [/\b(nino|alza|embalses?|apuros|mw|gwh|megavatio|ahorro total)\b/],
+    responder: ninoEpm,
+  },
+  {
+    id: 'usos',
+    patrones: [/\b(en que se (va|gasta)|usos?|nilm|nevera|lavadora|ducha|television)\b/],
+    responder: usosEpm,
+  },
   { id: 'mora', patrones: [/\b(mora|riesgo|deuda|deben)\b/], responder: mora },
   { id: 'inyectan', patrones: [/\b(inyect|paneles|autogenera|solar)/], responder: inyectan },
   {

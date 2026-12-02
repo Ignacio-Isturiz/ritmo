@@ -6,14 +6,15 @@ import { capital, mesAnio, mesNombre, num, pct, pesos } from '../../domain/forma
 import type { HogarCliente } from '../../domain/types';
 import { frenteAlMesAnterior } from '../../features/hogar/consumo';
 import { EscenaHogar } from '../../features/hogar/EscenaHogar';
-import { NotaResumen, SubindicesCompactos } from '../../features/ice/Nota';
-import { textosSubindices } from '../../features/ice/textos';
+import { NotaResumen } from '../../features/ice/Nota';
+import { SenalesResumen } from '../../features/nilm/SenalesResumen';
+import { UsosCard } from '../../features/nilm/UsosCard';
+import usos from '../../features/nilm/usos.module.css';
 import { useServicio } from '../../services/useServicio';
-import { Card, CardTitle, Cifra, cx, Stat, TextLink } from '../../ui';
+import { Card, Cifra, cx, Stat, TextLink } from '../../ui';
 import g from '../pages.module.css';
 
 function Contenido({ h }: { h: HogarCliente }) {
-  const subs = textosSubindices(h);
   const ref = h.mesReferencia;
   const mes = mesNombre(ref.mes);
   const siguiente = h.plan[0];
@@ -26,16 +27,14 @@ function Contenido({ h }: { h: HogarCliente }) {
         </div>
       </Card>
 
-      <div className={cx(g.c6, g.mo1, g.llenar)} style={{ display: 'flex', flexDirection: 'column' }}>
+      <div className={cx(g.c5, g.mo1, g.llenar)} style={{ display: 'flex', flexDirection: 'column' }}>
         <EscenaHogar perfil24={h.perfil24} pistas={h.pistas} inyecta={h.inyecta} className={g.llenar} />
       </div>
 
-      <Card className={cx(g.c3, 'solo-pc', g.llenar)} aria-labelledby="mueve">
-        <CardTitle id="mueve">Qué mueve tu nota</CardTitle>
-        <div className={g.scrollInterno}>
-          <SubindicesCompactos subs={subs} />
-        </div>
-      </Card>
+      <UsosCard h={h} className={cx(g.c4, g.mo6, g.llenar, usos.inicio)}>
+        <SenalesResumen pistas={h.pistas} />
+        <TextLink to={RUTAS.cliente.pistas}>Ver todas las pistas</TextLink>
+      </UsosCard>
 
       <Card className={cx(g.c3, g.m1, g.mo4)}>
         <Stat
@@ -89,7 +88,7 @@ function Contenido({ h }: { h: HogarCliente }) {
       </Card>
 
       {siguiente && (
-        <Card className={cx('solo-movil', g.mo6)}>
+        <Card className={cx('solo-movil', g.mo7)}>
           <div className={g.paso}>
             <span className={g.numPaso}>1</span>
             <div className={g.texto2}>

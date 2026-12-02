@@ -26,7 +26,11 @@ export default function Chat() {
           <ChatPanel
             ctx={{ rol: 'epm', hogares, sistema }}
             saludo="Hola, equipo EPM"
-            promesas={[`Los ${hogares.length} hogares`, 'No invento cifras', 'Cada respuesta trae su fuente']}
+            promesas={[
+              `Los ${hogares.length} hogares`,
+              'Cifras desde los datos',
+              'Cada respuesta trae su fuente',
+            ]}
             sugerencias={SUGERENCIAS_EPM.slice(0, 3)}
             perfilFirma={sistema.perfilPromedio}
             preguntaInicial={params.get('q')}

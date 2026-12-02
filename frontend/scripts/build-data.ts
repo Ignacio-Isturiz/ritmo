@@ -15,7 +15,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type {
   Alerta,
-  EscenarioImpacto,
+  EscenarioNino,
   HogarDatos,
   NinoHogar,
   NivelMora,
@@ -68,7 +68,6 @@ const ids = [...nb.ice.keys()].sort(porTexto);
 const sup = nb.supuestos;
 const HORAS_PUNTA = (sup.horas_punta['18-21 h'] as number[] | undefined) ?? [18, 19, 20];
 const CONDUCTA = Number(sup.ahorro_conducta_nino.medio);
-const ADOPCION = sup.adopcion as Record<string, number>;
 
 function nivelMora(p: number): NivelMora {
   if (p >= 0.5) return 'alto';
@@ -107,6 +106,8 @@ function ninoDe(id: string): NinoHogar {
     alzaConPlan: Math.round(Number(plan.alza_con_plan_pesos_mes)),
     facturaRef: Math.round(Number(bajo?.factura_ref ?? 0)),
     capacidad: capacidad ? Math.round(Number(capacidad)) : null,
+    enRiesgoSin: plan.en_riesgo_sin_plan === 'True',
+    enRiesgoCon: plan.en_riesgo_con_plan === 'True',
   };
 }
 
@@ -162,6 +163,7 @@ function hogar(id: string): HogarDatos {
     banda: ice.banda,
     puestoIce: ice.puesto,
     sub: ice.sub,
+    ritmo: ice.ritmo,
     similares: similaresDe(id),
     perfil24: d.perfil24.map(r3),
     perfilSemana: d.perfilSemana.map((f) => f.map(r3)),
@@ -169,13 +171,17 @@ function hogar(id: string): HogarDatos {
     meses: d.meses,
     mesReferencia: mesReferenciaDe(id, d),
     pistas: pistasDe(ficha, d.perfil24, HORAS_PUNTA),
+    usos: nb.usos.get(id) ?? [],
     productos,
-    plan: planDe(productos, plan, tarifa, CONDUCTA),
+    plan: planDe(productos, plan, tarifa, {
+      conducta: CONDUCTA,
+      reduccionBase: Number(nb.nino.find((x) => x.central === 'True')!.reduccion_base),
+    }),
     ahorro: {
       kwhMes: r1(ahorroKwh),
       pesosMes: Math.round(ahorroKwh * tarifa),
-      eficienciaKwhMes: r1(Number(plan.ahorro_eficiencia_kwh_mes)),
-      conductaKwhMes: r1(Number(plan.ahorro_conducta_kwh_mes)),
+      baseKwhMes: r1(Number(plan.ahorro_base_kwh_mes)),
+      restoKwhMes: r1(Number(plan.ahorro_resto_kwh_mes)),
       movidoKwhMes: r1(Number(plan.movible_fuera_punta_kwh_mes)),
     },
     nino: ninoDe(id),
@@ -206,22 +212,21 @@ const hogares = ids.map(hogar);
 // ---------------------------------------------------------------- sistema
 const ORDEN_SEG: SegmentoId[] = ['punta', 'permanente', 'diurno', 'reactiva', 'sinRasgo', 'autogenera'];
 
-function escenarios(): EscenarioImpacto[] {
-  const punta = `${HORAS_PUNTA[0]}-${HORAS_PUNTA.at(-1)! + 1} h`;
-  return (['bajo', 'medio', 'alto'] as const).map((e) => {
-    const f = nb.impacto.find((x) => x.escenario === e && x.punta === punta);
-    if (!f) throw new Error(`impacto_escenarios.csv no tiene el escenario ${e} (${punta}).`);
-    return {
-      escenario: e,
-      adopcion: ADOPCION[e],
-      kwAhorro: r3(Number(f.kw_evitados_ahorro_media)),
-      kwMover: r3(Number(f.kw_evitados_mover_media)),
-      kwhAnioEficiencia: r1(Number(f.ahorro_eficiencia_kwh_ano)),
-      kwhAnioConducta: r1(Number(f.ahorro_conducta_kwh_ano)),
-      mw: Number(f.mw_evitados_punta_media),
-      gwhAnio: Number(f.gwh_ahorrados_ano),
-    };
-  });
+function escenarios(): EscenarioNino[] {
+  return nb.nino.map((f) => ({
+    escenario: f.escenario_reduccion as EscenarioNino['escenario'],
+    central: f.central === 'True',
+    reduccion: Number(f.reduccion_base),
+    ahorroKwhMes: Math.round(Number(f.ahorro_kwh_mes)),
+    parteAhorrada: r3(Number(f.parte_ahorrada)),
+    ahorroPesosMes: Math.round(Number(f.ahorro_pesos_mes)),
+    mwhAnio: r2(Number(f.mwh_ano)),
+    gwhAnio: Number(f.gwh_ano),
+    kwPunta: r2(Number(f.kw_punta_evitados)),
+    mwPunta: Number(f.mw_punta_evitados),
+    riesgoSin: Number(f.hogares_en_riesgo_sin_plan),
+    riesgoCon: Number(f.hogares_en_riesgo_con_plan),
+  }));
 }
 
 function alertas(): Alerta[] {
@@ -287,15 +292,16 @@ const sistema: Sistema = {
     const del = ids.filter((id) => segmentoDe(id) === sg);
     return { id: sg, n: del.length, perfil24: promedioPerfiles(del.map((id) => desc.get(id)!.perfil24)) };
   }),
+  ritmos: nb.ritmos,
   correlaciones: correlaciones(),
   alertas: alertas(),
   nino: {
     horasPunta: HORAS_PUNTA,
-    alzas: sup.alza_tarifa as Sistema['nino']['alzas'],
+    alza: Number(nb.nino[0].alza),
     conducta: CONDUCTA,
-    desplazamiento: Number(sup.desplazamiento_punta.medio),
-    reduccionPermanente: Number(sup.reduccion_carga_permanente.medio),
-    destinoDesplazamiento: sup.destino_desplazamiento.medio as number[],
+    kwhMes: Math.round(Number(nb.nino[0].kwh_mes)),
+    kwPuntaBase: r2(Number(nb.nino[0].kw_punta_base)),
+    parteMovible: r3(Number(nb.nino[0].max_parte_punta_movible)),
     escenarios: escenarios(),
   },
   mora: {

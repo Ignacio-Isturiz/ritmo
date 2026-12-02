@@ -1,0 +1,7 @@
+# Contexto = raíz del proyecto: solo entra lo que la imagen necesita. Los datos y la clave nunca.
+*
+!backend/requirements.txt
+!backend/app
+!pipeline
+**/__pycache__
+**/*.pyc

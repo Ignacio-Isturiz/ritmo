@@ -69,3 +69,47 @@ def test_congelar_y_test_una_vez(vf, tmp_path):
     assert json.loads((tmp_path / "res.json").read_text())["huella"] == cfg["huella"]
     assert r1["todos"]["modelo"]["n"] == (d["bloque"] == "test").sum()
     assert r1["sin_H15"]["modelo"]["n"] == ((d["bloque"] == "test") & (d["id_service"] != "H15")).sum()
+
+
+def _formas_sinteticas():
+    """6 hogares: 3 consumen de día y 3 de noche, con ruido."""
+    rng = np.random.default_rng(0)
+    horas = np.arange(24)
+    dia = np.exp(-((horas - 12) ** 2) / 18)
+    noche = np.exp(-((horas - 22) ** 2) / 18) + np.exp(-((horas + 2) ** 2) / 18)
+    filas, indice = [], []
+    for i in range(6):
+        for d in pd.date_range("2026-01-01", periods=40):
+            x = (dia if i < 3 else noche) + rng.uniform(0, 0.05, 24)
+            filas.append(x / x.sum())
+            indice.append((f"H{i}", d))
+    return pd.DataFrame(filas, index=pd.MultiIndex.from_tuples(indice), columns=horas)
+
+
+def test_ritmos_separan_dia_y_noche():
+    pesos, curvas = S.ajustar_ritmos(_formas_sinteticas())
+    assert 9 <= curvas["dia"].idxmax() <= 15
+    t = S.ritmos_hogar(pesos, pd.Timestamp("2026-01-01"), pd.Timestamp("2026-02-10"), [f"H{i}" for i in range(7)])
+    assert (t.loc[["H0", "H1", "H2"], "perfil_ritmo"] == "diurno").all()
+    assert (t.loc[["H3", "H4", "H5"], "perfil_ritmo"] == "nocturno").all()
+    assert t.loc["H6", "perfil_ritmo"] == "no evaluable"
+    assert not t["cambio_ritmo"].any()
+
+
+def test_formas_excluyen_dias_incompletos_vacios_y_hogares():
+    horas = pd.date_range("2026-01-01", periods=24 * 6, freq="h")
+    c = pd.concat([pd.DataFrame({"id_service": h, "date": horas, "cons": 1.0, "sin_dato": False}) for h in "AB"])
+    c.loc[(c["date"].dt.day == 2) & (c["id_service"] == "A"), "cons"] = 0.01
+    c.loc[(c["date"] == pd.Timestamp("2026-01-03 05:00")) & (c["id_service"] == "A"), "sin_dato"] = True
+    f = S.formas_diarias(c, horas[0], horas[-1] + pd.Timedelta(hours=1), excluir=["B"])
+    assert set(f.index.get_level_values(0)) == {"A"}
+    assert len(f) == 4
+    assert np.allclose(f.sum(axis=1), 1)
+
+
+def test_congelar_conserva_la_hora_si_no_cambia(tmp_path):
+    ruta = tmp_path / "c.json"
+    primero = D.congelar({"C": 1}, ruta)
+    ruta.write_text(json.dumps(dict(primero, congelado_en="2000-01-01T00:00:00")), encoding="utf-8")
+    assert D.congelar({"C": 1}, ruta)["congelado_en"] == "2000-01-01T00:00:00"
+    assert D.congelar({"C": 2}, ruta)["congelado_en"] != "2000-01-01T00:00:00"

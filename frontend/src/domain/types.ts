@@ -31,6 +31,22 @@ export interface Subindices {
 }
 export type ClaveSub = keyof Subindices;
 
+export type CategoriaUso = 'base' | 'potentes' | 'motores' | 'noche' | 'sin_identificar';
+
+/** Reparto ESTIMADO del consumo por categoría de uso (NILM). No es una medición por aparato. */
+export interface Uso {
+  categoria: CategoriaUso;
+  kwhMes: number;
+  /** De esos kWh, los que caen de 6 a 9 p. m. */
+  kwhPunta: number;
+  /** Rango al cambiar los supuestos del reparto. */
+  kwhMin: number;
+  kwhMax: number;
+  fraccion: number;
+  /** Cuánto depende la cifra de los supuestos; no dice si acierta. */
+  estabilidad: 'alta' | 'media' | 'baja';
+}
+
 /** Una pista de uso (NILM): una señal del medidor, nunca un aparato. */
 export interface Pista {
   senal: SenalId;
@@ -134,8 +150,10 @@ export interface MesReferencia {
 export interface Ahorro {
   kwhMes: number;
   pesosMes: number;
-  eficienciaKwhMes: number;
-  conductaKwhMes: number;
+  /** Recorte de nevera y aparatos en espera (categoría base del NILM). */
+  baseKwhMes: number;
+  /** Ahorro de conducta sobre el resto del consumo. */
+  restoKwhMes: number;
   movidoKwhMes: number;
 }
 
@@ -150,6 +168,21 @@ export interface NinoHogar {
   facturaRef: number;
   /** Mayor factura que el hogar pagó a tiempo; `null` si no tiene. */
   capacidad: number | null;
+  /** La factura con el alza supera esa capacidad, sin plan y cumpliéndolo. */
+  enRiesgoSin: boolean;
+  enRiesgoCon: boolean;
+}
+
+export type PerfilRitmo = 'nocturno' | 'mixto' | 'diurno';
+
+/** Mezcla de los 2 ritmos diarios del notebook (NMF). Valores 0-1: parecido a la curva «de día». */
+export interface RitmoHogar {
+  dia: number;
+  /** Primera y segunda mitad del periodo. */
+  mitad1: number;
+  mitad2: number;
+  perfil: PerfilRitmo;
+  cambio: boolean;
 }
 
 export interface HogarDatos {
@@ -170,6 +203,8 @@ export interface HogarDatos {
   banda: Banda;
   puestoIce: number;
   sub: Subindices;
+  /** `null`: no evaluable (la autogeneración oculta el consumo de día). */
+  ritmo: RitmoHogar | null;
   similares: Similares;
   perfil24: number[];
   perfilSemana: number[][];
@@ -177,6 +212,7 @@ export interface HogarDatos {
   meses: MesConsumo[];
   mesReferencia: MesReferencia;
   pistas: Pista[];
+  usos: Uso[];
   productos: ProductoRecomendado[];
   plan: PasoPlan[];
   ahorro: Ahorro;
@@ -213,15 +249,21 @@ export interface SegmentoResumen {
   perfil24: number[];
 }
 
-export interface EscenarioImpacto {
+/** Los 22 hogares juntos si todos cumplen, para un recorte de nevera y espera. */
+export interface EscenarioNino {
   escenario: 'bajo' | 'medio' | 'alto';
-  adopcion: number;
-  kwAhorro: number;
-  kwMover: number;
-  kwhAnioEficiencia: number;
-  kwhAnioConducta: number;
-  mw: number;
+  /** El que se muestra como cifra principal. */
+  central: boolean;
+  reduccion: number;
+  ahorroKwhMes: number;
+  parteAhorrada: number;
+  ahorroPesosMes: number;
+  mwhAnio: number;
   gwhAnio: number;
+  kwPunta: number;
+  mwPunta: number;
+  riesgoSin: number;
+  riesgoCon: number;
 }
 
 export interface Sistema {
@@ -243,17 +285,21 @@ export interface Sistema {
   calor: number[][];
   mesesPromedio: MesConsumo[];
   segmentos: SegmentoResumen[];
+  /** Las 2 curvas de ritmo (cada una suma 1) y la parte de la variación entre días que explican. */
+  ritmos: { dia: number[]; noche: number[]; explica: number };
   correlaciones: { variables: string[]; matriz: number[][] };
   alertas: Alerta[];
-  /** Supuestos y resultados de `pipeline/supuestos.py` e `outputs/impacto_escenarios.csv`. */
+  /** Plan El Niño del notebook (`outputs/nino_resumen.csv` y `pipeline/supuestos.py`). */
   nino: {
     horasPunta: number[];
-    alzas: { bajo: number; medio: number; alto: number };
+    alza: number;
+    /** Ahorro de conducta sobre lo que no es nevera y espera. */
     conducta: number;
-    desplazamiento: number;
-    reduccionPermanente: number;
-    destinoDesplazamiento: number[];
-    escenarios: EscenarioImpacto[];
+    kwhMes: number;
+    kwPuntaBase: number;
+    /** Parte máxima del consumo en punta que se podría mover (ducha y motores). */
+    parteMovible: number;
+    escenarios: EscenarioNino[];
   };
   mora: { umbral: number; fuente: string };
   resumenModelo: string[];

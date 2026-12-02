@@ -118,7 +118,11 @@ def _huella(config: dict) -> str:
 
 
 def congelar(config: dict, ruta: Path) -> dict:
-    config = dict(config, huella=_huella(config), congelado_en=pd.Timestamp.now().isoformat(timespec="seconds"))
+    huella = _huella(config)
+    previo = json.loads(Path(ruta).read_text(encoding="utf-8")) if Path(ruta).exists() else {}
+    # Si la configuración no cambió, se conserva la hora en que ya estaba congelada
+    cuando = previo.get("congelado_en") if previo.get("huella") == huella else None
+    config = dict(config, huella=huella, congelado_en=cuando or pd.Timestamp.now().isoformat(timespec="seconds"))
     Path(ruta).parent.mkdir(parents=True, exist_ok=True)
     Path(ruta).write_text(json.dumps(config, indent=2, default=str), encoding="utf-8")
     return config

@@ -1,15 +1,24 @@
 /** Exportar a Excel (SheetJS, cargado bajo demanda) y a CSV. */
 import { BANDAS, NIVEL_MORA } from '../../domain/catalogo';
 import type { Prioridad } from '../../domain/prioridad';
+import { mezcla, nombreRitmo } from '../hogar/mezclaRitmo';
 import type { HogarDatos } from '../../domain/types';
 
 type Fila = Record<string, string | number>;
+
+function siNo(x: boolean | undefined): string {
+  if (x === undefined) return '';
+  return x ? 'sí' : 'no';
+}
 
 export function filasTablaIce(hogares: HogarDatos[]): Fila[] {
   return hogares.map((h) => ({
     Hogar: h.id,
     Segmento: h.segmentoTexto,
     'kWh/mes': h.kwhMes,
+    'Perfil de ritmo': nombreRitmo(h.ritmo),
+    'Ritmo de día (%)': h.ritmo ? mezcla(h.ritmo.dia).dia : '',
+    'Cambió de ritmo': siNo(h.ritmo?.cambio),
     ICE: h.ice,
     Banda: BANDAS[h.banda].nombre,
     Permanente: h.sub.permanente ?? '',

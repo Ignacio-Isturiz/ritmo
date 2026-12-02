@@ -1,4 +1,5 @@
 import type {
+  CategoriaUso,
   Banda,
   ClaveSub,
   Confianza,
@@ -102,3 +103,24 @@ export const TEXTO_PUNTA = '6 a 9 p. m.';
 export const esPunta = (h: number) => HORAS_PUNTA.includes(h);
 /** De 6 p. m. a 6 a. m. el escenario es de noche. */
 export const esNoche = (h: number) => h >= 18 || h < 6;
+
+/** Qué hacer ante El Niño según dónde se va la energía. */
+export const ACCION_USO: Record<CategoriaUso, string> = {
+  base: 'Desconectar lo que queda en espera y revisar la nevera',
+  noche: 'Apagar lo que no se usa y cambiar a LED',
+  motores: 'Usarlos fuera de 6 a 9 p. m.',
+  potentes: 'Usarlos fuera de 6 a 9 p. m.',
+  sin_identificar: 'Sin acción específica',
+};
+
+/** Primera letra en minúscula, sin tocar siglas como «TV». */
+export const enFrase = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
+
+/** Categorías de uso del reto. Los nombres indican el uso probable: son una estimación. */
+export const USOS: Record<CategoriaUso, { nombre: string; color: string }> = {
+  base: { nombre: 'Nevera y aparatos en espera', color: '#007934' },
+  potentes: { nombre: 'Ducha eléctrica y aparatos potentes', color: '#D56B00' },
+  motores: { nombre: 'Lavadora y otros motores', color: '#3C6E9F' },
+  noche: { nombre: 'Iluminación y TV', color: '#D5A000' },
+  sin_identificar: { nombre: 'Otros equipos', color: '#C9CEC7' },
+};

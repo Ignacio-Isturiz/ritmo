@@ -1,0 +1,58 @@
+.hoja {
+  color: var(--ink);
+  background: var(--white);
+  font-size: var(--fs-15);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.hoja h1,
+.hoja h2 {
+  font-size: var(--fs-24);
+  margin: 4px 0;
+}
+.hoja h2 {
+  color: var(--green);
+  break-after: avoid;
+}
+/* El texto compartido con el chat va en cítrico; sobre papel debe leerse en tinta. */
+.hoja p strong,
+.hoja li strong,
+.hoja td strong {
+  color: var(--ink);
+}
+.marca {
+  font-family: var(--font-display);
+  font-weight: 900;
+  color: var(--green);
+}
+.seccion {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+.tabla thead {
+  display: table-header-group;
+}
+.tabla tr {
+  break-inside: avoid;
+}
+.tabla th,
+.tabla td {
+  text-align: left;
+  vertical-align: top;
+  padding: 4px 6px 4px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.nota {
+  color: var(--gray);
+  margin: 0;
+}

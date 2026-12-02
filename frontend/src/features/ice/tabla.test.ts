@@ -14,6 +14,12 @@ describe('filtrarHogares (Tabla ICE)', () => {
     const r = filtrarHogares(hogares, '', 'todos', 'ice');
     for (let i = 1; i < r.length; i++) expect(r[i - 1].ice).toBeLessThanOrEqual(r[i].ice);
   });
+  it('ordena por ritmo con los más nocturnos primero y los no evaluables al final', async () => {
+    const { hogares } = await cargarFuente();
+    const r = filtrarHogares(hogares, '', 'todos', 'ritmo');
+    expect(r[0].id).toBe('H02');
+    expect(r.at(-1)!.ritmo).toBeNull();
+  });
   it('busca por código sin importar mayúsculas ni guiones', async () => {
     const { hogares } = await cargarFuente();
     expect(filtrarHogares(hogares, 'h-09', 'todos', 'consumo').map((h) => h.id)).toEqual(['H09']);

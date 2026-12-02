@@ -97,6 +97,7 @@ export function pistasDe(ficha: FichaNotebook, perfil: number[], punta: number[]
 
 // ------------------------------------------------------------------ receta y plan
 
+/** El recorte de nevera y espera se cuelga de este producto cuando el hogar lo tiene. */
 const PRODUCTOS_AHORRO = new Set(['EFICIENCIA']);
 const PRODUCTOS_MOVER = new Set(['SOLAR_COMUNITARIA', 'SOLAR_BATERIAS']);
 
@@ -109,7 +110,7 @@ export function productosDe(receta: Fila[], plan: Fila): ProductoRecomendado[] {
       prioridad: Number(r.prioridad),
       confianza: confianza(r.confianza),
       evidencia: r.evidencia,
-      ahorroKwhMes: PRODUCTOS_AHORRO.has(r.codigo) ? r1(Number(plan.ahorro_eficiencia_kwh_mes)) : null,
+      ahorroKwhMes: PRODUCTOS_AHORRO.has(r.codigo) ? r1(Number(plan.ahorro_base_kwh_mes)) : null,
       movidoKwhMes: PRODUCTOS_MOVER.has(r.codigo) ? r1(Number(plan.movible_fuera_punta_kwh_mes)) : null,
     }));
 }
@@ -124,33 +125,47 @@ export const NOMBRES: Record<ProductoRecomendado['id'], string> = {
 };
 
 /**
- * Plan del hogar: primero la acción sin compra del plan El Niño (ahorro de conducta) y luego los
- * productos de la receta, en su orden de prioridad. Pesos = kWh × tarifa del último recibo.
+ * Plan del hogar: primero las acciones sin compra del plan El Niño (nevera y espera, según el NILM, y el
+ * resto del consumo) y luego los productos de la receta. Si el hogar tiene Eficiencia energética, el
+ * recorte de nevera y espera va en ese producto. Pesos = kWh × tarifa del último recibo.
  */
 export function planDe(
   productos: ProductoRecomendado[],
   plan: Fila,
   tarifa: number,
-  conducta: number,
+  supuestos: { conducta: number; reduccionBase: number },
 ): PasoPlan[] {
-  const conductaExacto = Number(plan.ahorro_conducta_kwh_mes);
-  const conductaKwh = r1(conductaExacto);
   const total = Number(plan.ahorro_total_kwh_mes) || 1;
-  const eficienciaExacto = Number(plan.ahorro_eficiencia_kwh_mes);
-  const pasos: PasoPlan[] = [
-    {
-      orden: 1,
+  const base = Number(plan.ahorro_base_kwh_mes);
+  const resto = Number(plan.ahorro_resto_kwh_mes);
+  const reduce = `${Math.round(supuestos.reduccionBase * 100)} %`;
+  const recorta = `${Math.round(supuestos.conducta * 100)} %`;
+  const parteBase = Number(plan.base_kwh_mes) / Number(plan.kwh_mes);
+  const pasos: PasoPlan[] = [];
+  const accion = (titulo: string, kwh: number, porque: string) =>
+    pasos.push({
+      orden: pasos.length + 1,
       tipo: 'accion',
-      titulo: `Recorta un ${Math.round(conducta * 100)} % el consumo que sí controlas`,
+      titulo,
       productoId: null,
       confianza: null,
-      kwhMes: conductaKwh,
-      pesosMes: Math.round(conductaKwh * tarifa),
+      kwhMes: r1(kwh),
+      pesosMes: Math.round(r1(kwh) * tarifa),
       movidoKwhMes: null,
-      parte: Math.round((conductaExacto / total) * 100) / 100,
-      porque: `Plan El Niño, escenario medio: ${Math.round(conducta * 100)} % menos del consumo que no es permanente.`,
-    },
-  ];
+      parte: Math.round((kwh / total) * 100) / 100,
+      porque,
+    });
+  if (!productos.some((p) => PRODUCTOS_AHORRO.has(p.id)))
+    accion(
+      `Reduce un ${reduce} nevera y aparatos en espera`,
+      base,
+      `Cerca del ${Math.round(parteBase * 100)} % de tu consumo (estimación). Desconecta lo que queda en espera y revisa la nevera.`,
+    );
+  accion(
+    `Recorta un ${recorta} el resto de tu consumo`,
+    resto,
+    `Plan El Niño: apaga lo que no usas y usa con medida lo demás.`,
+  );
   for (const p of productos) {
     pasos.push({
       orden: pasos.length + 1,
@@ -161,7 +176,7 @@ export function planDe(
       kwhMes: p.ahorroKwhMes,
       pesosMes: p.ahorroKwhMes === null ? null : Math.round(p.ahorroKwhMes * tarifa),
       movidoKwhMes: p.movidoKwhMes,
-      parte: p.ahorroKwhMes === null ? null : Math.round((eficienciaExacto / total) * 100) / 100,
+      parte: p.ahorroKwhMes === null ? null : Math.round((base / total) * 100) / 100,
       porque: p.evidencia,
     });
   }

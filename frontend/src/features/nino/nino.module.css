@@ -1,41 +1,67 @@
-.pasos {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.pregunta {
+  margin: 0 0 12px;
+  font-size: 20px;
+}
+.cifras {
   display: grid;
   gap: 16px;
-  grid-template-columns: 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
 }
-@media (min-width: 1024px) {
-  .pasos {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-.card {
-  padding: 10px 22px;
-}
-.paso {
-  display: flex;
-  gap: 14px;
-  align-items: flex-start;
-}
-.num {
-  flex: none;
-  width: 34px;
-  height: 34px;
-  border-radius: var(--r-inner);
-  display: grid;
-  place-items: center;
-  background: var(--lime);
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-weight: 800;
-}
-.numOscuro {
-  background: var(--ink);
-  color: var(--white);
-}
-.texto {
+.cifras > div {
   display: flex;
   flex-direction: column;
+  gap: 4px;
+}
+.cifras strong {
+  font-size: 40px;
+  line-height: 1.1;
+  color: var(--lime);
+}
+.rueda {
+  overflow-x: auto;
+}
+.tabla {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.tabla th,
+.tabla td {
+  padding: 10px 8px;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid rgb(0 0 0 / 8%);
+}
+.tabla thead th {
+  font-weight: 400;
+  opacity: 0.75;
+}
+.central {
+  background: rgb(122 212 0 / 14%);
+}
+.medida {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pista {
+  flex: 1;
+  min-width: 70px;
+  height: 10px;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 7%);
+  overflow: hidden;
+}
+.pista > i {
+  display: block;
+  height: 100%;
+}
+.si {
+  font-weight: 700;
+  color: var(--green);
+}
+.no {
+  font-weight: 700;
+  color: var(--orange);
 }

@@ -131,8 +131,8 @@ function Contenido({ h }: { h: HogarCliente }) {
       <Aviso chip="Estimación, no promesa">
         <span className="solo-pc">
           Supuestos: {mesAnio(ref.mes)} ({num(ref.kwh)} kWh) como punto de partida · tarifa {pesos(h.tarifa)}
-          /kWh · plan completo = {num(h.ahorro.kwhMes, 1)} kWh/mes y alza por El Niño, del plan del escenario
-          medio del análisis del equipo.
+          /kWh · plan completo = {num(h.ahorro.kwhMes, 1)} kWh/mes y alza por El Niño, del plan El Niño del
+          análisis del equipo.
         </span>
       </Aviso>
     </>

@@ -60,7 +60,29 @@
   padding: 4px 10px;
   font-weight: 600;
 }
+/* Con la conversación en marcha, el saludo y las sugerencias se encogen para dar espacio */
+.compacto .saludo {
+  font-size: var(--fs-24);
+}
+.compacto .hola {
+  display: inline;
+  font-size: inherit;
+  margin-right: 8px;
+}
+.compacto .promesas {
+  display: none;
+}
+.compacto .sugerencias {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.45) transparent;
+}
+.compacto .sugerencias .sugerencia {
+  flex: none;
+}
 .mensajes {
+  scrollbar-color: rgba(255, 255, 255, 0.45) transparent;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -279,4 +301,100 @@
   .fondo {
     display: none;
   }
+}
+
+/* Chat con IA: bloques dentro de la respuesta */
+.botAncho {
+  width: 100%;
+  max-width: 100%;
+}
+.botAncho .burbuja {
+  flex: 1;
+}
+.parrafo {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.lista {
+  margin: 0;
+  padding-left: 20px;
+}
+.desliza {
+  overflow-x: auto;
+}
+.bloque {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.datos summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 4px 0;
+}
+.papel {
+  background: var(--white);
+  color: var(--ink);
+  border-radius: var(--r-inner);
+  padding: 8px 12px;
+  max-height: 260px;
+  overflow: auto;
+  margin: 6px 0 8px;
+}
+.informe {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 1.5px solid var(--lime);
+  border-radius: var(--r-inner);
+  padding: 12px;
+}
+.ilustracion {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: var(--stage-day);
+  color: var(--ink);
+  border-radius: var(--r-inner);
+  padding: 12px;
+}
+.noche {
+  background: var(--ink);
+  color: var(--white);
+}
+.dibujo {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  max-height: 260px;
+}
+.dibujo.barrio {
+  max-width: 640px;
+  max-height: 340px;
+}
+/* Los puntos del dibujo vienen de datos de ejemplo: en el chat no se muestran como cifras */
+.barrio circle {
+  display: none;
+}
+.haciendo {
+  opacity: 0.85;
+  font-weight: 600;
+}
+.fallo {
+  margin: 0;
+  background: var(--peach);
+  color: var(--orange-ink);
+  border-radius: var(--r-inner);
+  padding: 8px 12px;
+}
+.aviso {
+  align-self: flex-start;
+  background: var(--amber-soft);
+  color: var(--amber-ink);
+  border-radius: var(--r-inner);
+  padding: 4px 10px;
+  font-weight: 600;
 }

@@ -1,17 +1,17 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { ConDatos } from '../../app/Estados';
 import { Pagina } from '../../app/Pagina';
 import { RUTAS } from '../../config/routes';
 import { SEGMENTOS } from '../../domain/catalogo';
-import { hora, mesAnio, num, pct } from '../../domain/formato';
+import { hora, num, pct } from '../../domain/formato';
 import { prioridades } from '../../domain/prioridad';
-import { ENTRADA_NINO_INICIAL, hogarNino, modeloNino, simularNino } from '../../domain/simuladorNino';
 import type { Alerta, HogarDatos, Sistema } from '../../domain/types';
 import { aCasa, BarrioCard } from '../../features/barrio/BarrioCard';
+import { UsosCard } from '../../features/nilm/UsosCard';
 import { epmService } from '../../services/epmService';
 import { useServicio } from '../../services/useServicio';
-import { Button, ButtonLink, Card, CardHead, CardTitle, Cifra, cx, Stat, TextLink } from '../../ui';
+import { ButtonLink, Card, CardHead, CardTitle, Cifra, cx, Stat, TextLink } from '../../ui';
 import g from '../pages.module.css';
 import p from './epm.module.css';
 
@@ -21,66 +21,36 @@ const TONO: Record<Alerta['tono'], string> = {
   neutro: 'var(--gray)',
 };
 
-/** «Ir a hogar»: la única acción arriba a la derecha. */
-function IrAHogar({ hogares }: { hogares: HogarDatos[] }) {
-  const [codigo, setCodigo] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const navigate = useNavigate();
-  const ir = () => {
-    const id = codigo
-      .trim()
-      .toUpperCase()
-      .replace(/^H?(\d{1,2})$/, (_, n: string) => `H${n.padStart(2, '0')}`);
-    if (!id) return;
-    if (hogares.some((h) => h.id === id)) navigate(RUTAS.epm.hogar(id), { state: { desde: 'panel' } });
-    else setError(`No encontramos «${codigo.trim()}»`);
-  };
+function Alertas({ alertas }: { alertas: Alerta[] }) {
   return (
-    <form
-      className={p.irHogar}
-      onSubmit={(e) => {
-        e.preventDefault();
-        ir();
-      }}
-    >
-      <label htmlFor="ir-hogar" className="muted">
-        Ir a hogar
-      </label>
-      <input
-        id="ir-hogar"
-        value={codigo}
-        placeholder="H21"
-        autoComplete="off"
-        aria-describedby={error ? 'ir-error' : undefined}
-        aria-invalid={!!error}
-        onChange={(e) => {
-          setCodigo(e.target.value);
-          setError(null);
-        }}
-      />
-      <Button type="submit" pequeno>
-        Abrir
-      </Button>
-      {error && (
-        <span id="ir-error" role="alert" className={p.irError}>
-          {error}
-        </span>
-      )}
-    </form>
+    <Card aria-labelledby="alertas" className={p.alertasCard}>
+      <CardHead>
+        <CardTitle id="alertas">Alertas</CardTitle>
+        <TextLink to={RUTAS.epm.prioridades}>Ver todas</TextLink>
+      </CardHead>
+      <ul className={p.alertas}>
+        {alertas.map((a, i) => (
+          <li key={i} style={{ borderColor: TONO[a.tono] }}>
+            {a.hogar && (
+              <Link to={RUTAS.epm.hogar(a.hogar)} state={{ desde: 'panel' }} className="strong">
+                {a.hogar}
+              </Link>
+            )}{' '}
+            {a.texto}
+          </li>
+        ))}
+      </ul>
+    </Card>
   );
 }
 
+/** Panel: cifras arriba, las casas al centro y, a la derecha, la ficha del hogar elegido y su NILM. */
 function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Sistema }) {
   const primero = prioridades(hogares)[0]?.hogar ?? hogares[0];
   const [sel, setSel] = useState<string>(primero.id);
   const h = hogares.find((x) => x.id === sel)!;
   const casas = useMemo(() => hogares.map(aCasa), [hogares]);
-  const medio = sistema.nino.escenarios.find((e) => e.escenario === 'medio')!;
-  const nino = simularNino(
-    hogares.map((x) => hogarNino(x, sistema.mora.umbral)),
-    modeloNino(medio, hogares.length),
-    ENTRADA_NINO_INICIAL,
-  );
+  const nino = sistema.nino.escenarios.find((e) => e.central)!;
   const consumo = hogares.reduce((a, x) => a + x.kwhMes, 0) / hogares.length;
   const ice = hogares.reduce((a, x) => a + x.ice, 0) / hogares.length;
   const sobre60 = hogares.filter((x) => x.ice >= 60).length;
@@ -121,10 +91,10 @@ function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Siste
         </Card>
         <Card tono="oscura" className={g.m1}>
           <Stat
-            label="Aporte en punta"
-            nota={<span className="solo-pc">Escalado a 1 millón de hogares</span>}
+            label="Ahorro ante El Niño"
+            nota={<span className="solo-pc">Al mes, si las {hogares.length} casas cumplen</span>}
           >
-            <Cifra valor={nino.mw} formato={(x) => num(x)} unidad="MW" color="var(--lime)" />
+            <Cifra valor={nino.ahorroKwhMes} formato={(x) => num(x)} unidad="kWh" color="var(--lime)" />
           </Stat>
         </Card>
       </div>
@@ -140,7 +110,7 @@ function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Siste
           />
         </div>
         <div className={p.lateral}>
-          <Card aria-labelledby="sel" className="solo-pc">
+          <Card aria-labelledby="sel" className={cx(p.ficha, 'solo-pc')}>
             <CardHead>
               <span className="muted" id="sel">
                 Hogar seleccionado
@@ -151,24 +121,19 @@ function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Siste
               {h.id}
             </span>
             <div className={p.cajas}>
-              <div className={p.caja}>
-                <span className="muted">ICE</span>
-                <span className="t-24">{h.ice}</span>
-              </div>
-              <div className={p.caja}>
-                <span className="muted">kWh/mes</span>
-                <span className="t-24">{num(h.kwhMes)}</span>
-              </div>
-              <div className={p.caja}>
-                <span className="muted">Prob. de mora</span>
-                <span className="t-24">{pct(h.mora.prob)}</span>
-              </div>
-              <div className={p.caja}>
-                <span className="muted">Productos</span>
-                <span className="t-24">{h.productos.length}</span>
-              </div>
+              {[
+                ['ICE', h.ice],
+                ['kWh/mes', num(h.kwhMes)],
+                ['Prob. de mora', pct(h.mora.prob)],
+                ['Productos', h.productos.length],
+              ].map(([nombre, valor]) => (
+                <div key={nombre} className={p.caja}>
+                  <span className="muted">{nombre}</span>
+                  <span className="strong">{valor}</span>
+                </div>
+              ))}
             </div>
-            <ButtonLink to={abrirFicha} state={{ desde: 'panel' }} bloque>
+            <ButtonLink to={abrirFicha} state={{ desde: 'panel' }} bloque pequeno>
               Abrir ficha
             </ButtonLink>
           </Card>
@@ -193,31 +158,8 @@ function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Siste
             </Link>
           </Card>
 
-          <Card aria-labelledby="alertas">
-            <CardHead>
-              <CardTitle id="alertas">
-                <span className="solo-pc">Alertas</span>
-                <span className="sr-only solo-movil">Alerta</span>
-              </CardTitle>
-              <span className="solo-pc">
-                <TextLink to={RUTAS.epm.prioridades}>Ver todas</TextLink>
-              </span>
-            </CardHead>
-            <ul className={p.alertas}>
-              {sistema.alertas.map((a, i) => (
-                <li key={i} style={{ borderColor: TONO[a.tono] }} className={cx(i > 0 && 'solo-pc')}>
-                  {a.hogar ? (
-                    <Link to={RUTAS.epm.hogar(a.hogar)} state={{ desde: 'panel' }} className="strong">
-                      {a.hogar}
-                    </Link>
-                  ) : null}{' '}
-                  {a.texto
-                    .split(/(\d{1,3} hogares)/)
-                    .map((t, j) => (j % 2 ? <strong key={j}>{t}</strong> : t))}
-                </li>
-              ))}
-            </ul>
-          </Card>
+          <UsosCard h={h} />
+          <Alertas alertas={sistema.alertas} />
         </div>
       </div>
     </div>
@@ -226,17 +168,8 @@ function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Siste
 
 export default function Panel() {
   const r = useServicio(() => Promise.all([epmService.hogares(), epmService.sistema()]), []);
-  const sub =
-    r.estado === 'listo'
-      ? `${r.datos[0].length} hogares · datos del reto de ${mesAnio(r.datos[1].periodo.desde.slice(0, 7))} a ${mesAnio(r.datos[1].periodo.hasta.slice(0, 7))}`
-      : undefined;
   return (
-    <Pagina
-      titulo="Panel general"
-      tituloMovil="Panel"
-      subtitulo={sub}
-      accion={r.estado === 'listo' ? <IrAHogar hogares={r.datos[0]} /> : undefined}
-    >
+    <Pagina titulo="Panel general" tituloMovil="Panel" encabezadoPc="oculto">
       <ConDatos r={r} forma="escena">
         {([hogares, sistema]) => <Contenido hogares={hogares} sistema={sistema} />}
       </ConDatos>

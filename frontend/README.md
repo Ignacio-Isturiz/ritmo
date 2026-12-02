@@ -1,6 +1,6 @@
 # RITMO · app web
 
-Inteligencia energética del hogar (Hackatón EPM). Dos roles: **Cliente** (su hogar, H11 de ejemplo) y **EPM** (los 22 hogares). Una sola app adaptable: menú lateral en PC (≥ 1024 px) y barra inferior en celular, con las mismas opciones.
+Inteligencia energética del hogar (Hackatón EPM). Dos roles: **Cliente** (el hogar que se elija en la demo; H11 por defecto) y **EPM** (los 22 hogares). Una sola app adaptable: menú lateral en PC (≥ 1024 px) y barra inferior en celular, con las mismas opciones.
 
 Vite + React 18 + TypeScript, CSS Modules con tokens, gráficos en SVG propio y GSAP solo para la firma.
 
@@ -51,6 +51,12 @@ src/
 scripts/        build-data.ts: ETL de CSV a JSON
 docs/           decisiones (ADR) y pendientes de diseño
 ```
+
+## Chat
+
+«Pregúntale a Ritmo» usa `POST /api/v1/chat` del backend (en desarrollo, Vite reenvía `/api` al puerto 8000).
+Muestra la respuesta en vivo, gráficas, ilustraciones e informes que se descargan en Excel o se guardan en PDF
+con el diálogo de impresión. Sin backend o sin clave, responde el motor básico de reglas y lo avisa.
 
 ## De dónde salen los datos
 

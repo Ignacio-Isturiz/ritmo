@@ -9,3 +9,6 @@ __pycache__/
 # Archivos de Claude (no se suben)
 .claude/
 CLAUDE.md
+
+# Dependencias de Node (también las que quedan en la raíz al correr herramientas)
+node_modules/

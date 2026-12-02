@@ -1,0 +1,75 @@
+.figura {
+  margin: 0;
+  width: 100%;
+  background: var(--white);
+  color: var(--ink);
+  border-radius: var(--r-inner);
+  padding: 12px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  break-inside: avoid;
+}
+.figura figcaption {
+  font-weight: 700;
+}
+.figura figcaption span {
+  color: var(--gray);
+  font-weight: 400;
+}
+.lienzo {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+.lienzo svg {
+  display: block;
+}
+.leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.leyenda span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.leyenda i {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--r-data);
+}
+.nota {
+  margin: 0;
+  color: var(--gray);
+}
+.medidor {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+.medidor strong {
+  font-family: var(--font-display);
+  font-size: var(--fs-56);
+  line-height: 1;
+}
+.de {
+  color: var(--gray);
+}
+.riel {
+  grid-column: 1 / -1;
+  height: 14px;
+  background: var(--line);
+  border-radius: var(--r-data);
+  overflow: hidden;
+}
+.riel div {
+  height: 100%;
+  background: var(--green);
+  border-radius: var(--r-data);
+}

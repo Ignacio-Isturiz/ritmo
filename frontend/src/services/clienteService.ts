@@ -12,7 +12,10 @@ import { cargarFuente, HogarNoEncontrado } from './datos';
 export interface ContextoCliente {
   periodo: Sistema['periodo'];
   ventanaNota: Sistema['ventanaNota'];
-  conducta: number;
+  /** Alza de la tarifa supuesta para El Niño (0,15 = +15 %). */
+  alza: number;
+  /** Curvas de referencia de los 2 ritmos (agregado, sin datos de ningún vecino). */
+  ritmos: Sistema['ritmos'];
 }
 
 const SOLO_EPM = new Set(['PREPAGO']);
@@ -42,6 +45,7 @@ export function aCliente(h: HogarDatos, todos: HogarDatos[]): HogarCliente {
     ice: nota,
     banda: banda(nota),
     sub: { permanente, punta, intensidad, reactiva },
+    ritmo: h.ritmo,
     iceSimilares: Math.round(mediana(mismos.map((x) => iceEnergia(x.sub)))),
     similares: h.similares,
     perfil24: h.perfil24,
@@ -50,6 +54,7 @@ export function aCliente(h: HogarDatos, todos: HogarDatos[]): HogarCliente {
     meses: h.meses,
     mesReferencia: h.mesReferencia,
     pistas: h.pistas,
+    usos: h.usos,
     productos,
     plan,
     ahorro: h.ahorro,
@@ -73,7 +78,12 @@ export function crearClienteService(hogarId: string) {
     },
     async contexto(): Promise<ContextoCliente> {
       const { sistema } = await cargarFuente();
-      return { periodo: sistema.periodo, ventanaNota: sistema.ventanaNota, conducta: sistema.nino.conducta };
+      return {
+        periodo: sistema.periodo,
+        ventanaNota: sistema.ventanaNota,
+        alza: sistema.nino.alza,
+        ritmos: sistema.ritmos,
+      };
     },
     async portafolio(): Promise<ProductoPortafolio[]> {
       return (await cargarFuente()).portafolio;

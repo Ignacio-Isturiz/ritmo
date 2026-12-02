@@ -12,8 +12,15 @@ def _p(x, d=0):
 
 def ficha(h: str, ice: pd.Series, v: pd.Series, pistas_h: pd.DataFrame, receta_h: pd.DataFrame,
           plan_h: pd.Series, riesgo_h: pd.DataFrame, mora_h: dict) -> str:
+    ritmo = "no evaluable (la autogeneración oculta el consumo de día)"
+    if pd.notna(ice.get("ritmo_dia")):
+        ritmo = f"{ice['perfil_ritmo']}: {ice['ritmo_dia']:.1%} ritmo de día y {1 - ice['ritmo_dia']:.1%} de noche"
+        if ice["cambio_ritmo"]:
+            ritmo += (f"; cambió de {ice['ritmo_dia_mitad1']:.1%} a {ice['ritmo_dia_mitad2']:.1%} de día entre "
+                      "las dos mitades del periodo")
     l = [f"## {h} — ICE {ice['ICE']:.1f} ({ice['banda']}) · puesto {ice['puesto']} de 22", "",
          f"- **Segmento:** {ice['segmento']}",
+         f"- **Ritmo diario (NMF):** {ritmo}",
          f"- **ICE con otros pesos razonables:** entre {ice['ice_p5']:.1f} y {ice['ice_p95']:.1f}",
          f"- **Subíndices (0-100, más es mejor):** permanente {ice['sub_permanente']:.0f} · pago {ice['sub_pago']:.0f} · "
          f"punta {ice['sub_punta']:.0f} · intensidad {ice['sub_intensidad']:.0f} · reactiva {ice['sub_reactiva']:.0f}"
@@ -35,9 +42,9 @@ def ficha(h: str, ice: pd.Series, v: pd.Series, pistas_h: pd.DataFrame, receta_h
         l.append("- Ninguno: no hay evidencia suficiente para recomendar un producto.")
     for r in receta_h.itertuples():
         l.append(f"{r.prioridad}. **{r.producto}** (confianza {r.confianza}) — {r.evidencia}")
-    l += ["", "**Plan El Niño (escenario medio, si el hogar lo adopta; con supuestos declarados)**", "",
+    l += ["", "**Plan El Niño (si el hogar lo cumple; con supuestos declarados)**", "",
           f"- Ahorrar: {plan_h['ahorro_total_kwh_mes']:.1f} kWh/mes "
-          f"(eficiencia {plan_h['ahorro_eficiencia_kwh_mes']:.1f} + conducta {plan_h['ahorro_conducta_kwh_mes']:.1f}) "
+          f"(nevera y espera {plan_h['ahorro_base_kwh_mes']:.1f} + resto {plan_h['ahorro_resto_kwh_mes']:.1f}) "
           f"≈ ${plan_h['ahorro_pesos_mes']:,.0f}/mes",
           f"- Mover fuera de punta: {plan_h['movible_fuera_punta_kwh_mes']:.1f} kWh/mes (no baja la factura con tarifa plana)",
           f"- Alza de la factura: ${plan_h['alza_sin_plan_pesos_mes']:,.0f}/mes sin plan vs "

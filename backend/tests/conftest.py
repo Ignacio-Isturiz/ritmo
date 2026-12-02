@@ -29,7 +29,7 @@ H01,2,PREPAGO,media,ev2,Energía prepago
 H01,1,EFICIENCIA,alta,ev1,Eficiencia energética
 """)
     _csv(tmp_path / "plan_nino.csv", """
-id_service,kwh_mes,ahorro_eficiencia_kwh_mes,ahorro_conducta_kwh_mes,ahorro_total_kwh_mes,ahorro_pesos_mes,movible_fuera_punta_kwh_mes,ahorro_pesos_por_mover,alza_sin_plan_pesos_mes,alza_con_plan_pesos_mes
+id_service,kwh_mes,ahorro_base_kwh_mes,ahorro_resto_kwh_mes,ahorro_total_kwh_mes,ahorro_pesos_mes,movible_fuera_punta_kwh_mes,ahorro_pesos_por_mover,alza_sin_plan_pesos_mes,alza_con_plan_pesos_mes
 H01,68.1,8.6,1.2,9.9,8706.4,0.0,0.0,7824.4,-882.0
 """)
     _csv(tmp_path / "riesgo_alza.csv", """
@@ -38,7 +38,7 @@ H01,alto,0.3,48870.77,10000,58870.77,55883.5,True,True,True,True
 H01,bajo,0.05,48870.77,2608.1,51478.9,55883.5,False,True,False,False
 """)
     _csv(tmp_path / "impacto_escenarios.csv", """
-escenario,punta,hogares_eficiencia,hogares_mover,ahorro_eficiencia_kwh_ano,ahorro_conducta_kwh_ano,movido_kwh_ano,energia_cambia_al_mover_kwh,kw_punta_base_media,kw_evitados_ahorro_media,kw_evitados_mover_media,kw_evitados_total_p95,max_total_kw_antes,max_total_kw_despues,hora_max_despues,ahorro_total_mwh_ano,gwh_ahorrados_ano,mw_evitados_punta_media
+escenario,punta,hogares_base,hogares_mover,ahorro_base_kwh_ano,ahorro_resto_kwh_ano,movido_kwh_ano,energia_cambia_al_mover_kwh,kw_punta_base_media,kw_evitados_ahorro_media,kw_evitados_mover_media,kw_evitados_total_p95,max_total_kw_antes,max_total_kw_despues,hora_max_despues,ahorro_total_mwh_ano,gwh_ahorrados_ano,mw_evitados_punta_media
 medio,18-21 h,4,7,192.3,309.1,54.2,0.0,5.81,0.073,0.05,0.16,9.56,9.35,20,0.501,0.0005,0.00012
 """)
     return tmp_path

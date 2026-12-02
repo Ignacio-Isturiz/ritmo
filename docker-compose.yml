@@ -2,14 +2,20 @@ name: ritmo
 
 services:
   backend:
-    build: ./backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
     environment:
       RITMO_OUTPUTS_DIR: /data/outputs
       RITMO_CORS_ORIGINS: '["http://localhost:8080"]'
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}   # se lee del .env de la raíz
     volumes:
       - ./outputs:/data/outputs:ro   # resultados del notebook, solo lectura
+      - ./data/interim:/data/data/interim:ro       # chat: datos limpios
+      - ./data/processed:/data/data/processed:ro   # chat: variables
+      - ./models:/data/models:ro                   # chat: modelo de mora
     ports:
-      - "8000:8000"                  # API y documentación en /docs
+      - "127.0.0.1:8000:8000"                  # API y documentación en /docs
     restart: unless-stopped
 
   frontend:
@@ -18,5 +24,5 @@ services:
       backend:
         condition: service_healthy
     ports:
-      - "8080:80"
+      - "127.0.0.1:8080:80"
     restart: unless-stopped

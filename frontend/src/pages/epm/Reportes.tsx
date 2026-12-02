@@ -99,7 +99,7 @@ function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Siste
         </Card>
         <Card className={g.c4} aria-labelledby="nino">
           <CardTitle id="nino">Aporte ante El Niño</CardTitle>
-          <p className="muted">MW evitados en punta, GWh ahorrados y clientes en riesgo, con supuestos.</p>
+          <p className="muted">Cuánto se ahorra, dónde y qué casas necesitan ayuda, con supuestos.</p>
           <div className={g.empuja}>
             <Button bloque onClick={nino}>
               Descargar PDF
