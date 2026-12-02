@@ -1,0 +1,32 @@
+[
+  {
+    "id": "EFICIENCIA",
+    "nombre": "Eficiencia energética",
+    "queEs": "Visita técnica que identifica dónde se pierde energía en el hogar y qué cambiar para consumir menos."
+  },
+  {
+    "id": "SOLAR",
+    "nombre": "Solar",
+    "queEs": "Paneles en el techo para que el hogar genere su propia energía."
+  },
+  {
+    "id": "SOLAR_COMUNITARIA",
+    "nombre": "Solar comunitaria",
+    "queEs": "Participar en una planta solar virtual o en programas de respuesta de la demanda, sin instalar nada en casa."
+  },
+  {
+    "id": "SOLAR_BATERIAS",
+    "nombre": "Solar + Baterías",
+    "queEs": "Paneles con almacenamiento para usar la energía generada en otros momentos del día."
+  },
+  {
+    "id": "EPM_A_TU_PUERTA",
+    "nombre": "EPM a tu puerta",
+    "queEs": "Servicios técnicos para el hogar: instalación, reparación y mantenimiento de electro y gasodomésticos; reparación de redes internas de agua, gas y energía; y asistencias contra imprevistos 24/7 por suscripción."
+  },
+  {
+    "id": "PREPAGO",
+    "nombre": "Energía prepago",
+    "queEs": "Pagar la energía por adelantado y controlar el gasto."
+  }
+]
