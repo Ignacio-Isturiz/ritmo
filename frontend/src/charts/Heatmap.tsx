@@ -1,0 +1,53 @@
+import s from './charts.module.css';
+
+const PARADAS = ['#EEF6E0', '#C9E89A', '#7AD400', '#B5B000', '#D56B00'];
+
+function mezclar(a: string, b: string, t: number) {
+  const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
+  const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
+  return `rgb(${pa.map((v, i) => Math.round(v + (pb[i] - v) * t)).join(',')})`;
+}
+/** Escala de pálido (poco) a naranja (mucho). */
+export function colorCalor(t: number): string {
+  const x = Math.max(0, Math.min(1, t)) * (PARADAS.length - 1);
+  const i = Math.min(PARADAS.length - 2, Math.floor(x));
+  return mezclar(PARADAS[i], PARADAS[i + 1], x - i);
+}
+
+interface Props {
+  /** Filas × 24 horas. */
+  matriz: number[][];
+  filas: string[];
+  descripcion: string;
+  eje?: string[];
+}
+
+/** Mapa de calor hora × día: celdas con radio de 4 px. */
+export function Heatmap({ matriz, filas, descripcion, eje = ['12 a. m.', '12 p. m.', '11 p. m.'] }: Props) {
+  const todos = matriz.flat();
+  const min = Math.min(...todos);
+  const max = Math.max(...todos);
+  return (
+    <div className={s.wrap} role="img" aria-label={descripcion}>
+      <div className={s.calor} aria-hidden="true">
+        {matriz.map((fila, d) => [
+          <span key={`l${d}`} className={s.calorDia}>
+            {filas[d]}
+          </span>,
+          ...fila.map((v, h) => (
+            <span
+              key={`${d}-${h}`}
+              className={s.celda}
+              style={{ background: colorCalor((v - min) / (max - min || 1)) }}
+            />
+          )),
+        ])}
+      </div>
+      <div className={s.calorEje} aria-hidden="true" style={{ paddingLeft: 40 }}>
+        {eje.map((e) => (
+          <span key={e}>{e}</span>
+        ))}
+      </div>
+    </div>
+  );
+}
