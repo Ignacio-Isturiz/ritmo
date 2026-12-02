@@ -22,13 +22,6 @@
 @media (min-width: 1024px) {
   .cuerpo {
     grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-    grid-template-rows: minmax(0, 1fr);
-    flex: 1;
-    min-height: 0;
-  }
-  .panel {
-    height: calc(100vh - 36px);
-    min-height: 560px;
   }
   .kpis {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
@@ -36,30 +29,101 @@
   .kpis > * {
     padding: 14px 18px;
   }
-  .barrio,
-  .lateral {
-    min-height: 0;
-  }
   .lateral > * {
     flex-shrink: 0;
   }
   /* Ficha compacta: las cuatro cifras en una fila */
-  .ficha .cajas {
+  .fichaSel .cajas {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  /* Las alertas ocupan lo que sobre; si no caben, se desplazan dentro de su tarjeta */
+}
+/* PC estrecho o con zoom: cifras en 3 + 2 para que cada una quepa con su unidad */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .kpis {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .kpis > * {
+    grid-column: span 2;
+  }
+  .kpis > :nth-child(n + 4) {
+    grid-column: span 3;
+  }
+}
+/*
+ * Todo el panel de un vistazo solo cuando la ventana es amplia y alta. Si no (zoom, ventana baja),
+ * las tarjetas crecen con su contenido y la página se desplaza.
+ */
+@media (min-width: 1280px) and (min-height: 820px) {
+  .panel {
+    height: calc(100vh - 36px);
+  }
+  .cuerpo {
+    grid-template-rows: minmax(0, 1fr);
+    flex: 1;
+    min-height: 0;
+  }
+  .barrio,
+  .lateral {
+    min-height: 0;
+  }
+  /* Si la columna no cabe, se desplaza ella sola; las alertas ocupan lo que sobre */
+  .lateral {
+    overflow-y: auto;
+  }
   .lateral > .alertasCard {
     flex: 1 1 0;
     min-height: 140px;
     overflow-y: auto;
   }
 }
-.ficha {
-  gap: 8px;
+/* Hogar seleccionado + en qué se va, en una sola tarjeta */
+.fichaSel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 2px;
+  border-bottom: 1px solid var(--line);
 }
-.ficha > :global(.t-56) {
-  font-size: 36px;
-  line-height: 1;
+.fichaFila {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.estrella {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--lime);
+  color: var(--ink);
+  font-size: 20px;
+  box-shadow: 0 0 0 2px var(--ink);
+}
+.fichaTexto {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.fichaId {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 32px;
+  line-height: 1.05;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  min-width: 0;
+}
+.fichaSeg {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: var(--fs-15);
+  color: var(--green);
 }
 .cajas {
   display: grid;
@@ -157,75 +221,131 @@
 }
 
 /* ---------- Hogares ---------- */
+/*
+ * Filtros en dos filas: arriba buscar (izquierda) y ordenar (derecha); abajo, separados por una línea,
+ * los segmentos. Cada grupo lleva su rótulo a la izquierda y los controles tienen el mismo alto (40 px).
+ */
 .filtros {
   display: flex;
+  flex-direction: column;
   gap: 12px;
-  align-items: center;
-  flex-wrap: wrap;
   background: var(--white);
   border-radius: var(--r-surface);
-  padding: 12px;
+  padding: 14px 16px;
+}
+.filtrosFila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+}
+.filtrosSegmentos {
+  display: flex;
+  align-items: center;
+  gap: 12px 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.rotulo {
+  flex: none;
+  color: var(--gray);
+  font-weight: 600;
+  white-space: nowrap;
+  min-width: 84px;
 }
 .campoCodigo {
   flex: 1 1 100%;
 }
 @media (min-width: 1024px) {
   .campoCodigo {
-    flex: 0 1 240px;
-    min-width: 200px;
+    flex: 0 1 300px;
+    min-width: 220px;
   }
+}
+.grupoDerecha {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 .chips {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   flex: 1;
+  min-width: 0;
 }
 .chipFiltro {
   min-height: 40px;
-  padding: 0 14px;
+  padding: 0 16px;
   border-radius: var(--r-control);
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--line);
   background: var(--white);
   font-weight: 600;
   cursor: pointer;
   transition:
     background-color var(--t-fast) ease,
+    border-color var(--t-fast) ease,
     color var(--t-fast) ease;
+}
+.chipFiltro:hover {
+  border-color: var(--ink);
 }
 .chipFiltro[aria-pressed='true'] {
   background: var(--ink);
+  border-color: var(--ink);
   color: var(--white);
 }
 .orden {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--r-control);
+  background: var(--bg);
 }
 .ordenBtn {
   min-height: 40px;
-  padding: 0 12px;
-  border-radius: var(--r-control);
+  padding: 0 14px;
+  border-radius: var(--r-inner);
   border: 0;
   background: none;
   font-weight: 700;
   cursor: pointer;
+  transition: background-color var(--t-fast) ease;
+}
+.ordenBtn:hover {
+  background: var(--white);
 }
 .ordenBtn[aria-pressed='true'] {
   background: var(--lime);
+}
+.limpiar {
+  border: 0;
+  background: none;
+  color: var(--green);
+  font-weight: 700;
+  min-height: 40px;
+  cursor: pointer;
+  white-space: nowrap;
 }
 .tablaCard {
   min-height: 0;
 }
 .tablaScroll {
   overflow: auto;
-  min-height: 0;
-  max-height: calc(100vh - 392px);
+  max-height: max(360px, calc(100vh - 430px));
 }
 .barraIce {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+}
+/* Con zoom o ventana estrecha la tabla cabe sin la regleta del ICE (el número sigue) */
+@media (max-width: 1365px) {
+  .barraIce > :last-child {
+    display: none;
+  }
 }
 .tarjetaHogar {
   display: grid;
@@ -239,13 +359,49 @@
 }
 
 /* ---------- Por producto ---------- */
-.producto {
-  gap: 10px;
-}
-.prodCifras {
+/*
+ * Las tarjetas comparten filas con subgrid: título, rótulos, cifras, notas, señal y hogares quedan a la
+ * misma altura en todas las tarjetas de una fila, sin importar cuánto texto tenga cada una.
+ */
+.productos {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: var(--gap);
+  /* Tres por fila si caben; con zoom o ventana estrecha bajan a dos o a una, sin perder la alineación */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(300px, (100% - 2 * var(--gap)) / 3)), 1fr));
+}
+.productos > .producto {
+  display: grid;
+  grid-row: span 6;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  row-gap: 8px;
+  column-gap: 16px;
+  align-content: start;
+}
+.producto > h2,
+.producto > .senal,
+.producto > .ids {
+  grid-column: 1 / -1;
+}
+.producto > h2 {
+  align-self: start;
+  margin-bottom: 4px;
+}
+.prodRotulo,
+.prodNota {
+  color: var(--gray);
+  align-self: start;
+}
+.prodCifra {
+  align-self: end;
+  min-width: 0;
+}
+.producto > .senal {
+  margin-top: 6px;
+  align-self: stretch;
+}
+.producto > .ids {
+  align-self: start;
 }
 .senal {
   background: var(--cream);
@@ -428,14 +584,30 @@
   gap: 12px;
 }
 
+/* Reportes: «Descargar PDF» y «Las 22» lado a lado; si la tarjeta es estrecha, uno debajo del otro */
+.botonesFicha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.botonesFicha > :first-child {
+  flex: 1 1 140px;
+}
+.botonesFicha > :last-child {
+  flex: 1 0 auto;
+}
+
 .compacta td,
 .compacta th {
   padding-top: 7px !important;
   padding-bottom: 7px !important;
 }
 
-/* Datos y método: la última fila ocupa el alto que queda y sus tarjetas tienen scroll propio */
-@media (min-width: 1024px) {
+/*
+ * Datos y método: la última fila ocupa el alto que queda y sus tarjetas tienen scroll propio, solo si la
+ * ventana es amplia; con zoom las tarjetas crecen con su contenido.
+ */
+@media (min-width: 1280px) and (min-height: 820px) {
   .filasDatos {
     grid-template-rows: auto auto minmax(0, 1fr);
     height: calc(100vh - 186px);
@@ -446,36 +618,11 @@
     overflow-y: auto;
   }
 }
-.barrio h2 {
-  white-space: nowrap;
-}
 .barrio h2 + span {
   display: none;
 }
 @media (min-width: 1600px) {
   .barrio h2 + span {
     display: inline;
-  }
-}
-
-/* Panel en pantallas bajas: se aprietan las cifras y la ficha para que todo se vea de un vistazo */
-@media (min-width: 1024px) and (max-height: 780px) {
-  .kpis > * {
-    zoom: 0.68;
-  }
-  .ficha {
-    padding: 12px 16px;
-    gap: 6px;
-  }
-  .ficha > :global(.t-56) {
-    font-size: 26px;
-  }
-  .ficha .cajas {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 6px;
-  }
-  .ficha .caja {
-    padding: 4px 8px;
-    font-size: 12px;
   }
 }

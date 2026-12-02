@@ -3,7 +3,7 @@ import { Pagina } from '../../app/Pagina';
 import { CorrelationMatrix } from '../../charts/CorrelationMatrix';
 import { Scatter } from '../../charts/Scatter';
 import { TABS } from '../../config/tabs';
-import { num } from '../../domain/formato';
+import { num, pct } from '../../domain/formato';
 import type { HogarDatos, Sistema } from '../../domain/types';
 import { epmService } from '../../services/epmService';
 import { useServicio } from '../../services/useServicio';
@@ -20,6 +20,12 @@ function Contenido({ hogares, s }: { hogares: HogarDatos[]; s: Sistema }) {
   const masMora = [...hogares].sort((a, b) => b.mora.facturasConMora - a.mora.facturasConMora)[0];
   const masConsumo = [...hogares].sort((a, b) => b.kwhDia - a.kwhDia)[0];
   const menosConsumo = [...hogares].sort((a, b) => a.kwhDia - b.kwhDia)[0];
+  const mediana = (xs: number[]) => {
+    const o = [...xs].sort((a, b) => a - b);
+    return o.length % 2 ? o[(o.length - 1) / 2] : (o[o.length / 2 - 1] + o[o.length / 2]) / 2;
+  };
+  const medReactiva = mediana(hogares.map((h) => h.reactivaPorKwh ?? 0));
+  const medKwh = mediana(hogares.map((h) => h.kwhDia));
   const relaciones = [
     {
       t: 'Reactiva y mora',
@@ -72,6 +78,15 @@ function Contenido({ hogares, s }: { hogares: HogarDatos[]; s: Sistema }) {
               color: h.id === masMora.id ? '#D56B00' : '#3E6E53',
               etiqueta: h.id === masMora.id ? h.id : undefined,
             }))}
+            formatoX={(x) => num(x, 2)}
+            formatoY={(x) => pct(x)}
+            interpretar={(pt) => {
+              if (pt.id === masMora.id)
+                return `El hogar que más pesa en esta correlación: ${masMora.mora.facturasConMora} de ${masMora.mora.facturasEtiquetadas} facturas con mora.`;
+              const lado = pt.y >= s.mora.umbral ? 'sobre' : 'bajo';
+              const cuanta = pt.x >= medReactiva ? 'más' : 'menos';
+              return `Probabilidad de mora ${lado} el umbral del modelo, con ${cuanta} reactiva que la mitad de los hogares.`;
+            }}
             descripcion={`Reactiva por kWh frente a probabilidad de mora. Correlación ${r2(c('Reactiva', 'Mora'))}.`}
           />
         </Card>
@@ -91,6 +106,13 @@ function Contenido({ hogares, s }: { hogares: HogarDatos[]; s: Sistema }) {
               color: h.id === masConsumo.id || h.id === menosConsumo.id ? '#D56B00' : '#3E6E53',
               etiqueta: h.id === masConsumo.id || h.id === menosConsumo.id ? h.id : undefined,
             }))}
+            formatoX={(x) => `${num(x, 1)} kWh`}
+            formatoY={(x) => num(x, 1)}
+            interpretar={(pt) => {
+              if (pt.id === masConsumo.id) return 'El hogar que más consume por día.';
+              if (pt.id === menosConsumo.id) return 'El hogar que menos consume por día.';
+              return `Consume ${pt.x >= medKwh ? 'más' : 'menos'} que la mitad de los hogares y su ICE ${pt.y >= 60 ? 'está en 60 o más' : 'está por debajo de 60'}.`;
+            }}
             descripcion={`kWh por día frente al ICE de cada hogar. Correlación ${r2(c('Consumo', 'ICE'))}.`}
           />
         </Card>

@@ -2,12 +2,17 @@
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import {
+  useEffect,
   useId,
+  useLayoutEffect,
   useRef,
+  useState,
   type ButtonHTMLAttributes,
   type CSSProperties,
   type ElementType,
+  type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
+  type RefObject,
 } from 'react';
 import { Link, NavLink, type LinkProps } from 'react-router-dom';
 import { Icon, type IconName } from './Icon';
@@ -282,7 +287,11 @@ export function Cifra({
   className?: string;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
+  const caja = useRef<HTMLSpanElement>(null);
+  const numero = useRef<HTMLSpanElement>(null);
   const yaConto = useRef(false);
+  const final = formato(valor);
+  useAjusteAncho(caja, numero, final);
   useGSAP(
     () => {
       const el = ref.current;
@@ -307,14 +316,16 @@ export function Cifra({
     },
     { dependencies: [valor] },
   );
-  const final = formato(valor);
   return (
-    <span className={cx(s.cifra, mediana && s.cifraMed, grandeEnMovil && s.cifraGrande, className)}>
+    <span
+      ref={caja}
+      className={cx(s.cifra, mediana && s.cifraMed, grandeEnMovil && s.cifraGrande, className)}
+    >
       <span className="sr-only">
         {typeof prefijo === 'string' ? prefijo : ''}
         {final} {typeof unidad === 'string' ? unidad : ''}
       </span>
-      <span className={s.cifraNum} style={{ color }} aria-hidden="true">
+      <span ref={numero} className={s.cifraNum} style={{ color }} aria-hidden="true">
         {prefijo}
         <span ref={ref}>{final}</span>
       </span>
@@ -326,6 +337,45 @@ export function Cifra({
     </span>
   );
 }
+/**
+ * Si la cifra no cabe en el ancho de su contenedor (zoom alto, tarjeta estrecha), baja su tamaño
+ * en proporción con la variable --ajuste, en vez de salirse de la tarjeta. El ancho natural se mide con
+ * el texto final, antes de que empiece el conteo.
+ */
+function useAjusteAncho(
+  caja: RefObject<HTMLSpanElement | null>,
+  numero: RefObject<HTMLSpanElement | null>,
+  texto: string,
+) {
+  useLayoutEffect(() => {
+    const el = caja.current;
+    const n = numero.current;
+    const padre = el?.parentElement;
+    if (!el || !n || !padre || typeof ResizeObserver === 'undefined') return;
+    let natural = 0;
+    const medir = () => {
+      el.style.removeProperty('--ajuste');
+      natural = n.scrollWidth;
+    };
+    const ajustar = () => {
+      const cs = getComputedStyle(padre);
+      const libre = padre.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      if (natural > libre && libre > 0) el.style.setProperty('--ajuste', (libre / natural).toFixed(3));
+      else el.style.removeProperty('--ajuste');
+    };
+    medir();
+    ajustar();
+    // El tamaño base cambia con los cortes de pantalla (56 → 24 px en celular): se vuelve a medir
+    // solo cuando el texto ya es el final, para no medir a mitad del conteo.
+    const ro = new ResizeObserver(() => {
+      if (n.textContent === texto) medir();
+      ajustar();
+    });
+    ro.observe(padre);
+    return () => ro.disconnect();
+  }, [caja, numero, texto]);
+}
+
 export function Stat({ label, children, nota }: { label: ReactNode; children: ReactNode; nota?: ReactNode }) {
   return (
     <div className={s.stat}>
@@ -495,6 +545,10 @@ export function Campo({
     </div>
   );
 }
+/**
+ * Lista desplegable con el estilo del sistema (el `<select>` nativo no deja dar estilo a sus opciones).
+ * Patrón «combobox de solo selección» de WAI-ARIA: flechas, Inicio/Fin, Enter/Espacio y Escape.
+ */
 export function Selector<T extends string>({
   label,
   valor,
@@ -509,18 +563,123 @@ export function Selector<T extends string>({
   blanco?: boolean;
 }) {
   const id = useId();
+  const raiz = useRef<HTMLDivElement>(null);
+  const lista = useRef<HTMLUListElement>(null);
+  const [abierto, setAbierto] = useState(false);
+  const elegido = Math.max(
+    0,
+    opciones.findIndex((o) => o.valor === valor),
+  );
+  const [activo, setActivo] = useState(elegido);
+
+  useEffect(() => {
+    if (!abierto) return;
+    const fuera = (e: MouseEvent) => {
+      if (!raiz.current?.contains(e.target as Node)) setAbierto(false);
+    };
+    document.addEventListener('mousedown', fuera);
+    return () => document.removeEventListener('mousedown', fuera);
+  }, [abierto]);
+
+  // Desplaza solo la lista (no la página) para que la opción activa quede a la vista
+  useEffect(() => {
+    const ul = lista.current;
+    const el = ul?.querySelector<HTMLElement>(`[data-i="${activo}"]`);
+    if (!abierto || !ul || !el) return;
+    if (el.offsetTop < ul.scrollTop) ul.scrollTop = el.offsetTop - 6;
+    else if (el.offsetTop + el.offsetHeight > ul.scrollTop + ul.clientHeight)
+      ul.scrollTop = el.offsetTop + el.offsetHeight - ul.clientHeight + 6;
+  }, [abierto, activo]);
+
+  const [haciaArriba, setHaciaArriba] = useState(false);
+  const abrir = () => {
+    const r = raiz.current?.getBoundingClientRect();
+    setHaciaArriba(!!r && window.innerHeight - r.bottom < 300 && r.top > window.innerHeight - r.bottom);
+    setActivo(elegido);
+    setAbierto(true);
+  };
+  const elegir = (i: number) => {
+    onCambio(opciones[i].valor);
+    setAbierto(false);
+  };
+  const actual = abierto ? activo : elegido;
+  /** A qué opción lleva cada tecla de movimiento. */
+  const destino: Record<string, number> = {
+    ArrowDown: abierto ? activo + 1 : elegido,
+    ArrowUp: abierto ? activo - 1 : elegido,
+    Home: 0,
+    End: opciones.length - 1,
+  };
+  const tecla = (e: ReactKeyboardEvent) => {
+    if (e.key in destino) {
+      e.preventDefault();
+      if (!abierto) abrir();
+      setActivo(Math.max(0, Math.min(opciones.length - 1, destino[e.key])));
+      return;
+    }
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      if (abierto) elegir(actual);
+      else abrir();
+      return;
+    }
+    if (abierto && (e.key === 'Escape' || e.key === 'Tab')) {
+      if (e.key === 'Escape') e.preventDefault();
+      setAbierto(false);
+    }
+  };
+
   return (
-    <div className={cx(s.field, blanco && s.fieldWhite)}>
-      <label htmlFor={id} className={s.fieldLabel}>
+    <div ref={raiz} className={cx(s.field, s.selector, blanco && s.fieldWhite, abierto && s.selectorAbierto)}>
+      <span id={`${id}-l`} className={s.fieldLabel}>
         {label}
-      </label>
-      <select id={id} className={s.select} value={valor} onChange={(e) => onCambio(e.target.value as T)}>
-        {opciones.map((o) => (
-          <option key={o.valor} value={o.valor}>
-            {o.label}
-          </option>
-        ))}
-      </select>
+      </span>
+      <button
+        type="button"
+        role="combobox"
+        className={s.select}
+        aria-haspopup="listbox"
+        aria-expanded={abierto}
+        aria-controls={`${id}-o`}
+        aria-labelledby={`${id}-l`}
+        aria-activedescendant={abierto ? `${id}-${activo}` : undefined}
+        onClick={() => (abierto ? setAbierto(false) : abrir())}
+        onKeyDown={tecla}
+      >
+        {opciones[elegido]?.label}
+      </button>
+      {abierto && (
+        <ul
+          ref={lista}
+          id={`${id}-o`}
+          role="listbox"
+          aria-labelledby={`${id}-l`}
+          className={cx(s.opciones, haciaArriba && s.opcionesArriba)}
+        >
+          {opciones.map((o, i) => (
+            // El foco se queda en el botón (aria-activedescendant); el ratón elige con clic.
+            // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+            <li
+              key={o.valor}
+              id={`${id}-${i}`}
+              data-i={i}
+              role="option"
+              aria-selected={i === elegido}
+              className={cx(s.opcion, i === activo && s.opcionActiva)}
+              onMouseDown={(e) => e.preventDefault()}
+              onMouseEnter={() => setActivo(i)}
+              onClick={() => elegir(i)}
+            >
+              <span>{o.label}</span>
+              {i === elegido && (
+                <span className={s.check} aria-hidden="true">
+                  ✓
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

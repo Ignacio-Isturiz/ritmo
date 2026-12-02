@@ -1,4 +1,5 @@
 import { EJE_24H_CORTO } from '../../charts/LineChart';
+import { lecturaHora } from '../../charts/Globo';
 import { HourStrip } from '../../charts/HourStrip';
 import { CONFIANZA, SENALES, sinEvidencia } from '../../domain/catalogo';
 import { hora, num } from '../../domain/formato';
@@ -44,6 +45,11 @@ export function PistaCard({ p, perfil24 }: { p: Pista; perfil24: number[] }) {
             eje={EJE_24H_CORTO}
             color={(h) => (p.horas.includes(h) ? sen.color : '#DDE3D6')}
             etiqueta={(h) => `${hora(h)}: ${num(perfil24[h], 2)} kWh`}
+            interpretar={(h) =>
+              p.horas.includes(h)
+                ? `Aquí aparece la señal «${sen.nombre.toLowerCase()}». ${lecturaHora(perfil24, h)}`
+                : `La señal no aparece a esta hora. ${lecturaHora(perfil24, h)}`
+            }
             descripcion={`Horas en que aparece: ${p.horas.map(hora).join(', ') || 'ninguna'}.`}
           />
         )}

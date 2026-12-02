@@ -97,9 +97,10 @@
   background: var(--lime);
   color: var(--ink);
 }
-.grupo {
-  color: var(--ink-muted);
-  padding: 8px 16px 0;
+.separador {
+  border: 0;
+  border-top: 1px solid var(--ink-2);
+  margin: 10px 16px;
 }
 .pie {
   margin-top: auto;

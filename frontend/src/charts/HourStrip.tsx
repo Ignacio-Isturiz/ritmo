@@ -1,4 +1,6 @@
+import type { ReactNode } from 'react';
 import s from './charts.module.css';
+import { lecturaHora, useGlobo } from './Globo';
 import { EJE_24H, reducirEje, type EtiquetaEje } from './LineChart';
 import { useAncho } from './useAncho';
 
@@ -11,9 +13,11 @@ interface Props {
   alto?: number;
   eje?: EtiquetaEje[] | null;
   oscuro?: boolean;
-  /** Texto accesible de cada barra. */
+  /** Texto accesible de cada barra (también es el título del globo). */
   etiqueta: (h: number) => string;
   descripcion: string;
+  /** Interpretación de la hora en el globo; por defecto la compara con el resto del día. */
+  interpretar?: (h: number) => ReactNode;
 }
 
 /** Tira de 24 barras (una por hora). Si recibe `onSeleccion`, cada barra es un botón. */
@@ -27,11 +31,18 @@ export function HourStrip({
   oscuro,
   etiqueta,
   descripcion,
+  interpretar,
 }: Props) {
   const max = Math.max(...valores) || 1;
   const interactiva = !!onSeleccion;
   const [ref, ancho] = useAncho<HTMLDivElement>();
+  const { enElemento, cerrar, globo } = useGlobo(ref);
   const etiquetas = eje && ancho < 480 && eje.length > 3 ? reducirEje(eje) : eje;
+  const mostrar = (el: Element, h: number) =>
+    enElemento(el.firstElementChild ?? el, {
+      titulo: etiqueta(h),
+      texto: interpretar ? interpretar(h) : lecturaHora(valores, h),
+    });
   return (
     <div ref={ref} className={`${s.wrap} ${oscuro ? s.oscuro : ''}`}>
       <div
@@ -39,6 +50,7 @@ export function HourStrip({
         style={{ height: alto }}
         role={interactiva ? 'group' : 'img'}
         aria-label={descripcion}
+        onMouseLeave={cerrar}
       >
         {valores.map((v, h) => {
           const sel = seleccion === h;
@@ -56,16 +68,25 @@ export function HourStrip({
               aria-pressed={sel}
               aria-label={etiqueta(h)}
               onClick={() => onSeleccion!(h)}
+              onMouseEnter={(e) => mostrar(e.currentTarget, h)}
+              onFocus={(e) => mostrar(e.currentTarget, h)}
+              onBlur={cerrar}
             >
               {barra}
             </button>
           ) : (
-            <span key={h} className={s.hora} aria-hidden="true">
+            <span
+              key={h}
+              className={s.hora}
+              aria-hidden="true"
+              onMouseEnter={(e) => mostrar(e.currentTarget, h)}
+            >
               {barra}
             </span>
           );
         })}
       </div>
+      {globo}
       {etiquetas && (
         <div className={s.ejeX} aria-hidden="true">
           {etiquetas.map((e) => (

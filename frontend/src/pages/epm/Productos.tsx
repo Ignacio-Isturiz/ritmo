@@ -8,7 +8,7 @@ import { num, pesos } from '../../domain/formato';
 import type { HogarDatos, ProductoId, ProductoPortafolio } from '../../domain/types';
 import { epmService } from '../../services/epmService';
 import { useServicio } from '../../services/useServicio';
-import { Aviso, Card, CardTitle, Cifra, cx, Stat, TabsRutas } from '../../ui';
+import { Aviso, Card, CardTitle, Cifra, cx, TabsRutas } from '../../ui';
 import g from '../pages.module.css';
 import p from './epm.module.css';
 
@@ -55,24 +55,28 @@ function Contenido({ hogares, portafolio }: { hogares: HogarDatos[]; portafolio:
         Receta del notebook: solo los {portafolio.length} productos del reto, máximo 3 por hogar.{' '}
         {mensajeSin(sin)}
       </Aviso>
-      <div className={cx(g.grid, 'solo-pc')}>
+      <div className={cx(p.productos, 'solo-pc')}>
         {datos.map(({ prod, cands, efecto: ef, senal }) => (
-          <Card key={prod.id} className={cx(g.c4, p.producto)} aria-labelledby={`p-${prod.id}`}>
+          <Card key={prod.id} className={p.producto} aria-labelledby={`p-${prod.id}`}>
             <CardTitle id={`p-${prod.id}`}>{PRODUCTOS[prod.id as ProductoId]}</CardTitle>
-            <div className={p.prodCifras}>
-              <Stat label="Candidatos">
-                <Cifra valor={cands.length} formato={(x) => num(x)} />
-              </Stat>
-              <Stat label="Efecto (plan El Niño)" nota={ef.nota}>
-                {ef.valor === null ? (
-                  <span className="t-24" style={{ color: 'var(--green)' }} aria-label="Sin estimación">
-                    —
-                  </span>
-                ) : (
-                  <Cifra valor={ef.valor} formato={(x) => num(x, 1)} color="var(--green)" mediana />
-                )}
-              </Stat>
+            {/* Dos columnas en filas compartidas: rótulo, cifra y nota de cada una a la misma altura */}
+            <span className={p.prodRotulo}>Candidatos</span>
+            <span className={p.prodRotulo}>Efecto (plan El Niño)</span>
+            {/* Cada cifra en su celda: así se encoge si la tarjeta es estrecha */}
+            <div className={p.prodCifra}>
+              <Cifra valor={cands.length} formato={(x) => num(x)} />
             </div>
+            <div className={p.prodCifra}>
+              {ef.valor === null ? (
+                <Cifra valor={0} formato={() => '—'} color="var(--gray)" />
+              ) : (
+                <Cifra valor={ef.valor} formato={(x) => num(x, 1)} color="var(--green)" />
+              )}
+            </div>
+            <span className={p.prodNota}>
+              {cands.length === 1 ? 'hogar con la señal' : 'hogares con la señal'}
+            </span>
+            <span className={p.prodNota}>{ef.nota}</span>
             <div className={p.senal}>
               <span>Señal que lo origina</span>
               <span className="strong">{senal}</span>

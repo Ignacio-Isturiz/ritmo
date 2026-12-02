@@ -25,10 +25,11 @@ const nombres = (el: HTMLElement) =>
 describe.each<Rol>(['cliente', 'epm'])('navegación del rol %s', (rol) => {
   const nav = NAV[rol];
 
-  it('menú lateral: las 4 secciones y debajo el grupo «Más»', () => {
+  it('menú lateral: las 4 secciones y debajo las del grupo «Más», sin el rótulo «Más»', () => {
     conRol(rol, <Sidebar />);
     const secciones = screen.getByRole('navigation', { name: 'Secciones' });
     expect(nombres(secciones)).toEqual([...nav.principales, ...nav.mas].map((i) => i.label));
+    expect(within(secciones).queryByText('Más')).not.toBeInTheDocument();
   });
 
   it('barra inferior: las mismas 4 secciones, en el mismo orden, y «Más»', () => {

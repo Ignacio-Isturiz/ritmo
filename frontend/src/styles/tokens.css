@@ -68,3 +68,10 @@
     --t-fast: 0ms;
   }
 }
+
+/* PC estrecho (o PC con zoom de 125 % a 140 %): el menú cede espacio al contenido */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  :root {
+    --menu-w: 216px;
+  }
+}

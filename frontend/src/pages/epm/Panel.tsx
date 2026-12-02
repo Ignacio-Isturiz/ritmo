@@ -110,33 +110,6 @@ function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Siste
           />
         </div>
         <div className={p.lateral}>
-          <Card aria-labelledby="sel" className={cx(p.ficha, 'solo-pc')}>
-            <CardHead>
-              <span className="muted" id="sel">
-                Hogar seleccionado
-              </span>
-              <span className="strong">{SEGMENTOS[h.segmento].nombre}</span>
-            </CardHead>
-            <span className="t-56" aria-live="polite">
-              {h.id}
-            </span>
-            <div className={p.cajas}>
-              {[
-                ['ICE', h.ice],
-                ['kWh/mes', num(h.kwhMes)],
-                ['Prob. de mora', pct(h.mora.prob)],
-                ['Productos', h.productos.length],
-              ].map(([nombre, valor]) => (
-                <div key={nombre} className={p.caja}>
-                  <span className="muted">{nombre}</span>
-                  <span className="strong">{valor}</span>
-                </div>
-              ))}
-            </div>
-            <ButtonLink to={abrirFicha} state={{ desde: 'panel' }} bloque pequeno>
-              Abrir ficha
-            </ButtonLink>
-          </Card>
           <Card className="solo-movil">
             <Link
               to={abrirFicha}
@@ -158,7 +131,42 @@ function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Siste
             </Link>
           </Card>
 
-          <UsosCard h={h} />
+          <UsosCard
+            h={h}
+            cabeza={
+              <div className={cx(p.fichaSel, 'solo-pc')}>
+                <div className={p.fichaFila}>
+                  <span className={p.estrella} aria-hidden="true">
+                    ★
+                  </span>
+                  <span className={p.fichaTexto}>
+                    <span className="muted" id="sel">
+                      Hogar seleccionado
+                    </span>
+                    <span className={p.fichaId} aria-live="polite">
+                      {h.id} <span className={p.fichaSeg}>{SEGMENTOS[h.segmento].nombre}</span>
+                    </span>
+                  </span>
+                  <ButtonLink to={abrirFicha} state={{ desde: 'panel' }} pequeno>
+                    Abrir ficha ›
+                  </ButtonLink>
+                </div>
+                <div className={p.cajas}>
+                  {[
+                    ['ICE', num(h.ice, 1)],
+                    ['kWh/mes', num(h.kwhMes)],
+                    ['Prob. de mora', pct(h.mora.prob)],
+                    ['Productos', h.productos.length],
+                  ].map(([nombre, valor]) => (
+                    <div key={nombre} className={p.caja}>
+                      <span className="muted">{nombre}</span>
+                      <span className="strong">{valor}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            }
+          />
           <Alertas alertas={sistema.alertas} />
         </div>
       </div>

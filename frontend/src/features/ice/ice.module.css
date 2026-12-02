@@ -58,7 +58,8 @@
 .fila:last-child {
   border-bottom: 1px solid var(--line);
 }
-@media (max-width: 1023px) {
+/* Celular y PC estrecho (o con zoom): cada parte en dos filas */
+@media (max-width: 1279px) {
   .fila {
     grid-template-columns: 1fr auto;
     gap: 6px 12px;
@@ -96,4 +97,40 @@
   display: flex;
   gap: 3px;
   color: var(--gray);
+}
+
+/* Segmento en tablas: pastilla con el color del rasgo (fondo suave, texto oscurecido para contraste) */
+.segmento {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+.segmentoLinea {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+.segPastilla {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 8px;
+  border-radius: var(--r-inner);
+  background: color-mix(in srgb, var(--seg) 13%, var(--white));
+  color: color-mix(in srgb, var(--seg) 78%, #000);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.segPastilla > i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--seg);
+  flex: none;
+}
+.segDetalle {
+  color: var(--gray);
+  font-size: 14px;
 }

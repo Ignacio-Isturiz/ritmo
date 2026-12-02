@@ -4,6 +4,7 @@ import { Pagina } from '../../app/Pagina';
 import { num } from '../../domain/formato';
 import { prioridades } from '../../domain/prioridad';
 import type { HogarDatos, Sistema } from '../../domain/types';
+import { Segmento } from '../../features/ice/Segmento';
 import { valorSub } from '../../features/ice/textos';
 import {
   documentoFichas,
@@ -67,7 +68,9 @@ function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Siste
                 <td>{valorSub(h.sub.punta)}</td>
                 <td>{valorSub(h.sub.intensidad)}</td>
                 <td>{valorSub(h.sub.reactiva)}</td>
-                <td>{h.segmentoTexto}</td>
+                <td>
+                  <Segmento id={h.segmento} texto={h.segmentoTexto} enLinea />
+                </td>
               </tr>
             ))}
           </tbody>
@@ -84,7 +87,7 @@ function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Siste
             opciones={hogares.map((h) => ({ valor: h.id, label: h.id }))}
             onCambio={setFicha}
           />
-          <div className={g.empuja} style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 8 }}>
+          <div className={cx(g.empuja, p.botonesFicha)}>
             <Button bloque onClick={fichaUna}>
               Descargar PDF
             </Button>

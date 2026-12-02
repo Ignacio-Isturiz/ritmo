@@ -200,3 +200,82 @@
   width: 100%;
   pointer-events: none;
 }
+
+/* ---------- Globo de lectura (hover) ---------- */
+.globo {
+  --tx: -50%;
+  --ty: calc(-100% - 12px);
+  position: absolute;
+  z-index: 30;
+  pointer-events: none;
+  width: max-content;
+  min-width: 170px;
+  max-width: 270px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: var(--r-control);
+  background: var(--ink);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--white);
+  font-size: var(--fs-15);
+  line-height: 1.35;
+  text-align: left;
+  white-space: normal;
+  box-shadow: 0 10px 28px rgba(14, 42, 28, 0.28);
+  transform: translate(var(--tx), var(--ty));
+  animation: globoEntra var(--t-fast) ease;
+}
+.globoIzq {
+  --tx: -18px;
+}
+.globoDer {
+  --tx: calc(-100% + 18px);
+}
+.globoAbajo {
+  --ty: 22px;
+}
+.globoTitulo {
+  font-weight: 700;
+}
+.globoFilas {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.globoFila {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  color: var(--ink-muted);
+}
+.globoFila > i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.globoFila > b {
+  color: var(--lime);
+  font-variant-numeric: tabular-nums;
+}
+.globoTexto {
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  padding-top: 6px;
+  color: #dbe6de;
+}
+@keyframes globoEntra {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Marca bajo el cursor */
+.activa {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}

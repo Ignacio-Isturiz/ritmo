@@ -77,7 +77,55 @@
   .primeroMovil {
     order: 0;
   }
-  /* Pantallas que deben caber en 1440 × 900 sin scroll de página */
+}
+
+/*
+ * PC estrecho (1024–1279 px de ancho útil, que es lo que queda con el navegador al 115–140 % de zoom):
+ * las parejas de tarjetas lado a lado no caben con su contenido, así que pasan a ocupar la fila entera
+ * y las de un cuarto pasan a media fila.
+ */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .grid > .c2 {
+    grid-column: span 4;
+  }
+  .grid > .c3 {
+    grid-column: span 6;
+  }
+  .grid > .c5,
+  .grid > .c7,
+  .grid > .c8,
+  .grid > .c9 {
+    grid-column: span 12;
+  }
+  /* Pareja de un tercio + dos tercios: sigue lado a lado, en 5 + 7 */
+  .grid:has(> .c8) > .c4 {
+    grid-column: span 5;
+  }
+  .grid:has(> .c4) > .c8 {
+    grid-column: span 7;
+  }
+  /* Ajustes por pantalla: una tarjeta que pasa primero, o a media fila */
+  .grid > .estrechoPrimero {
+    order: -1;
+  }
+  .grid > .estrechoMitad {
+    grid-column: span 6;
+  }
+  /* Parejas 5 + 7 cuyo contenido sí cabe: se quedan lado a lado */
+  .grid > .c5.estrechoIgual {
+    grid-column: span 5;
+  }
+  .grid > .c7.estrechoIgual {
+    grid-column: span 7;
+  }
+}
+
+/*
+ * Pantallas de un vistazo (sin scroll de página): solo si la ventana es lo bastante ancha y alta.
+ * Con zoom alto o ventanas bajas las tarjetas crecen con su contenido y la página se desplaza,
+ * en lugar de apretar el contenido dentro de cajas fijas.
+ */
+@media (min-width: 1280px) and (min-height: 820px) {
   .alto {
     height: calc(100vh - 128px);
     min-height: 600px;
@@ -177,6 +225,15 @@
   border-bottom: 1px solid var(--line);
   vertical-align: middle;
 }
+/* PC estrecho o con zoom: columnas más juntas para que la tabla quepa sin desplazarse de lado */
+@media (max-width: 1279px) {
+  .tabla th,
+  .tabla td {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}
+.tabla tbody tr:last-child th,
 .tabla tbody tr:last-child td {
   border-bottom: 0;
 }
