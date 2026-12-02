@@ -4,7 +4,7 @@ Análisis de consumo eléctrico, mora y recomendaciones para 22 hogares, con una
 
 - `notebooks/` + `pipeline/`: el análisis (Python). Genera los resultados en `outputs/`.
 - `backend/`: API FastAPI de solo lectura sobre `outputs/`.
-- `frontend/`: React + Vite.
+- `frontend/`: app web RITMO (Vite + React + TS), roles Cliente y EPM. Lee JSON generados desde los CSV del reto (`frontend/scripts/build-data.ts`); ver [`frontend/README.md`](frontend/README.md).
 
 ## Entregables (dónde está cada uno)
 
@@ -15,7 +15,7 @@ Análisis de consumo eléctrico, mora y recomendaciones para 22 hogares, con una
 | 3 | Ficha por cliente | [`outputs/fichas_clientes.md`](outputs/fichas_clientes.md) · en la app: clic en un hogar |
 | 4 | Aporte ante El Niño | [`outputs/impacto_escenarios.csv`](outputs/impacto_escenarios.csv), [`outputs/riesgo_alza.csv`](outputs/riesgo_alza.csv), [`outputs/plan_nino.csv`](outputs/plan_nino.csv) · en la app: *Impacto* |
 | 5 | Notebook | [`notebooks/ritmo_analisis.ipynb`](notebooks/ritmo_analisis.ipynb) |
-| 6 | Dashboard | `frontend/` + `backend/` · `docker compose up --build` → http://localhost:8080 |
+| 6 | Dashboard | `frontend/` · `cd frontend && npm i && npm run dev` (o `docker compose up --build` → http://localhost:8080) |
 
 Resumen de resultados y límites: [`outputs/resumen.md`](outputs/resumen.md) · Decisiones con su motivo: [`outputs/decisiones.md`](outputs/decisiones.md).
 
