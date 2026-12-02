@@ -1,10 +1,10 @@
 /** Repositorio del rol EPM: ve los 22 hogares, la mora y las prioridades. */
-import type { HogarDatos, ProductoId, ProductoPortafolio, Sistema } from '../domain/types';
-import type { HogarNino } from '../domain/simuladorNino';
+import { prioridades, TAMANO_LISTA, type Prioridad } from '../domain/prioridad';
+import { hogarNino, modeloNino, type HogarNino, type ModeloNino } from '../domain/simuladorNino';
+import type { HogarDatos, ProductoPortafolio, Sistema } from '../domain/types';
 import { cargarFuente, HogarNoEncontrado } from './datos';
 
-/** La lista de prioridades muestra los 8 primeros. */
-export const TAMANO_LISTA = 8;
+export { TAMANO_LISTA };
 
 export const epmService = {
   async hogares(): Promise<HogarDatos[]> {
@@ -15,38 +15,23 @@ export const epmService = {
     if (!h) throw new HogarNoEncontrado(id);
     return h;
   },
-  async existe(id: string): Promise<boolean> {
-    return (await cargarFuente()).hogares.some((x) => x.id === id.trim().toUpperCase());
-  },
   async sistema(): Promise<Sistema> {
     return (await cargarFuente()).sistema;
   },
   async portafolio(): Promise<ProductoPortafolio[]> {
     return (await cargarFuente()).portafolio;
   },
-  /** Los 8 primeros por puntaje (60 % ahorro + 40 % mora), en orden. */
-  async prioridades(): Promise<HogarDatos[]> {
-    const hs = (await cargarFuente()).hogares.filter(
-      (h) => h.prioridad && h.prioridad.puesto <= TAMANO_LISTA,
-    );
-    return hs.sort((a, b) => a.prioridad!.puesto - b.prioridad!.puesto);
+  /** Todos los hogares en orden de atención (60 % ahorro + 40 % mora). */
+  async prioridades(): Promise<Prioridad[]> {
+    return prioridades((await cargarFuente()).hogares);
   },
-  async candidatos(): Promise<Record<ProductoId, HogarDatos[]>> {
-    const hs = (await cargarFuente()).hogares;
-    const out = {} as Record<ProductoId, HogarDatos[]>;
-    for (const p of (await cargarFuente()).portafolio)
-      out[p.id] = hs.filter((h) => h.productos.some((x) => x.id === p.id));
-    return out;
-  },
-  async datosNino(): Promise<{ hogares: HogarNino[]; sistema: Sistema }> {
+  /** Hogares y modelo del escenario medio del notebook para el simulador de El Niño. */
+  async datosNino(): Promise<{ hogares: HogarNino[]; modelo: ModeloNino; sistema: Sistema }> {
     const { hogares, sistema } = await cargarFuente();
+    const medio = sistema.nino.escenarios.find((e) => e.escenario === 'medio')!;
     return {
-      hogares: hogares.map((h) => ({
-        kwPunta: h.kwPunta,
-        ahorroKwhMes: h.ahorro.kwhMes,
-        kwhMes: h.kwhMes,
-        prob: h.mora.prob,
-      })),
+      hogares: hogares.map((h) => hogarNino(h, sistema.mora.umbral)),
+      modelo: modeloNino(medio, hogares.length),
       sistema,
     };
   },

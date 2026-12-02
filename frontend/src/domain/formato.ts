@@ -32,7 +32,10 @@ export function pct(x: number, dec = 0): string {
 /** Diferencia con signo: «+9 %», «−3 %». */
 export function pctSigno(x: number): string {
   const v = Math.round(x * 100);
-  return `${v > 0 ? '+' : v < 0 ? MENOS : ''}${Math.abs(v)} %`;
+  let signo = '';
+  if (v > 0) signo = '+';
+  else if (v < 0) signo = MENOS;
+  return `${signo}${Math.abs(v)} %`;
 }
 
 export function hora(h: number): string {

@@ -1,167 +1,146 @@
 /**
- * Aporte ante El Niño y simulador EPM. Funciones puras: los datos de los 22 hogares entran por parámetro
- * y se escalan a la cantidad de hogares elegida.
+ * Simulador EPM de El Niño. Usa los resultados del notebook (escenario medio de
+ * outputs/impacto_escenarios.csv y riesgo_alza.csv) y solo cambia lo que mueve la persona:
+ * participación, alza de tarifa y cantidad de hogares (extrapolación lineal, ilustrativa).
  */
-import { HORAS_PUNTA } from './catalogo';
-import type { PasoPlan } from './types';
+import type { EscenarioImpacto, HogarDatos, NinoHogar } from './types';
 
-export interface HogarNino {
-  /** Demanda media en hora punta (kW). */
-  kwPunta: number;
-  /** Ahorro con su plan completo (kWh/mes). */
+export interface HogarNino extends NinoHogar {
   ahorroKwhMes: number;
-  /** Consumo mensual (kWh). */
-  kwhMes: number;
-  /** Probabilidad de mora (0 a 1). */
-  prob: number;
+  /** Probabilidad de mora sobre el umbral del modelo. */
+  probAlta: boolean;
 }
 
-export interface SupuestosNino {
-  /** Cada hogar que participa baja esta fracción de su demanda en punta. */
-  reduccionPunta: number;
-  /** El alza sube la probabilidad de mora esta cantidad de veces su porcentaje. */
-  elasticidadMora: number;
-  /** Cumplir el plan reduce ese efecto hasta esta fracción. */
-  reduccionEfectoMax: number;
-  /** Desde esta probabilidad un hogar está «en riesgo». */
-  umbralRiesgo: number;
+export const hogarNino = (h: HogarDatos, umbral: number): HogarNino => ({
+  ...h.nino,
+  ahorroKwhMes: h.ahorro.kwhMes,
+  probAlta: h.mora.prob >= umbral,
+});
+
+/** Efecto por hogar que participa, despejado del escenario del notebook (que ya incluye la adopción). */
+export interface ModeloNino {
+  kwPorHogar: number;
+  kwhAnioPorHogar: number;
+  /** Parte del kW evitado que viene de ahorrar (el resto viene de mover consumo fuera de la punta). */
+  parteAhorro: number;
+  parteEficiencia: number;
+}
+
+export function modeloNino(e: EscenarioImpacto, hogares: number): ModeloNino {
+  const kw = e.kwAhorro + e.kwMover;
+  const kwh = e.kwhAnioEficiencia + e.kwhAnioConducta;
+  const base = e.adopcion * hogares;
+  return {
+    kwPorHogar: base ? kw / base : 0,
+    kwhAnioPorHogar: base ? kwh / base : 0,
+    parteAhorro: kw ? e.kwAhorro / kw : 0,
+    parteEficiencia: kwh ? e.kwhAnioEficiencia / kwh : 0,
+  };
 }
 
 export interface EntradaNino {
   metaMW: number;
   participacion: number; // 0 a 1
-  alza: number; // 0,12 = +12 %
+  alza: number; // 0,15 = +15 %
   escala: number; // hogares
 }
 
 export interface ResultadoNino {
-  kwPorHogar: number;
-  kwhMesPorHogar: number;
   mw: number;
   gwhAnio: number;
   participacionNecesaria: number;
-  /** false si ni con el 100 % se llega a la meta. */
   alcanzable: boolean;
   cumple: boolean;
-  avance: number; // mw / meta, máx. 1
+  avance: number;
   riesgoSin: number;
   riesgoCon: number;
   enRiesgoSin: number;
-  muestraKw: number;
-  muestraMwhAnio: number;
+  agravadosSin: number;
 }
 
-const media = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
-
 export const ESCALAS = [22, 100_000, 1_000_000];
+/** Valores iniciales: participación = adopción del escenario medio del notebook, alza medio (+15 %). */
 export const ENTRADA_NINO_INICIAL: EntradaNino = {
-  metaMW: 15,
-  participacion: 0.4,
-  alza: 0.12,
+  metaMW: 5,
+  participacion: 0.25,
+  alza: 0.15,
   escala: 1_000_000,
 };
 
 /**
- * Riesgo por alza. Sin plan, el alza sube la probabilidad de mora `elasticidadMora` veces su porcentaje.
- * Con plan, el ahorro del hogar compensa el alza en su factura (hasta `reduccionEfectoMax`): el alza
- * efectiva es (1 + alza) × (1 − ahorro) − 1, y si es negativa no suma riesgo.
+ * Riesgo por alza con la regla del notebook: un hogar está en riesgo si su factura con el alza supera la
+ * mayor factura que ya pagó a tiempo. Con plan, su consumo baja en el ahorro del plan.
  */
-export function riesgoPorAlza(
-  hogares: HogarNino[],
-  alza: number,
-  participacion: number,
-  s: SupuestosNino,
-): { sin: number; con: number; enRiesgoSin: number } {
-  if (!hogares.length) return { sin: 0, con: 0, enRiesgoSin: 0 };
-  let sin = 0;
-  let con = 0;
-  for (const h of hogares) {
-    const pSin = h.prob * (1 + s.elasticidadMora * alza);
-    const ahorro = Math.min(s.reduccionEfectoMax, h.kwhMes ? h.ahorroKwhMes / h.kwhMes : 0);
-    const alzaEfectiva = Math.max(0, (1 + alza) * (1 - ahorro) - 1);
-    const pCon = h.prob * (1 + s.elasticidadMora * alzaEfectiva);
-    const rSin = pSin >= s.umbralRiesgo ? 1 : 0;
-    const rCon = pCon >= s.umbralRiesgo ? 1 : 0;
-    sin += rSin;
-    con += (1 - participacion) * rSin + participacion * rCon;
-  }
-  return { sin: sin / hogares.length, con: con / hogares.length, enRiesgoSin: sin };
+export function enRiesgo(h: HogarNino, alza: number, conPlan: boolean): boolean {
+  if (h.capacidad === null) return true;
+  const aumento = conPlan
+    ? (h.kwhMes - h.ahorroKwhMes) * h.tarifa * (1 + alza) - h.kwhMes * h.tarifa
+    : h.kwhMes * h.tarifa * alza;
+  return h.facturaRef + aumento > h.capacidad;
 }
 
-export function simularNino(hogares: HogarNino[], e: EntradaNino, s: SupuestosNino): ResultadoNino {
-  const kwPorHogar = media(hogares.map((h) => h.kwPunta)) * s.reduccionPunta;
-  const kwhMesPorHogar = media(hogares.map((h) => h.ahorroKwhMes));
-  const mw = (kwPorHogar * e.participacion * e.escala) / 1000;
-  const gwhAnio = (kwhMesPorHogar * 12 * e.participacion * e.escala) / 1e6;
-  const necesaria = kwPorHogar > 0 ? (e.metaMW * 1000) / (kwPorHogar * e.escala) : Infinity;
-  const r = riesgoPorAlza(hogares, e.alza, e.participacion, s);
-  // Se compara con una décima de MW, que es como se muestra la cifra
-  const cumple = Math.round(mw * 10) >= Math.round(e.metaMW * 10);
+export function riesgoPorAlza(hogares: HogarNino[], alza: number, participacion: number) {
+  if (!hogares.length) return { sin: 0, con: 0, enRiesgoSin: 0, agravadosSin: 0 };
+  let sin = 0;
+  let con = 0;
+  let agravados = 0;
+  for (const h of hogares) {
+    const rSin = enRiesgo(h, alza, false) ? 1 : 0;
+    const rCon = enRiesgo(h, alza, true) ? 1 : 0;
+    sin += rSin;
+    con += (1 - participacion) * rSin + participacion * rCon;
+    if (rSin && h.probAlta) agravados++;
+  }
+  return { sin: sin / hogares.length, con: con / hogares.length, enRiesgoSin: sin, agravadosSin: agravados };
+}
+
+export function simularNino(hogares: HogarNino[], m: ModeloNino, e: EntradaNino): ResultadoNino {
+  const mw = (m.kwPorHogar * e.participacion * e.escala) / 1000;
+  const gwhAnio = (m.kwhAnioPorHogar * e.participacion * e.escala) / 1e6;
+  const necesaria = m.kwPorHogar > 0 ? (e.metaMW * 1000) / (m.kwPorHogar * e.escala) : Infinity;
+  const r = riesgoPorAlza(hogares, e.alza, e.participacion);
   return {
-    kwPorHogar,
-    kwhMesPorHogar,
     mw,
     gwhAnio,
     participacionNecesaria: Math.min(1, necesaria),
     alcanzable: necesaria <= 1,
-    cumple,
+    // Se compara con una décima de MW, que es como se muestra la cifra
+    cumple: Math.round(mw * 10) >= Math.round(e.metaMW * 10),
     avance: e.metaMW > 0 ? Math.min(1, mw / e.metaMW) : 1,
     riesgoSin: r.sin,
     riesgoCon: r.con,
     enRiesgoSin: r.enRiesgoSin,
-    muestraKw: kwPorHogar * e.participacion * hogares.length,
-    muestraMwhAnio: (kwhMesPorHogar * 12 * e.participacion * hogares.length) / 1000,
+    agravadosSin: r.agravadosSin,
   };
 }
 
 /**
- * Curva promedio de 24 h con el plan: la punta baja `participacion × reduccionPunta` y esa energía se
- * usa antes de las 6 p. m. (de 12 m. a 5 p. m.).
+ * Curva promedio de 24 h con el plan: la punta baja los kW evitados por hogar × participación; la parte
+ * que se mueve (no se ahorra) se usa en las horas de destino del notebook.
  */
-export function curvaConPlan(perfil: number[], participacion: number, reduccionPunta: number): number[] {
-  const f = participacion * reduccionPunta;
-  const movido = HORAS_PUNTA.reduce((a, h) => a + perfil[h] * f, 0);
-  const destino = [12, 13, 14, 15, 16, 17];
-  return perfil.map((v, h) =>
-    HORAS_PUNTA.includes(h) ? v * (1 - f) : destino.includes(h) ? v + movido / destino.length : v,
-  );
+export function curvaConPlan(
+  perfil: number[],
+  m: ModeloNino,
+  participacion: number,
+  horasPunta: number[],
+  destino: number[],
+): number[] {
+  const menos = (m.kwPorHogar * participacion) / horasPunta.length;
+  const movido = m.kwPorHogar * participacion * (1 - m.parteAhorro);
+  const mas = destino.length ? movido / destino.length : 0;
+  const puntas = new Set(horasPunta);
+  const destinos = new Set(destino);
+  return perfil.map((v, h) => {
+    if (puntas.has(h)) return Math.max(0, v - menos);
+    if (destinos.has(h)) return v + mas;
+    return v;
+  });
 }
 
-/** Equivalencias para leer las cifras: hogares apagados a las 8 p. m. y hogares de consumo anual. */
+/** Para leer las cifras: hogares apagados a las 8 p. m. y hogares de consumo anual. */
 export function equivalencias(r: ResultadoNino, kw8pm: number, kwhMesHogar: number) {
   return {
     hogaresApagados: kw8pm > 0 ? (r.mw * 1000) / kw8pm : 0,
     hogaresAnio: kwhMesHogar > 0 ? (r.gwhAnio * 1e6) / (kwhMesHogar * 12) : 0,
-  };
-}
-
-/**
- * De dónde sale el ahorro, sumando los planes de todos los hogares:
- * - parte de la reducción en punta que viene de usar la alta potencia antes de las 6 p. m.;
- * - parte del ahorro anual que viene de desconectar lo que queda en espera;
- * - parte del ahorro anual que viene de Eficiencia energética.
- */
-export function fuentesDelAhorro(
-  planes: { plan: PasoPlan[]; kwhPuntaMes: number; kwhMes: number }[],
-  diasMes = 30.4,
-) {
-  let puntaPotencia = 0;
-  let puntaTotal = 0;
-  let espera = 0;
-  let eficiencia = 0;
-  let total = 0;
-  for (const h of planes) {
-    puntaTotal += h.kwhPuntaMes;
-    total += h.kwhMes;
-    for (const p of h.plan) {
-      if (p.senal === 'potencia' && p.kwPunta) puntaPotencia += p.kwPunta * HORAS_PUNTA.length * diasMes;
-      if (p.tipo === 'accion' && p.senal === 'base') espera += p.kwhMes ?? 0;
-      if (p.productoId === 'EFICIENCIA') eficiencia += p.kwhMes ?? 0;
-    }
-  }
-  return {
-    potenciaEnPunta: puntaTotal ? Math.min(1, puntaPotencia / puntaTotal) : 0,
-    esperaAnual: total ? espera / total : 0,
-    eficienciaAnual: total ? eficiencia / total : 0,
   };
 }
