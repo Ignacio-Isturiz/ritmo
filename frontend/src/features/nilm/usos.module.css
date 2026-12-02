@@ -10,15 +10,26 @@
   font-weight: 700;
   font-size: 13px;
 }
+.subtitulo {
+  font-weight: 700;
+}
+.barraCaja {
+  position: relative;
+  flex-shrink: 0;
+}
 .barra {
   display: flex;
-  height: 10px;
+  height: 12px;
   border-radius: 999px;
   overflow: hidden;
   flex-shrink: 0;
 }
 .barra > span {
   flex-basis: 0;
+  transition: opacity var(--t-fast) ease;
+}
+.barra:hover > span:not(:hover) {
+  opacity: 0.45;
 }
 .lista {
   list-style: none;
@@ -90,8 +101,8 @@
 /* En pantallas altas hay espacio: filas más grandes y aireadas */
 @media (min-width: 1024px) and (min-height: 781px) {
   .lista {
-    gap: 20px;
-    margin-block: 8px;
+    gap: 12px;
+    margin-block: 4px;
   }
   .lista li {
     font-size: 15px;

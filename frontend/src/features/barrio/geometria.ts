@@ -248,7 +248,16 @@ export function construirBarrio(casas: CasaBarrio[], escala = 17, ox = 430, oy =
       const dd = g.P(x - 0.3, yy + 1.9, 0);
       const top = g.P(x + 0.8, yy + 0.8, zr + 1.2);
       const pts = [dd, cc, b, top, a].map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' ');
-      g.items.push({ d: 10_000 + d, tipo: 'zona', puntos: pts, clase: 'zona-clic', hogar: c.id });
+      // cx/cy: punto más alto de la casa, donde se ancla la marca del hogar seleccionado
+      g.items.push({
+        d: 10_000 + d,
+        tipo: 'zona',
+        puntos: pts,
+        clase: 'zona-clic',
+        hogar: c.id,
+        cx: top[0],
+        cy: top[1],
+      });
     });
   });
 
@@ -258,7 +267,8 @@ export function construirBarrio(casas: CasaBarrio[], escala = 17, ox = 430, oy =
   const ys = nums.map((p) => p[1]).concat(etiquetas.map((e) => e.y));
   const x0 = Math.min(...xs) - 70;
   const x1 = Math.max(...xs) + 70;
-  const y0 = Math.min(...ys) - 16;
+  // Arriba queda espacio para la marca del hogar seleccionado
+  const y0 = Math.min(...ys) - 44;
   const y1 = Math.max(...ys) + 12;
   return {
     figuras: g.ordenadas(),

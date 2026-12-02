@@ -1,6 +1,6 @@
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { SEGMENTOS } from '../../domain/catalogo';
 import { prefiereMenosMovimiento } from '../../ui';
 import s from '../escena.module.css';
@@ -20,27 +20,64 @@ interface Props {
   onSeleccion: (id: string) => void;
   /** Texto accesible de cada casa. */
   etiqueta: (c: CasaConPerfil) => string;
+  /** Casa bajo el cursor o con el foco (null al salir), con su zona para anclar un globo. */
+  onSenalar?: (id: string | null, zona: Element | null) => void;
 }
 
-function trazo(f: { clase?: string; stroke?: string }, sel: boolean, color: string): string | undefined {
-  if (sel) return color;
+function trazo(
+  f: { clase?: string; stroke?: string },
+  sel: boolean,
+  senalada: boolean,
+  color: string,
+): string | undefined {
+  if (sel || senalada) return color;
   return f.clase === 'seleccion' ? 'none' : f.stroke;
 }
 
 const APAGADA_NOCHE = '#35503F';
 const APAGADA_DIA = '#CFE3E8';
 const ENCENDIDA = '#FFD978';
+const LIMA = '#7AD400';
+const TINTA = '#0E2A1C';
+
+/** Marca del hogar elegido: una etiqueta lima con estrella que apunta al techo de la casa. */
+function MarcaSeleccion({ x, y, id }: { x: number; y: number; id: string }) {
+  const ancho = 30 + id.length * 10;
+  return (
+    <g transform={`translate(${x.toFixed(1)} ${(y - 6).toFixed(1)})`} pointerEvents="none" aria-hidden="true">
+      <path d="M -7 -12 L 0 0 L 7 -12 Z" fill={LIMA} stroke={TINTA} strokeWidth={2} strokeLinejoin="round" />
+      <rect
+        x={-ancho / 2}
+        y={-40}
+        width={ancho}
+        height={28}
+        rx={14}
+        fill={LIMA}
+        stroke={TINTA}
+        strokeWidth={2}
+      />
+      <path d="M -6 -12.5 L 6 -12.5" stroke={LIMA} strokeWidth={3} />
+      <text x={0} y={-21} textAnchor="middle" className="marca" fill={TINTA}>
+        ★ {id}
+      </text>
+    </g>
+  );
+}
 
 /**
  * Barrio de ritmos: las 22 casas en islas por segmento (cómo consumen, nunca dónde viven).
  * Altura = kWh/día; base cítrica si ICE ≥ 60 y ámbar si < 60; punto naranja si hay riesgo de mora.
  * Las ventanas se encienden cuando el hogar consume más que su promedio a la hora elegida.
+ * El nombre del segmento aparece al señalar una de sus casas; el hogar elegido lleva una marca con estrella.
  */
-export function Barrio3D({ casas, hora, noche, seleccion, onSeleccion, etiqueta }: Props) {
+export function Barrio3D({ casas, hora, noche, seleccion, onSeleccion, etiqueta, onSenalar }: Props) {
   const ref = useRef<SVGSVGElement>(null);
   const primera = useRef(true);
+  const [senalada, setSenalada] = useState<string | null>(null);
   const barrio = useMemo(() => construirBarrio(casas), [casas]);
   const porId = useMemo(() => new Map(casas.map((c) => [c.id, c])), [casas]);
+  const segSenalado = senalada ? porId.get(senalada)?.segmento : undefined;
+  const cima = barrio.figuras.find((f) => f.tipo === 'zona' && f.hogar === seleccion);
 
   useGSAP(
     () => {
@@ -64,7 +101,12 @@ export function Barrio3D({ casas, hora, noche, seleccion, onSeleccion, etiqueta 
     { scope: ref, dependencies: [hora, noche, porId] },
   );
 
-  const colorEtiqueta = noche ? '#FFFFFF' : '#0E2A1C';
+  const senalar = (id: string | null, el: Element | null) => {
+    setSenalada(id);
+    onSenalar?.(id, el);
+  };
+
+  const colorEtiqueta = noche ? '#FFFFFF' : TINTA;
   return (
     <svg
       ref={ref}
@@ -101,18 +143,21 @@ export function Barrio3D({ casas, hora, noche, seleccion, onSeleccion, etiqueta 
               aria-pressed={seleccion === f.hogar}
               aria-label={etiqueta(c)}
               onClick={() => onSeleccion(f.hogar!)}
+              onMouseEnter={(e) => senalar(f.hogar!, e.currentTarget)}
+              onMouseLeave={() => senalar(null, null)}
+              onFocus={(e) => senalar(f.hogar!, e.currentTarget)}
+              onBlur={() => senalar(null, null)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
                   onSeleccion(f.hogar!);
                 }
               }}
-            >
-              <title>{f.hogar}</title>
-            </polygon>
+            />
           );
         }
-        const sel = f.clase === 'seleccion' && f.hogar === seleccion;
+        const esSel = f.clase === 'seleccion' && f.hogar === seleccion;
+        const esSenalada = f.clase === 'seleccion' && f.hogar === senalada && !esSel;
         return (
           <polygon
             key={i}
@@ -120,8 +165,9 @@ export function Barrio3D({ casas, hora, noche, seleccion, onSeleccion, etiqueta 
             fill={f.fill}
             className={f.clase}
             data-hogar={f.hogar}
-            stroke={trazo(f, sel, colorEtiqueta)}
-            strokeWidth={f.sw}
+            stroke={trazo(f, esSel, esSenalada, colorEtiqueta)}
+            strokeOpacity={esSenalada ? 0.55 : undefined}
+            strokeWidth={esSel ? 4 : f.sw}
             strokeLinejoin="round"
           />
         );
@@ -134,13 +180,18 @@ export function Barrio3D({ casas, hora, noche, seleccion, onSeleccion, etiqueta 
           textAnchor="middle"
           className="etiqueta"
           fill={colorEtiqueta}
-          stroke={noche ? '#0E2A1C' : '#E3ECD9'}
+          stroke={noche ? TINTA : '#E3ECD9'}
           strokeWidth={4}
           paintOrder="stroke"
+          opacity={e.segmento === segSenalado ? 1 : 0}
+          aria-hidden="true"
         >
           {SEGMENTOS[e.segmento].nombre}
         </text>
       ))}
+      {cima?.cx != null && cima.cy != null && seleccion && (
+        <MarcaSeleccion x={cima.cx} y={cima.cy} id={seleccion} />
+      )}
     </svg>
   );
 }

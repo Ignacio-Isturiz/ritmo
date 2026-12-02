@@ -68,10 +68,9 @@ export function Sidebar() {
             <ItemMenu key={it.id} it={it} activo={activo === it.id} />
           ))}
         </ul>
-        <p className={s.grupo} id="grupo-mas">
-          Más
-        </p>
-        <ul className={s.navList} aria-labelledby="grupo-mas">
+        {/* «Más» solo existe en celular (barra inferior); aquí basta una línea entre los dos grupos */}
+        <hr className={s.separador} />
+        <ul className={s.navList} aria-label="Otras secciones">
           {nav.mas.map((it) => (
             <ItemMenu key={it.id} it={it} activo={activo === it.id} />
           ))}

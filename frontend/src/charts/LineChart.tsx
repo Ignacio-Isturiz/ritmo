@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import s from './charts.module.css';
+import { lecturaCurvas, useGlobo } from './Globo';
 import { useAncho } from './useAncho';
 
 export interface Serie {
@@ -8,7 +9,11 @@ export interface Serie {
   color: string;
   discontinua?: boolean;
   grosor?: number;
+  /** Nombre en el globo de lectura. */
+  nombre?: string;
 }
+
+const NF = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export interface EtiquetaEje {
   indice: number;
@@ -29,6 +34,13 @@ interface Props {
   /** Ancho fijo en px (para impresión, donde no se puede medir). */
   anchoFijo?: number;
   children?: ReactNode;
+  /** Nombre de cada punto del eje X («8 p. m.»). Activa el globo de lectura al pasar el cursor. */
+  etiquetaX?: (i: number) => string;
+  /** Unidad de los valores en el globo. */
+  unidad?: string;
+  formato?: (v: number) => string;
+  /** Interpretación del punto; por defecto compara las curvas. */
+  interpretar?: (i: number) => ReactNode;
 }
 
 /** Líneas en SVG propio: rectas entre puntos, puntas redondas, guías horizontales suaves. */
@@ -43,8 +55,14 @@ export function LineChart({
   descripcion,
   oscuro,
   anchoFijo,
+  etiquetaX,
+  unidad = 'kWh',
+  formato = (v) => NF.format(v),
+  interpretar,
 }: Props) {
   const [ref, medido] = useAncho<HTMLDivElement>();
+  const { enPunto, cerrar, globo } = useGlobo(ref);
+  const [activo, setActivo] = useState<number | null>(null);
   const ancho = anchoFijo ?? medido;
   const todos = series.flatMap((x) => x.valores);
   const vMax = max ?? Math.max(...todos) * 1.08;
@@ -55,10 +73,40 @@ export function LineChart({
   const y = (v: number) => pad + (1 - (v - vMin) / (vMax - vMin || 1)) * (alto - pad * 2);
   const guia = oscuro ? 'rgba(255,255,255,0.12)' : '#E3E8DD';
   const etiquetas = eje && ancho < 480 && eje.length > 3 ? reducirEje(eje) : eje;
+  const paso = n > 1 ? x(1) - x(0) : ancho;
+  const nombre = (sr: Serie) => sr.nombre ?? sr.id;
+
+  const mostrar = (i: number) => {
+    if (!etiquetaX) return;
+    setActivo(i);
+    const vals = series.map((sr) => ({ nombre: nombre(sr), valor: sr.valores[i] }));
+    const enBanda = banda && i >= banda.desde && i <= banda.hasta;
+    const texto = interpretar?.(i) ?? lecturaCurvas(vals);
+    enPunto(x(i), Math.min(...series.map((sr) => y(sr.valores[i] ?? vMin))), {
+      titulo: enBanda ? `${etiquetaX(i)} · hora punta` : etiquetaX(i),
+      filas: series.map((sr) => ({
+        nombre: nombre(sr),
+        valor: `${formato(sr.valores[i])} ${unidad}`.trim(),
+        color: sr.color,
+      })),
+      texto: texto || undefined,
+    });
+  };
+  const ocultar = () => {
+    setActivo(null);
+    cerrar();
+  };
 
   return (
     <div ref={ref} className={`${s.wrap} ${oscuro ? s.oscuro : ''}`}>
-      <svg width={ancho} height={alto} className={s.svg} role="img" aria-label={descripcion}>
+      <svg
+        width={ancho}
+        height={alto}
+        className={s.svg}
+        role="img"
+        aria-label={descripcion}
+        onMouseLeave={etiquetaX ? ocultar : undefined}
+      >
         {banda && (
           <rect
             x={x(banda.desde) - (x(1) - x(0)) / 2}
@@ -85,7 +133,43 @@ export function LineChart({
             points={sr.valores.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')}
           />
         ))}
+        {activo !== null && (
+          <g pointerEvents="none">
+            <line
+              x1={x(activo)}
+              x2={x(activo)}
+              y1={0}
+              y2={alto}
+              stroke={oscuro ? 'rgba(255,255,255,0.5)' : '#5B615C'}
+              strokeDasharray="3 3"
+            />
+            {series.map((sr) => (
+              <circle
+                key={sr.id}
+                cx={x(activo)}
+                cy={y(sr.valores[activo])}
+                r={4.5}
+                fill={sr.color}
+                stroke={oscuro ? '#0E2A1C' : '#FFFFFF'}
+                strokeWidth={2}
+              />
+            ))}
+          </g>
+        )}
+        {etiquetaX &&
+          Array.from({ length: n }, (_, i) => (
+            <rect
+              key={i}
+              x={x(i) - paso / 2}
+              y={0}
+              width={Math.max(1, paso)}
+              height={alto}
+              fill="transparent"
+              onMouseEnter={() => mostrar(i)}
+            />
+          ))}
       </svg>
+      {globo}
       {etiquetas && (
         <div className={s.ejeX} aria-hidden="true">
           {etiquetas.map((e) => (

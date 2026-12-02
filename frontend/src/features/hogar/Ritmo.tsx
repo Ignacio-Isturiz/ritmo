@@ -1,5 +1,5 @@
 import { EJE_24H, Leyenda, LineChart } from '../../charts/LineChart';
-import { num } from '../../domain/formato';
+import { hora, num } from '../../domain/formato';
 import type { RitmoHogar, Sistema } from '../../domain/types';
 import { Card, CardHead, CardTitle, Chip } from '../../ui';
 import { COLOR_RITMO, horaPico, mezcla, NOMBRE_RITMO } from './mezclaRitmo';
@@ -67,9 +67,16 @@ export function TarjetaRitmo({ ritmo, curvas, vista, className }: Props) {
         alto={110}
         eje={EJE_24H}
         series={[
-          { id: 'dia', valores: curvas.dia, color: COLOR_RITMO.dia },
-          { id: 'noche', valores: curvas.noche, color: COLOR_RITMO.noche },
+          { id: 'dia', nombre: 'Ritmo de día', valores: curvas.dia, color: COLOR_RITMO.dia },
+          { id: 'noche', nombre: 'Ritmo de noche', valores: curvas.noche, color: COLOR_RITMO.noche },
         ]}
+        etiquetaX={hora}
+        unidad=""
+        interpretar={(i) =>
+          curvas.dia[i] >= curvas.noche[i]
+            ? 'A esta hora pesa más la forma de un día activo de día.'
+            : 'A esta hora pesa más la forma de un día de noche.'
+        }
         descripcion={`Los dos ritmos de referencia: el de día tiene su pico a la ${horaPico(curvas.dia)} y el de noche a las ${horaPico(curvas.noche)}.`}
       />
       <p className="muted">

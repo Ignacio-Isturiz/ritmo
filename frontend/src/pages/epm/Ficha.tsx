@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { ConDatos } from '../../app/Estados';
 import { Pagina } from '../../app/Pagina';
+import { lecturaCurvas } from '../../charts/Globo';
 import { EJE_24H, Leyenda, LineChart } from '../../charts/LineChart';
 import { RUTAS } from '../../config/routes';
 import { BANDAS, CONFIANZA, NIVEL_MORA, PRODUCTOS } from '../../domain/catalogo';
-import { num, pct, pctSigno, pesos } from '../../domain/formato';
+import { hora, num, pct, pctSigno, pesos } from '../../domain/formato';
 import { mediana } from '../../domain/ice';
 import { prioridades, TAMANO_LISTA, type Prioridad } from '../../domain/prioridad';
 import type { HogarDatos, Sistema } from '../../domain/types';
@@ -49,7 +50,7 @@ function Resumen({ h, hogares, prio }: { h: HogarDatos; hogares: HogarDatos[]; p
   const titulo = enLista ? 'Por qué está primero' : 'Lo más relevante';
   return (
     <div className={g.grid}>
-      <div className={cx(g.c5, g.mo2)} style={{ display: 'flex' }}>
+      <div className={cx(g.c5, g.mo2, g.estrechoIgual)} style={{ display: 'flex' }}>
         <EscenaHogar
           perfil24={h.perfil24}
           pistas={h.pistas}
@@ -70,7 +71,7 @@ function Resumen({ h, hogares, prio }: { h: HogarDatos; hogares: HogarDatos[]; p
           }
         />
       </div>
-      <div className={cx(g.c7, g.mo1)}>
+      <div className={cx(g.c7, g.mo1, g.estrechoIgual)}>
         <div className={g.grid}>
           <Card className={cx(g.c6, g.m1)}>
             <Stat
@@ -162,9 +163,23 @@ function ConsumoPistas({ h, ritmos }: { h: HogarDatos; ritmos: Sistema['ritmos']
           eje={EJE_24H}
           banda={{ desde: 18, hasta: 20 }}
           series={[
-            { id: 's', valores: h.similares.perfil24, color: '#5B615C', discontinua: true, grosor: 2 },
-            { id: 'h', valores: h.perfil24, color: '#007934' },
+            {
+              id: 's',
+              nombre: 'Su segmento',
+              valores: h.similares.perfil24,
+              color: '#5B615C',
+              discontinua: true,
+              grosor: 2,
+            },
+            { id: 'h', nombre: h.id, valores: h.perfil24, color: '#007934' },
           ]}
+          etiquetaX={hora}
+          interpretar={(i) =>
+            lecturaCurvas([
+              { nombre: h.id, valor: h.perfil24[i] },
+              { nombre: 'Su segmento', valor: h.similares.perfil24[i] },
+            ])
+          }
           descripcion={`Consumo por hora de ${h.id} frente a su segmento. ${pct(h.pctPunta)} en hora punta.`}
         />
       </Card>
@@ -311,7 +326,7 @@ function Contenido({
           </Link>
         </div>
       </div>
-      <div role="tabpanel" aria-label={PESTANAS.find((x) => x.id === tab)!.label}>
+      <div role="tabpanel" className={g.pila} aria-label={PESTANAS.find((x) => x.id === tab)!.label}>
         {tab === 'resumen' && <Resumen h={h} hogares={hogares} prio={prio} />}
         {tab === 'consumo' && <ConsumoPistas h={h} ritmos={ritmos} />}
         {tab === 'pagos' && <PagosMora h={h} />}

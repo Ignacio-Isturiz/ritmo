@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useGlobo } from '../../charts/Globo';
 import { USOS } from '../../domain/catalogo';
 import { num, pct, pesos } from '../../domain/formato';
 import type { HogarDatos } from '../../domain/types';
@@ -10,22 +11,53 @@ export function UsosCard({
   h,
   className,
   children,
+  cabeza,
 }: {
   h: Pick<HogarDatos, 'id' | 'usos' | 'tarifa' | 'inyecta'>;
   className?: string;
   /** Contenido extra bajo el reparto (por ejemplo, las señales). */
   children?: ReactNode;
+  /** Contenido sobre el reparto; con él, el título pasa a ser un rótulo pequeño. */
+  cabeza?: ReactNode;
 }) {
+  const { ref, enElemento, cerrar, globo } = useGlobo<HTMLDivElement>();
+  const mayor = [...h.usos].sort((a, b) => b.fraccion - a.fraccion)[0]?.categoria;
   return (
     <Card aria-labelledby="usos" className={cx(s.card, className)}>
+      {cabeza}
       <CardHead>
-        <CardTitle id="usos">En qué se va · {h.id}</CardTitle>
+        {cabeza ? (
+          <span className={s.subtitulo} id="usos">
+            En qué se va su energía
+          </span>
+        ) : (
+          <CardTitle id="usos">En qué se va · {h.id}</CardTitle>
+        )}
         <span className={s.chip}>Estimación</span>
       </CardHead>
-      <div className={s.barra} aria-hidden="true">
-        {h.usos.map((u) => (
-          <span key={u.categoria} style={{ flexGrow: u.fraccion, background: USOS[u.categoria].color }} />
-        ))}
+      <div ref={ref} className={s.barraCaja}>
+        <div className={s.barra} aria-hidden="true" onMouseLeave={cerrar}>
+          {h.usos.map((u) => (
+            <span
+              key={u.categoria}
+              style={{ flexGrow: u.fraccion, background: USOS[u.categoria].color }}
+              onMouseEnter={(e) =>
+                enElemento(e.currentTarget, {
+                  titulo: USOS[u.categoria].nombre,
+                  filas: [
+                    { nombre: 'Parte del consumo', valor: pct(u.fraccion), color: USOS[u.categoria].color },
+                    { nombre: 'Al mes', valor: `${num(u.kwhMes)} kWh · ≈ ${pesos(u.kwhMes * h.tarifa)}` },
+                  ],
+                  texto:
+                    u.categoria === mayor
+                      ? 'Es donde más se le va la energía: el primer lugar para buscar ahorro.'
+                      : `Estimación entre ${num(u.kwhMin)} y ${num(u.kwhMax)} kWh al mes.`,
+                })
+              }
+            />
+          ))}
+        </div>
+        {globo}
       </div>
       <ul className={s.lista}>
         {h.usos.map((u) => (

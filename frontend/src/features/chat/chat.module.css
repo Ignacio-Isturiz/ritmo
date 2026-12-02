@@ -289,7 +289,8 @@
     /* barra superior + panel + espacio de la barra inferior = alto de la pantalla (sin scroll de página) */
     height: calc(100vh - var(--topbar-h) - var(--bottombar-h) - 32px);
     height: calc(100dvh - var(--topbar-h) - var(--bottombar-h) - 32px);
-    min-height: 0;
+    /* Con zoom alto la pantalla queda baja: el chat conserva un alto útil y la página se desplaza */
+    min-height: 380px;
     overflow: visible;
   }
   .promesas {

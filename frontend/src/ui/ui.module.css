@@ -254,11 +254,13 @@
   align-items: baseline;
   gap: 6px;
   flex-wrap: wrap;
+  max-width: 100%;
 }
+/* --ajuste (0–1) lo pone Cifra solo si el número no cabe en su contenedor */
 .cifraNum {
   font-family: var(--font-display);
   font-weight: 900;
-  font-size: var(--fs-56);
+  font-size: calc(var(--fs-56) * var(--ajuste, 1));
   line-height: 1;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
@@ -270,7 +272,7 @@
   color: var(--gray);
 }
 .cifraMed .cifraNum {
-  font-size: var(--fs-24);
+  font-size: calc(var(--fs-24) * var(--ajuste, 1));
   font-weight: 800;
 }
 .cifraMed .cifraUnidad {
@@ -283,7 +285,7 @@
 }
 @media (max-width: 1023px) {
   .cifra:not(.cifraGrande) .cifraNum {
-    font-size: var(--fs-24);
+    font-size: calc(var(--fs-24) * var(--ajuste, 1));
     font-weight: 800;
   }
   .cifra:not(.cifraGrande) .cifraUnidad {
@@ -500,11 +502,89 @@
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8' fill='none' stroke='%230E2A1C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l6 6 6-6'/%3E%3C/svg%3E")
     no-repeat right center;
   padding-right: 22px;
-  font-weight: 700;
   min-height: 44px;
   flex: 1;
   min-width: 0;
   cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  text-align: left;
+  padding-left: 0;
+  outline: none;
+}
+
+/* ---------- Lista desplegable (Selector) ---------- */
+.selector {
+  position: relative;
+}
+.selector:focus-within,
+.selectorAbierto {
+  border-color: var(--green);
+}
+.selectorAbierto .select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8' fill='none' stroke='%23007934' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 7l6-6 6 6'/%3E%3C/svg%3E");
+}
+.opciones {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 6px);
+  left: -1.5px;
+  right: -1.5px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  max-height: 288px;
+  overflow-y: auto;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  box-shadow: 0 14px 32px rgba(14, 42, 28, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  animation: abrirLista var(--t-fast) ease;
+}
+.opcionesArriba {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+.opcion {
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: var(--r-inner);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color var(--t-fast) ease;
+}
+.opcionActiva {
+  background: var(--bg);
+}
+.opcion[aria-selected='true'] {
+  background: var(--cream);
+  color: var(--green);
+  font-weight: 700;
+}
+.opcion[aria-selected='true'].opcionActiva {
+  background: #e2f2c7;
+}
+.check {
+  font-weight: 800;
+}
+@keyframes abrirLista {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* ---------- Aviso ---------- */

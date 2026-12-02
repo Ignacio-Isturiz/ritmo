@@ -27,11 +27,15 @@ function Contenido({ h }: { h: HogarCliente }) {
         </div>
       </Card>
 
-      <div className={cx(g.c5, g.mo1, g.llenar)} style={{ display: 'flex', flexDirection: 'column' }}>
+      {/* PC estrecho o con zoom: la casa a lo ancho arriba; debajo, la nota junto a los usos */}
+      <div
+        className={cx(g.c5, g.mo1, g.llenar, g.estrechoPrimero)}
+        style={{ display: 'flex', flexDirection: 'column' }}
+      >
         <EscenaHogar perfil24={h.perfil24} pistas={h.pistas} inyecta={h.inyecta} className={g.llenar} />
       </div>
 
-      <UsosCard h={h} className={cx(g.c4, g.mo6, g.llenar, usos.inicio)}>
+      <UsosCard h={h} className={cx(g.c4, g.mo6, g.llenar, g.estrechoMitad, usos.inicio)}>
         <SenalesResumen pistas={h.pistas} />
         <TextLink to={RUTAS.cliente.pistas}>Ver todas las pistas</TextLink>
       </UsosCard>

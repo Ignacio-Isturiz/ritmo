@@ -1,11 +1,12 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { ConDatos } from '../../app/Estados';
 import { Pagina } from '../../app/Pagina';
-import { Scatter } from '../../charts/Scatter';
+import { Leyenda } from '../../charts/LineChart';
+import { Scatter, type Punto } from '../../charts/Scatter';
 import { RUTAS } from '../../config/routes';
 import { NIVEL_MORA } from '../../domain/catalogo';
 import { num, pct } from '../../domain/formato';
-import { prioridades, TAMANO_LISTA } from '../../domain/prioridad';
+import { PESO_AHORRO, PESO_MORA, prioridades, TAMANO_LISTA, type Prioridad } from '../../domain/prioridad';
 import type { HogarDatos, Sistema } from '../../domain/types';
 import { razonPrincipal } from '../../features/prioridades/prioridades';
 import { exportarPrioridades } from '../../features/reportes/acciones';
@@ -15,24 +16,79 @@ import { Button, Card, CardTitle, Chip, cx } from '../../ui';
 import g from '../pages.module.css';
 import p from './epm.module.css';
 
+const NARANJA = '#D56B00';
+const VERDE_SUAVE = '#8FB09A';
+
+const escala = (v: number, xs: number[]) => {
+  const [min, max] = [Math.min(...xs), Math.max(...xs)];
+  return max === min ? 0 : (v - min) / (max - min);
+};
+
+/**
+ * Zona de «atender primero» en unidades de datos: la parte del plano donde el puntaje
+ * (60 % ahorro + 40 % mora, escalados) supera el corte entre el último de la lista y el siguiente.
+ * Es el rectángulo de los datos recortado por esa recta (Sutherland–Hodgman con un solo borde).
+ */
+function zonaLista(ahorros: number[], probs: number[], corte: number): [number, number][] {
+  const f = ([x, y]: [number, number]) =>
+    PESO_AHORRO * escala(x, ahorros) + PESO_MORA * escala(y, probs) - corte;
+  const [x0, x1, y0, y1] = [
+    Math.min(...ahorros),
+    Math.max(...ahorros),
+    Math.min(...probs),
+    Math.max(...probs),
+  ];
+  const esquinas: [number, number][] = [
+    [x0, y0],
+    [x1, y0],
+    [x1, y1],
+    [x0, y1],
+  ];
+  const out: [number, number][] = [];
+  esquinas.forEach((p, i) => {
+    const q = esquinas[(i + 1) % esquinas.length];
+    const [fp, fq] = [f(p), f(q)];
+    if (fp >= 0) out.push(p);
+    if (fp * fq < 0) {
+      const t = fp / (fp - fq);
+      out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
+    }
+  });
+  return out;
+}
+
+/** Por qué un hogar queda donde queda: qué pesa más en su puntaje. */
+function lecturaPuntaje(x: Prioridad, ahorros: number[], probs: number[], total: number): string {
+  const a = PESO_AHORRO * escala(x.hogar.ahorro.kwhMes, ahorros);
+  const m = PESO_MORA * escala(x.hogar.mora.prob, probs);
+  let motivo = 'Le suman casi igual el ahorro y el riesgo de mora.';
+  if (a > m * 1.5) motivo = 'Lo que más le suma es su ahorro posible.';
+  else if (m > a * 1.5) motivo = 'Lo que más le suma es su riesgo de mora.';
+  return x.puesto <= TAMANO_LISTA
+    ? `Puesto ${x.puesto} de la lista. ${motivo}`
+    : `Puesto ${x.puesto} de ${total}, fuera de la lista. ${motivo}`;
+}
+
 function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Sistema }) {
   const navigate = useNavigate();
   const todas = prioridades(hogares);
   const lista = todas.slice(0, TAMANO_LISTA);
-  const puestos = new Map(todas.map((x) => [x.hogar.id, x.puesto]));
+  const porId = new Map(todas.map((x) => [x.hogar.id, x]));
   const abrir = (id: string) => navigate(RUTAS.epm.hogar(id), { state: { desde: 'prioridades' } });
   const ahorros = hogares.map((h) => h.ahorro.kwhMes);
   const probs = hogares.map((h) => h.mora.prob);
-  const xMed = (Math.max(...ahorros) + Math.min(...ahorros)) / 2;
-  const yMed = (Math.max(...probs) + Math.min(...probs)) / 2;
-  const enLista = (id: string) => (puestos.get(id) ?? 99) <= TAMANO_LISTA;
+  // Corte entre el último de la lista y el siguiente: todo lo que queda por encima entra en la lista
+  const corte = ((todas[TAMANO_LISTA - 1]?.puntaje ?? 0) + (todas[TAMANO_LISTA]?.puntaje ?? 0)) / 2;
+  const puesto = (id: string) => porId.get(id)?.puesto ?? 99;
+  const enLista = (id: string) => puesto(id) <= TAMANO_LISTA;
+  const interpretar = (pt: Punto) => lecturaPuntaje(porId.get(pt.id)!, ahorros, probs, hogares.length);
   return (
     <>
       <Card tono="crema" className="solo-movil">
         <span className="strong">60 % ahorro posible + 40 % riesgo de mora</span>
       </Card>
       <div className={g.grid}>
-        <Card className={g.c8} aria-labelledby="atender">
+        <Card className={g.c7} aria-labelledby="atender">
           <CardTitle id="atender">
             <span className="solo-pc">A quién atender primero</span>
             <span className="sr-only solo-movil">Lista de prioridades</span>
@@ -98,42 +154,44 @@ function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Siste
             ))}
           </ol>
         </Card>
-        <div className={cx(g.c4, g.pila, 'solo-pc')}>
-          <Card aria-labelledby="rinde">
-            <CardTitle id="rinde">Dónde rinde más una visita</CardTitle>
-            <Scatter
-              alto={210}
-              ejeX="Ahorro posible"
-              ejeY="Riesgo de mora"
-              zona={{
-                x0: xMed,
-                x1: Math.max(...ahorros),
-                y0: yMed,
-                y1: Math.max(...probs),
-                texto: 'Atender primero',
-              }}
-              puntos={hogares.map((h) => ({
-                id: h.id,
-                x: h.ahorro.kwhMes,
-                y: h.mora.prob,
-                color: enLista(h.id) ? '#D56B00' : '#8FB09A',
-                etiqueta:
-                  enLista(h.id) && ((puestos.get(h.id) ?? 99) <= 4 || h.mora.prob > 0.6) ? h.id : undefined,
-                r: enLista(h.id) ? 6 : 4,
-              }))}
-              onPunto={abrir}
-              descripcion={`Ahorro posible frente a riesgo de mora de los ${hogares.length} hogares. En naranja, los ${lista.length} de la lista.`}
-            />
-          </Card>
-          <Card aria-labelledby="ordena">
-            <CardTitle id="ordena">Cómo se ordena</CardTitle>
-            <p className="muted">
-              Puntaje = 60 % ahorro del plan El Niño + 40 % probabilidad de mora, las dos del análisis del
-              equipo y escaladas de 0 a 1 entre los {hogares.length} hogares. El riesgo medio empieza en el
-              umbral del modelo ({pct(sistema.mora.umbral)}).
-            </p>
-          </Card>
-        </div>
+        <Card className={cx(g.c5, 'solo-pc')} aria-labelledby="rinde">
+          <CardTitle id="rinde">Dónde rinde más una visita</CardTitle>
+          <Leyenda
+            items={[
+              { texto: `En la lista (${lista.length})`, color: NARANJA, tipo: 'punto' },
+              { texto: 'Resto de hogares', color: VERDE_SUAVE, tipo: 'punto' },
+            ]}
+          />
+          <Scatter
+            alto={350}
+            ejeX="Ahorro posible"
+            ejeY="Riesgo de mora"
+            zona={{
+              puntos: zonaLista(ahorros, probs, corte),
+              texto: 'Zona de la lista',
+            }}
+            formatoX={(v) => `${num(v, 1)} kWh`}
+            formatoY={(v) => pct(v)}
+            interpretar={interpretar}
+            puntos={hogares.map((h) => ({
+              id: h.id,
+              x: h.ahorro.kwhMes,
+              y: h.mora.prob,
+              color: enLista(h.id) ? NARANJA : VERDE_SUAVE,
+              etiqueta: enLista(h.id) && (puesto(h.id) <= 4 || h.mora.prob > 0.6) ? h.id : undefined,
+              r: enLista(h.id) ? 7 : 5,
+            }))}
+            onPunto={abrir}
+            descripcion={`Ahorro posible frente a riesgo de mora de los ${hogares.length} hogares. En naranja, los ${lista.length} de la lista.`}
+          />
+          <p className="muted">
+            La zona sombreada es donde el puntaje alcanza para entrar en la lista: por eso tiene forma de
+            diagonal, porque mucho ahorro compensa poco riesgo y al revés. Pasa el cursor por un punto para
+            leerlo. Puntaje = 60 % ahorro del plan El Niño + 40 % probabilidad de mora, escaladas de 0 a 1
+            entre los {hogares.length} hogares. El riesgo medio empieza en el umbral del modelo (
+            {pct(sistema.mora.umbral)}).
+          </p>
+        </Card>
       </div>
     </>
   );
