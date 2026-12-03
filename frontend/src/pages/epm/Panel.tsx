@@ -228,7 +228,7 @@ function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Siste
 export default function Panel() {
   const r = useServicio(() => Promise.all([epmService.hogares(), epmService.sistema()]), []);
   const sistema = r.estado === 'listo' ? r.datos[1] : null;
-  const ids = r.estado === 'listo' ? r.datos[0].map((x) => x.id).sort() : [];
+  const ids = r.estado === 'listo' ? r.datos[0].map((x) => x.id).sort((a, b) => a.localeCompare(b)) : [];
   const periodo = sistema?.periodo;
   return (
     <Pagina
