@@ -409,11 +409,14 @@ export function StatCard({
   color,
   nota,
   oscura,
+  tonoIcono,
   className,
   children,
   ...rest
 }: {
   icono: IconoApp;
+  /** Color del ícono 3D (por defecto el del tipo de tarjeta). */
+  tonoIcono?: Tono3D;
   label: ReactNode;
   chip?: ReactNode;
   valor?: number;
@@ -431,7 +434,7 @@ export function StatCard({
     <Card tono={oscura ? 'oscura' : 'blanca'} className={cx(s.statCard, className)} {...rest}>
       <div className={s.statHead}>
         <span className={s.statTitulo}>
-          <IconTile kind={oscura ? 'dark' : 'light'} name={ICONO_3D[icono]} />
+          <IconTile kind={oscura ? 'dark' : 'light'} name={ICONO_3D[icono]} tone={tonoIcono} />
           <span className={s.statLabel}>{label}</span>
         </span>
         {chip}

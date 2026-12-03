@@ -1,6 +1,6 @@
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { lecturaHora, useGlobo } from '../../charts/Globo';
 import { HourStrip } from '../../charts/HourStrip';
 import { esNoche, esPunta, NIVEL_MORA, SEGMENTOS } from '../../domain/catalogo';
@@ -13,10 +13,12 @@ import { ventanaEncendida } from './geometria';
 
 gsap.registerPlugin(useGSAP);
 
+/** Tira de 24 h: apagadas en verde, hora punta en naranja; la elegida, encendida. */
 function colorHora(h: number, sel: boolean, noche: boolean): string {
-  if (sel) return '#7AD400';
-  if (esPunta(h)) return '#D56B00';
-  return noche ? '#2F5A44' : '#AFC3A6';
+  const punta = esPunta(h);
+  if (sel) return punta ? '#D56B00' : '#7AD400';
+  if (punta) return noche ? '#8A4A12' : '#F2B27A';
+  return noche ? '#2F5240' : '#B9CDAE';
 }
 
 export const aCasa = (h: HogarDatos): CasaConPerfil => ({
@@ -35,56 +37,12 @@ interface Props {
   seleccion: string | null;
   onSeleccion: (id: string) => void;
   hogares: HogarDatos[];
-}
-
-/** Qué significa cada cosa del dibujo, en frases cortas. */
-function LeyendaBarrio() {
-  return (
-    <ul className={cx(s.leyendaBarrio, 'solo-pc')} aria-label="Cómo leer el barrio">
-      <li>
-        <span className={s.muestra}>
-          <i className={s.cuadro} style={{ background: '#7AD400' }} />
-        </span>
-        <span>Base verde: ICE 60 o más</span>
-      </li>
-      <li>
-        <span className={s.muestra}>
-          <i className={s.cuadro} style={{ background: '#D5A000' }} />
-        </span>
-        <span>Base ámbar: ICE menor de 60</span>
-      </li>
-      <li>
-        <span className={s.muestra}>
-          <i className={s.punto} />
-        </span>
-        <span>Punto naranja: riesgo de mora</span>
-      </li>
-      <li>
-        <span className={s.muestra} aria-hidden="true">
-          ↕
-        </span>
-        <span>Casa más alta: consume más</span>
-      </li>
-      <li>
-        <span className={s.muestra}>
-          <i className={s.ventanaMuestra} />
-        </span>
-        <span>Ventana encendida: a esa hora gasta más de lo normal</span>
-      </li>
-      <li>
-        <span className={s.muestra}>
-          <i className={s.estrella} aria-hidden="true">
-            ★
-          </i>
-        </span>
-        <span>Hogar seleccionado</span>
-      </li>
-    </ul>
-  );
+  /** Rótulo de vidrio arriba a la derecha (p. ej. el hogar seleccionado). */
+  rotulo?: ReactNode;
 }
 
 /** Tarjeta del barrio: escenario de noche o de día según la hora, tira de 24 h y leyenda. */
-export function BarrioCard({ casas, perfilPromedio, seleccion, onSeleccion, hogares }: Props) {
+export function BarrioCard({ casas, perfilPromedio, seleccion, onSeleccion, hogares, rotulo }: Props) {
   const [h, setH] = useState(20);
   const noche = esNoche(h);
   const ref = useRef<HTMLElement>(null);
@@ -133,14 +91,16 @@ export function BarrioCard({ casas, perfilPromedio, seleccion, onSeleccion, hoga
       aria-labelledby="barrio-titulo"
       style={{ height: '100%' }}
     >
-      <div className={s.cabeza}>
-        <h2 id="barrio-titulo" className="t-24">
-          <span className="solo-pc">Barrio de ritmos · </span>
-          {hora(h)}
-        </h2>
-        <span className="solo-pc" style={{ opacity: 0.85 }}>
-          Agrupados por cómo consumen, no por dónde viven · señala una casa para leerla
-        </span>
+      {/* Rótulos de vidrio sobre la escena (el vidrio solo existe aquí y en la casa) */}
+      <div className={s.rotulos}>
+        <div className={cx('vidrio', !noche && 'vidrio-dia', s.rotulo)}>
+          <h2 id="barrio-titulo" className={s.rotuloSub}>
+            Barrio de ritmos
+          </h2>
+          <span className={s.rotuloCifra}>{hora(h)}</span>
+          <span className={s.rotuloSub}>Toca una casa para leerla</span>
+        </div>
+        {rotulo && <div className={cx('vidrio', !noche && 'vidrio-dia', s.rotulo)}>{rotulo}</div>}
       </div>
       <div ref={lienzo} className={s.lienzo}>
         <Barrio3D
@@ -150,6 +110,7 @@ export function BarrioCard({ casas, perfilPromedio, seleccion, onSeleccion, hoga
           seleccion={seleccion}
           onSeleccion={onSeleccion}
           onSenalar={senalar}
+          etiquetasFijas
           etiqueta={(c) => {
             const x = porId.get(c.id)!;
             return `${c.id}, ${SEGMENTOS[c.segmento].nombre}, ICE ${c.ice}, ${num(x.kwhMes)} kWh al mes, riesgo de mora ${NIVEL_MORA[x.mora.nivel].toLowerCase()}`;
@@ -162,8 +123,7 @@ export function BarrioCard({ casas, perfilPromedio, seleccion, onSeleccion, hoga
         seleccion={h}
         onSeleccion={setH}
         oscuro={noche}
-        alto={44}
-        eje={null}
+        alto={36}
         color={(hh, sel) => colorHora(hh, sel, noche)}
         etiqueta={(hh) => `${hora(hh)}: ${num(perfilPromedio[hh], 2)} kWh promedio`}
         interpretar={(hh) =>
@@ -171,7 +131,6 @@ export function BarrioCard({ casas, perfilPromedio, seleccion, onSeleccion, hoga
         }
         descripcion="Consumo promedio por hora. Elige una hora para ver qué ventanas se encienden."
       />
-      <LeyendaBarrio />
     </section>
   );
 }

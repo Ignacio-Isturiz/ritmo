@@ -1,50 +1,109 @@
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useMemo, useState, type FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { ConDatos } from '../../app/Estados';
 import { Pagina } from '../../app/Pagina';
 import { RUTAS } from '../../config/routes';
 import { SEGMENTOS } from '../../domain/catalogo';
-import { hora, num, pct } from '../../domain/formato';
+import { fechaCorta, hora, mesAnio, num, pct } from '../../domain/formato';
 import { prioridades } from '../../domain/prioridad';
 import type { Alerta, HogarDatos, Sistema } from '../../domain/types';
 import { aCasa, BarrioCard } from '../../features/barrio/BarrioCard';
 import { UsosCard } from '../../features/nilm/UsosCard';
 import { epmService } from '../../services/epmService';
 import { useServicio } from '../../services/useServicio';
-import { ButtonLink, Card, CardHead, CardTitle, Cifra, cx, Stat, TextLink } from '../../ui';
+import { AlertCard, Card, cx, Icon3D, StatCard, type ItemAlerta } from '../../ui';
 import g from '../pages.module.css';
 import p from './epm.module.css';
 
-const TONO: Record<Alerta['tono'], string> = {
-  alto: 'var(--orange)',
-  medio: 'var(--amber)',
-  neutro: 'var(--gray)',
-};
-
-function Alertas({ alertas }: { alertas: Alerta[] }) {
+/** «Ir a hogar»: escribe un código (H21) y Enter abre su ficha. */
+function IrAHogar({ ids }: { ids: string[] }) {
+  const navigate = useNavigate();
+  const [texto, setTexto] = useState('');
+  const [error, setError] = useState(false);
+  const ir = (e: FormEvent) => {
+    e.preventDefault();
+    const q = texto.trim().toUpperCase();
+    const id = ids.find((x) => x === q || x === `H${q.padStart(2, '0')}`);
+    if (!id) return setError(true);
+    navigate(RUTAS.epm.hogar(id), { state: { desde: 'panel' } });
+  };
   return (
-    <Card aria-labelledby="alertas" className={p.alertasCard}>
-      <CardHead>
-        <CardTitle id="alertas">Alertas</CardTitle>
-        <TextLink to={RUTAS.epm.prioridades}>Ver todas</TextLink>
-      </CardHead>
-      <ul className={p.alertas}>
-        {alertas.map((a, i) => (
-          <li key={i} style={{ borderColor: TONO[a.tono] }}>
-            {a.hogar && (
-              <Link to={RUTAS.epm.hogar(a.hogar)} state={{ desde: 'panel' }} className="strong">
-                {a.hogar}
-              </Link>
-            )}{' '}
-            {a.texto}
-          </li>
+    <form className={cx(p.pildora, p.irHogar, error && p.pildoraError)} onSubmit={ir} role="search">
+      <Icon3D name="hogares" size={22} />
+      <label htmlFor="ir-hogar" className="sr-only">
+        Ir a la ficha de un hogar (escribe su código y pulsa Enter)
+      </label>
+      <input
+        id="ir-hogar"
+        value={texto}
+        onChange={(e) => {
+          setTexto(e.target.value);
+          setError(false);
+        }}
+        placeholder={`Ir a hogar: ${ids.at(-2) ?? ids[0]}`}
+        autoComplete="off"
+        aria-invalid={error}
+        list="ids-hogares"
+      />
+      <datalist id="ids-hogares">
+        {ids.map((id) => (
+          <option key={id} value={id} />
         ))}
-      </ul>
-    </Card>
+      </datalist>
+    </form>
   );
 }
 
-/** Panel: cifras arriba, las casas al centro y, a la derecha, la ficha del hogar elegido y su NILM. */
+/**
+ * Alertas del sistema en formato «título · texto». Las de «consumo casi cero» de varios hogares se
+ * juntan en una sola fila. Los textos salen tal cual de los datos.
+ */
+function filasAlertas(alertas: Alerta[]): ItemAlerta[] {
+  const filas: ItemAlerta[] = [];
+  const ceros = alertas.filter((a) => a.hogar && /días con consumo casi cero/.test(a.texto));
+  for (const a of alertas) {
+    if (ceros.includes(a)) continue;
+    const grupo = /^(\d+ hogares) con (.+?): (.+)$/.exec(a.texto);
+    if (grupo) {
+      const [, quienes, que, resto] = grupo;
+      filas.push({
+        icono: 'pistas',
+        titulo: `${quienes} · ${que}`,
+        texto: resto.charAt(0).toUpperCase() + resto.slice(1),
+        to: RUTAS.epm.prioridades,
+      });
+    } else if (a.hogar && /mora/.test(a.texto)) {
+      filas.push({
+        icono: 'alerta',
+        tono: 'alerta',
+        titulo: `${a.hogar} · mora`,
+        texto: a.texto,
+        to: RUTAS.epm.hogar(a.hogar),
+      });
+    } else {
+      filas.push({
+        icono: 'alerta',
+        titulo: a.hogar ?? 'Aviso',
+        texto: a.texto,
+        to: a.hogar ? RUTAS.epm.hogar(a.hogar) : undefined,
+      });
+    }
+  }
+  if (ceros.length) {
+    const ids = ceros.map((a) => a.hogar!);
+    const dias = ceros.map((a) => /^(\d+)/.exec(a.texto)?.[1] ?? '');
+    const y = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} y ${xs.at(-1)}` : xs[0]);
+    filas.push({
+      icono: 'consumo',
+      titulo: `${y(ids)} · consumo casi en cero`,
+      texto: `${y(dias)} días con consumo casi cero.`,
+      to: RUTAS.epm.hogar(ids[0]),
+    });
+  }
+  return filas;
+}
+
+/** Panel: cifras arriba; el barrio a la izquierda; en qué se va y las alertas a la derecha. */
 function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Sistema }) {
   const primero = prioridades(hogares)[0]?.hogar ?? hogares[0];
   const [sel, setSel] = useState<string>(primero.id);
@@ -63,40 +122,48 @@ function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Siste
   return (
     <div className={p.panel}>
       <div className={p.kpis} data-guia="kpis">
-        <Card className={g.m1}>
-          <Stat label="Hogares" nota={<span className="solo-pc">{segs} segmentos</span>}>
-            <Cifra valor={hogares.length} formato={(x) => num(x)} />
-          </Stat>
-        </Card>
-        <Card className="solo-pc">
-          <Stat label="Consumo promedio" nota={`Punta: ${hora(pico)}`}>
-            <Cifra valor={consumo} formato={(x) => num(x)} unidad="kWh/mes" />
-          </Stat>
-        </Card>
-        <Card className={g.m1}>
-          <Stat
-            label="ICE promedio"
-            nota={<span className="solo-pc">{`${sobre60} de ${hogares.length} sobre 60`}</span>}
-          >
-            <Cifra valor={ice} formato={(x) => num(x)} unidad={<span className="solo-pc">/100</span>} />
-          </Stat>
-        </Card>
-        <Card className={g.m1}>
-          <Stat
-            label="Riesgo de mora"
-            nota={<span className="solo-pc">{`${alto} alto · ${medios} medio`}</span>}
-          >
-            <Cifra valor={alto + medios} formato={(x) => num(x)} unidad="hogares" color="var(--orange)" />
-          </Stat>
-        </Card>
-        <Card tono="oscura" className={g.m1}>
-          <Stat
-            label="Ahorro ante El Niño"
-            nota={<span className="solo-pc">Al mes, si las {hogares.length} casas cumplen</span>}
-          >
-            <Cifra valor={nino.ahorroKwhMes} formato={(x) => num(x)} unidad="kWh" color="var(--lime)" />
-          </Stat>
-        </Card>
+        <StatCard
+          icono="hogares"
+          label="Hogares"
+          valor={hogares.length}
+          formato={(x) => num(x)}
+          nota={`${segs} segmentos de consumo`}
+        />
+        <StatCard
+          icono="consumo"
+          label="Consumo promedio"
+          valor={consumo}
+          formato={(x) => num(x)}
+          unidad="kWh"
+          nota={`Al mes · punta a las ${hora(pico)}`}
+        />
+        <StatCard
+          icono="nota"
+          label="ICE promedio"
+          valor={ice}
+          formato={(x) => num(x)}
+          unidad="/100"
+          nota={`${sobre60} de ${hogares.length} hogares sobre 60`}
+        />
+        <StatCard
+          icono="alerta"
+          tonoIcono="orange"
+          label="Riesgo de mora"
+          valor={alto + medios}
+          formato={(x) => num(x)}
+          unidad="hogares"
+          color="var(--orange)"
+          nota={`${alto} alto · ${medios} medio`}
+        />
+        <StatCard
+          icono="nino"
+          label="Ahorro El Niño"
+          oscura
+          valor={nino.ahorroKwhMes}
+          formato={(x) => num(x)}
+          unidad="kWh"
+          nota={`Al mes, si las ${hogares.length} cumplen`}
+        />
       </div>
 
       <div className={p.cuerpo}>
@@ -107,6 +174,20 @@ function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Siste
             seleccion={sel}
             onSeleccion={setSel}
             hogares={hogares}
+            rotulo={
+              <>
+                <span id="sel">Hogar seleccionado</span>
+                <span className={p.selTitulo} aria-live="polite">
+                  {h.id} · {SEGMENTOS[h.segmento].nombre}
+                </span>
+                <span>
+                  ICE {num(h.ice, 1)} · {num(h.kwhMes)} kWh/mes · mora {pct(h.mora.prob)}
+                </span>
+                <Link to={abrirFicha} state={{ desde: 'panel' }}>
+                  Abrir ficha ›
+                </Link>
+              </>
+            }
           />
         </div>
         <div className={p.lateral}>
@@ -130,44 +211,14 @@ function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Siste
               </span>
             </Link>
           </Card>
-
-          <UsosCard
-            h={h}
-            cabeza={
-              <div className={cx(p.fichaSel, 'solo-pc')}>
-                <div className={p.fichaFila}>
-                  <span className={p.estrella} aria-hidden="true">
-                    ★
-                  </span>
-                  <span className={p.fichaTexto}>
-                    <span className="muted" id="sel">
-                      Hogar seleccionado
-                    </span>
-                    <span className={p.fichaId} aria-live="polite">
-                      {h.id} <span className={p.fichaSeg}>{SEGMENTOS[h.segmento].nombre}</span>
-                    </span>
-                  </span>
-                  <ButtonLink to={abrirFicha} state={{ desde: 'panel' }} pequeno>
-                    Abrir ficha ›
-                  </ButtonLink>
-                </div>
-                <div className={p.cajas}>
-                  {[
-                    ['ICE', num(h.ice, 1)],
-                    ['kWh/mes', num(h.kwhMes)],
-                    ['Prob. de mora', pct(h.mora.prob)],
-                    ['Productos', h.productos.length],
-                  ].map(([nombre, valor]) => (
-                    <div key={nombre} className={p.caja}>
-                      <span className="muted">{nombre}</span>
-                      <span className="strong">{valor}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            }
+          <UsosCard h={h} titulo="En qué se va su energía" />
+          <AlertCard
+            titulo="Alertas"
+            enlace={{ to: RUTAS.epm.prioridades, texto: 'Ver todas' }}
+            items={filasAlertas(sistema.alertas)}
+            className={p.alertasCard}
+            data-guia="alertas"
           />
-          <Alertas alertas={sistema.alertas} />
         </div>
       </div>
     </div>
@@ -176,10 +227,31 @@ function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Siste
 
 export default function Panel() {
   const r = useServicio(() => Promise.all([epmService.hogares(), epmService.sistema()]), []);
+  const sistema = r.estado === 'listo' ? r.datos[1] : null;
+  const ids = r.estado === 'listo' ? r.datos[0].map((x) => x.id).sort() : [];
+  const periodo = sistema?.periodo;
   return (
-    <Pagina titulo="Panel general" tituloMovil="Panel" encabezadoPc="oculto">
+    <Pagina
+      titulo="Panel general"
+      tituloMovil="Panel"
+      subtitulo={
+        periodo &&
+        `${sistema.hogares} hogares · datos del reto de ${mesAnio(periodo.desde.slice(0, 7))} a ${mesAnio(periodo.hasta.slice(0, 7))}`
+      }
+      accion={
+        periodo && (
+          <div className={cx(p.acciones, 'solo-pc')}>
+            <IrAHogar ids={ids} />
+            <span className={cx(p.pildora, 'strong')}>
+              <Icon3D name="consumo" size={22} />
+              Datos al {fechaCorta(periodo.hasta)}
+            </span>
+          </div>
+        )
+      }
+    >
       <ConDatos r={r} forma="escena">
-        {([hogares, sistema]) => <Contenido hogares={hogares} sistema={sistema} />}
+        {([hogares, s]) => <Contenido hogares={hogares} sistema={s} />}
       </ConDatos>
     </Pagina>
   );

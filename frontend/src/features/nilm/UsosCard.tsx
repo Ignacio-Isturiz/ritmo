@@ -3,7 +3,7 @@ import { useGlobo } from '../../charts/Globo';
 import { USOS } from '../../domain/catalogo';
 import { num, pct, pesos } from '../../domain/formato';
 import type { CategoriaUso, HogarDatos, Uso } from '../../domain/types';
-import { Card, CardHead, CardTitle, cx } from '../../ui';
+import { Card, cx, IconTile } from '../../ui';
 import s from './usos.module.css';
 
 /** Reparte 100 cuadritos entre los usos por el método del mayor resto (siempre suman 100). */
@@ -25,29 +25,47 @@ export function cuadritos(usos: Pick<Uso, 'categoria' | 'fraccion'>[]): Categori
   return base.flatMap((b) => Array.from({ length: b.n }, () => b.u.categoria));
 }
 
+/** Nombres cortos para tarjetas estrechas (cliente). */
+const CORTO: Record<CategoriaUso, string> = {
+  base: 'Nevera y en espera',
+  potentes: 'Ducha y potentes',
+  motores: 'Lavadora y motores',
+  noche: 'Iluminación y TV',
+  sin_identificar: 'Otros equipos',
+};
+
 /**
  * En qué se va la energía de un hogar: reparto estimado por categoría de uso (NILM), dibujado como
- * un mosaico de 100 cuadritos («de cada 100 kWh…»). El mosaico se adapta al ancho de la tarjeta; al
- * señalar un uso (en el mosaico o en la lista) se resaltan sus cuadritos y aparece su lectura.
+ * un mosaico de 100 cuadritos («de cada 100 kWh…»). Al señalar un uso (en el mosaico o en la lista)
+ * se resaltan sus cuadritos y aparece su lectura en el globo.
  */
 export function UsosCard({
   h,
   className,
   children,
   cabeza,
+  titulo = 'En qué se va',
+  forma = 'cuadros',
+  nombresCortos,
 }: {
   h: Pick<HogarDatos, 'id' | 'usos' | 'tarifa' | 'inyecta'>;
   className?: string;
-  /** Contenido extra bajo el reparto (por ejemplo, las señales). */
+  /** Contenido extra bajo el reparto. */
   children?: ReactNode;
-  /** Contenido sobre el reparto; con él, el título pasa a ser un rótulo pequeño. */
+  /** Contenido sobre el reparto (opcional). */
   cabeza?: ReactNode;
+  titulo?: string;
+  /** Cuadritos redondeados (EPM) o puntos (cliente). */
+  forma?: 'cuadros' | 'puntos';
+  /** «Nevera y en espera» en vez de «Nevera y aparatos en espera». */
+  nombresCortos?: boolean;
 }) {
   const { ref, enElemento, cerrar, globo } = useGlobo<HTMLDivElement>();
   const [foco, setFoco] = useState<CategoriaUso | null>(null);
   const orden = [...h.usos].sort((a, b) => b.fraccion - a.fraccion);
   const mayor = orden[0];
   const celdas = cuadritos(orden);
+  const nombre = (c: CategoriaUso) => (nombresCortos ? CORTO[c] : USOS[c].nombre);
   /** Cuadritos de cada uso: la frase y el globo dicen lo mismo que se ve en el mosaico. */
   const deCada100 = (cat: CategoriaUso) => celdas.filter((c) => c === cat).length;
 
@@ -71,27 +89,34 @@ export function UsosCard({
   };
 
   return (
-    <Card aria-labelledby="usos" className={cx(s.card, cabeza != null && s.compacto, className)}>
+    <Card aria-labelledby="usos" className={cx(s.card, className)}>
       {cabeza}
-      <CardHead>
-        {cabeza ? (
-          <span className={s.subtitulo} id="usos">
-            En qué se va su energía
-          </span>
-        ) : (
-          <CardTitle id="usos">En qué se va · {h.id}</CardTitle>
-        )}
+      <div className={s.cabeza}>
+        <IconTile name="energia" />
+        <div className={s.titulos}>
+          <h2 className={s.titulo} id="usos">
+            {titulo}
+          </h2>
+          {mayor && (
+            <p className={s.frase}>
+              {nombresCortos ? (
+                <>
+                  De cada 100 kWh, {deCada100(mayor.categoria)} van a {CORTO[mayor.categoria].toLowerCase()}
+                </>
+              ) : (
+                <>
+                  De cada 100 kWh, {deCada100(mayor.categoria)} se van en{' '}
+                  {USOS[mayor.categoria].nombre.toLowerCase()}.
+                </>
+              )}
+            </p>
+          )}
+        </div>
         <span className={s.chip}>Estimación</span>
-      </CardHead>
-      {mayor && (
-        <p className={s.frase}>
-          De cada 100 kWh, <strong>{deCada100(mayor.categoria)}</strong> se van en{' '}
-          {USOS[mayor.categoria].nombre.toLowerCase()}.
-        </p>
-      )}
+      </div>
       <div ref={ref} className={s.mosaicoCaja} onMouseLeave={soltar}>
         <div
-          className={cx(s.mosaico, foco && s.mosaicoFoco)}
+          className={cx(s.mosaico, forma === 'puntos' && s.puntos, foco && s.mosaicoFoco)}
           role="img"
           aria-label={orden.map((u) => `${USOS[u.categoria].nombre} ${pct(u.fraccion)}`).join(', ')}
         >
@@ -119,16 +144,15 @@ export function UsosCard({
             onMouseEnter={(e) => lectura(u, e.currentTarget)}
           >
             <i style={{ background: USOS[u.categoria].color }} aria-hidden="true" />
-            <span>{USOS[u.categoria].nombre}</span>
-            <span className={s.pesos}>≈ {pesos(u.kwhMes * h.tarifa)}</span>
+            <span>{nombre(u.categoria)}</span>
+            <span className={s.pesos}>
+              {nombresCortos ? '' : '≈ '}
+              {pesos(u.kwhMes * h.tarifa)}
+            </span>
             <strong>{pct(u.fraccion)}</strong>
           </li>
         ))}
       </ul>
-      <p className={s.nota}>
-        Pesos al mes. Los datos no traen consumo por aparato.
-        {h.inyecta && ' Con paneles, no se ve todo el consumo de día.'}
-      </p>
       {children}
     </Card>
   );
