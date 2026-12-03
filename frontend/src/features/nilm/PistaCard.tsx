@@ -22,11 +22,7 @@ export function PistaCabeza({ p }: { p: Pista }) {
       <Glyph name={sen.glifo} color={sin ? '#5B615C' : '#0E2A1C'} size="cuadro" />
       <div className={s.titulos}>
         <h3 className={s.nombre}>{sen.nombre}</h3>
-        <Confianza
-          marcas={conf.marcas}
-          texto={conf.texto}
-          color={sin ? 'var(--gray)' : 'var(--ink)'}
-        />
+        <Confianza marcas={conf.marcas} texto={conf.texto} color={sin ? 'var(--gray)' : 'var(--ink)'} />
       </div>
     </div>
   );
