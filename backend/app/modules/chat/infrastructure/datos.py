@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
+import duckdb
 import pandas as pd
 from pipeline import features, nilm
 from pipeline.scoring import PESOS, banda, ice
@@ -40,11 +41,22 @@ class Fuentes:
     config_mora: dict
 
 
+def _leer_parquet(ruta: Path) -> pd.DataFrame:
+    """Lee con DuckDB (ya lo usa el chat): evita pyarrow, que pesa demasiado para desplegar."""
+    with duckdb.connect() as con:
+        df = con.execute("SELECT * FROM read_parquet(?)", [str(ruta)]).df()
+    # Los enteros con vacíos quedan como float con NaN, igual que en el notebook.
+    for col in df.columns:
+        if isinstance(df[col].dtype, pd.core.arrays.integer.IntegerDtype):
+            df[col] = df[col].astype("float64" if df[col].hasnans else "int64")
+    return df
+
+
 def _leer(ruta: Path) -> pd.DataFrame:
     if not ruta.exists():
         raise DatosNoDisponibles(f"No existe {ruta.name}: ejecuta el notebook para generar los datos.")
     if ruta.suffix == ".parquet":
-        return pd.read_parquet(ruta)
+        return _leer_parquet(ruta)
     return pd.read_csv(ruta, encoding="utf-8-sig", dtype={"id_service": "str"})
 
 

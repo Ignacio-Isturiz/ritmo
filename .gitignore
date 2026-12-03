@@ -6,6 +6,9 @@ __pycache__/
 .pytest_cache/
 .ipynb_checkpoints/
 
+# Carpeta que se arma para desplegar (lleva datos)
+deploy/vercel/ritmo/
+
 # Archivos de Claude (no se suben)
 .claude/
 CLAUDE.md

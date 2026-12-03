@@ -1,0 +1,10 @@
+# Igual que backend/requirements.txt, sin uvicorn (Vercel sirve la app), más scipy.
+fastapi==0.165.0
+pydantic==2.14.4
+pydantic-settings==2.16.3
+anthropic==2.16.0
+duckdb==2.0.1
+pandas==3.1.2
+numpy==2.5.5
+scikit-learn==1.9.1
+scipy==1.18.1
