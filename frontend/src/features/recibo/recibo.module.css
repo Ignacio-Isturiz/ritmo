@@ -59,3 +59,95 @@
   gap: 4px 12px;
   align-items: center;
 }
+
+/* ---------- Qué puedes cambiar ---------- */
+.cambiar {
+  gap: 14px;
+}
+.reparto {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.repartoBarra {
+  display: flex;
+  gap: 3px;
+  height: 14px;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.repartoBarra span {
+  flex-basis: 0;
+}
+.repartoCifras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.repartoCifras > div {
+  background: var(--bg);
+  border-radius: var(--r-control);
+  padding: 10px 14px;
+}
+.repartoCifras dt {
+  color: var(--ink-2);
+  font-size: 14px;
+}
+.repartoCifras dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-24);
+}
+.repartoCifras .repartoNota {
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+.simula {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.simula > input {
+  width: 100%;
+}
+.simulaCab {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  width: 100%;
+  flex-wrap: wrap;
+}
+.simulaAhorro {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-24);
+  color: var(--green);
+}
+.simulaTexto {
+  margin: 0;
+  color: var(--ink-2);
+}
+.reactiva {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  background: var(--peach);
+  border-radius: var(--r-control);
+  padding: 10px 14px;
+}
+.reactiva p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.cambiar > .botones {
+  margin-top: auto;
+}

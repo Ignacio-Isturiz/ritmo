@@ -50,15 +50,15 @@ export const VISTAS_EPM = {
 export const VISTAS_CLIENTE = {
   inicio: { titulo: 'Inicio', ruta: fija(RUTAS.cliente.inicio), ancla: 'nota-inicio' },
   consumo_cuando: { titulo: 'Cuándo usas la energía', ruta: fija(RUTAS.cliente.consumo), ancla: 'cuando' },
-  consumo_semana: { titulo: 'Tu semana típica', ruta: fija(RUTAS.cliente.consumo), ancla: 'semana' },
-  consumo_meses: { titulo: 'Mes a mes', ruta: fija(RUTAS.cliente.consumo), ancla: 'mes' },
+  consumo_semana: { titulo: 'Tu semana típica', ruta: fija(RUTAS.cliente.consumo), ancla: 'cuando' },
+  consumo_meses: { titulo: 'Mes a mes', ruta: fija(RUTAS.cliente.consumo), ancla: 'cuando' },
   en_que_se_va: { titulo: 'En qué se va', ruta: fija(RUTAS.cliente.pistas), ancla: 'pistas' },
   nota: { titulo: 'Mi nota', ruta: fija(RUTAS.cliente.nota), ancla: 'sube' },
   plan: { titulo: 'Mi plan', ruta: fija(RUTAS.cliente.plan), ancla: 'pasos-plan' },
   plan_nino: { titulo: 'Mi plan ante El Niño', ruta: fija(RUTAS.cliente.plan), ancla: 'nino' },
   simulador: { titulo: 'Simulador', ruta: fija(RUTAS.cliente.simulador), ancla: 'comparacion' },
   recibo: { titulo: 'Recibo explicado', ruta: fija(RUTAS.cliente.recibo), ancla: 'recibo' },
-  reactiva: { titulo: 'Cobro de reactiva', ruta: fija(RUTAS.cliente.recibo), ancla: 'reactiva' },
+  reactiva: { titulo: 'Cobro de reactiva', ruta: fija(RUTAS.cliente.recibo), ancla: 'cambiar' },
   pagos: { titulo: 'Mis pagos', ruta: fija(RUTAS.cliente.pagos), ancla: 'historial' },
   informe: { titulo: 'Mi informe', ruta: fija(RUTAS.cliente.informe), ancla: 'informe' },
 } satisfies Record<string, Vista>;

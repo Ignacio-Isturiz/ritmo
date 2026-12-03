@@ -394,14 +394,14 @@ const CLIENTE: { patron: RegExp; p: Pantalla }[] = [
         {
           ancla: 'cuando',
           titulo: 'Cuándo usas la energía',
-          texto: `Tu línea verde es tu consumo en cada hora; la gris punteada es el promedio de hogares similares. ${PUNTA}`,
+          texto: `En «Un día», tu línea verde es tu consumo en cada hora y la gris punteada, el de hogares similares. ${PUNTA} Con los botones cambias a «Tu semana» (cada cuadro es una hora de un día) o a «Mes a mes».`,
         },
         {
-          ancla: 'semana',
-          titulo: 'Tu semana típica',
-          texto: 'Cómo cambia tu consumo según el día de la semana.',
+          ancla: 'ritmo',
+          titulo: 'Tu ritmo',
+          texto:
+            'Si tus días se parecen más a un hogar activo de día o de noche, y qué parte de tu consumo cae en cada franja del día.',
         },
-        { ancla: 'mes', titulo: 'Mes a mes', texto: 'Tu consumo de cada mes, para ver si sube o baja.' },
       ],
       preguntas: ['¿A qué hora gasto más?', '¿Gasto más que hogares parecidos?'],
     },
@@ -503,10 +503,10 @@ const CLIENTE: { patron: RegExp; p: Pantalla }[] = [
           texto: 'El total y cada concepto que lo forma. La barra de colores muestra cuánto pesa cada uno.',
         },
         {
-          ancla: 'reactiva',
-          titulo: 'Energía reactiva',
+          ancla: 'cambiar',
+          titulo: 'Qué puedes cambiar',
           texto:
-            'La reactiva es energía que usan motores (lavadora, bombas) sin hacer trabajo útil. Si pasa de un límite, se cobra aparte.',
+            'Qué parte del recibo depende de lo que usas y cuál es fija. Mueve la barra para ver cuánto bajaría si gastas menos. La reactiva es energía que usan motores (lavadora, bombas) sin hacer trabajo útil: si pasa de un límite, se cobra aparte.',
         },
       ],
       preguntas: ['¿Por qué me cobran reactiva?', '¿Qué es cada cobro?'],

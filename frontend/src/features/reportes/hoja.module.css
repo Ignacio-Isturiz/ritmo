@@ -119,3 +119,185 @@
 .escala {
   transform-origin: top left;
 }
+
+/* Nota ICE en la hoja */
+.nota {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  padding: 14px 18px;
+}
+.notaCifra {
+  display: flex;
+  flex-direction: column;
+}
+.notaValor {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 56px;
+  line-height: 1;
+}
+.notaValor small {
+  font-size: 22px;
+  color: var(--gray);
+}
+.notaBanda {
+  font-weight: 800;
+}
+.riel {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.rielMarcas {
+  position: relative;
+  height: 40px;
+}
+.rielMarcas > span {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 13px;
+  padding-bottom: 8px;
+}
+.rielMarcas > span::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 2px;
+  height: 12px;
+  background: currentColor;
+}
+.marcaTu {
+  bottom: 0;
+  font-weight: 800;
+  color: var(--ink);
+}
+.marcaSim {
+  top: 0;
+  color: var(--gray);
+}
+.rielBandas {
+  display: flex;
+  gap: 2px;
+  height: 18px;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.rielBandas span {
+  flex-basis: 0;
+  color: var(--white);
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.rielEje {
+  position: relative;
+  height: 16px;
+  font-size: 11px;
+  color: var(--gray);
+}
+.rielEje span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+.rielEje span:first-child {
+  transform: none;
+}
+.rielEje span:last-child {
+  transform: translateX(-100%);
+}
+
+/* Miniaturas que abren el visor */
+.miniatura {
+  all: unset;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  cursor: zoom-in;
+  border-radius: var(--r-inner);
+}
+.miniatura:hover .recorte,
+.miniatura:focus-visible .recorte {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 32px rgba(14, 42, 28, 0.2);
+}
+.miniatura:focus-visible {
+  outline: 3px solid var(--lime);
+  outline-offset: 4px;
+}
+.recorte {
+  transition:
+    transform var(--t-fast) ease,
+    box-shadow var(--t-fast) ease;
+}
+.verGrande {
+  color: var(--green);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+/* Visor de una página a tamaño grande */
+.visor {
+  border: none;
+  padding: 0;
+  background: transparent;
+  width: min(96vw, 1000px);
+  height: 96vh;
+  max-height: 96vh;
+  max-width: 96vw;
+  overflow: hidden;
+}
+.visor::backdrop {
+  background: rgba(14, 42, 28, 0.72);
+}
+.visorCuerpo {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.visorBarra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--white);
+  border-radius: var(--r-control);
+  padding: 8px 12px;
+  flex-wrap: wrap;
+}
+.visorBotones {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.visorHoja {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  overflow: hidden;
+}
+.visorPuntos {
+  display: flex;
+  gap: 6px;
+}
+.visorPuntos button {
+  all: unset;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--line);
+  cursor: pointer;
+}
+.visorPuntos button[aria-current='true'] {
+  background: var(--green);
+}

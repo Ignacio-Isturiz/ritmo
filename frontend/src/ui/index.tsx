@@ -557,12 +557,20 @@ export function Selector<T extends string>({
   opciones,
   onCambio,
   blanco,
+  oscuro,
+  rotuloOculto,
+  className,
 }: {
+  className?: string;
   label: string;
   valor: T;
   opciones: { valor: T; label: string }[];
   onCambio: (v: T) => void;
   blanco?: boolean;
+  /** Sobre fondo oscuro (menú lateral). */
+  oscuro?: boolean;
+  /** El rótulo solo lo leen los lectores de pantalla. */
+  rotuloOculto?: boolean;
 }) {
   const id = useId();
   const raiz = useRef<HTMLDivElement>(null);
@@ -632,8 +640,18 @@ export function Selector<T extends string>({
   };
 
   return (
-    <div ref={raiz} className={cx(s.field, s.selector, blanco && s.fieldWhite, abierto && s.selectorAbierto)}>
-      <span id={`${id}-l`} className={s.fieldLabel}>
+    <div
+      ref={raiz}
+      className={cx(
+        s.field,
+        s.selector,
+        blanco && s.fieldWhite,
+        oscuro && s.selectorOscuro,
+        abierto && s.selectorAbierto,
+        className,
+      )}
+    >
+      <span id={`${id}-l`} className={rotuloOculto ? 'sr-only' : s.fieldLabel}>
         {label}
       </span>
       <button

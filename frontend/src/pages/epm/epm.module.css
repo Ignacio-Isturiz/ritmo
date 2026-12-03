@@ -70,10 +70,18 @@
   .lateral {
     overflow-y: auto;
   }
+  /* El título queda fijo y la lista se desplaza por dentro, con un desvanecido que avisa que hay más */
   .lateral > .alertasCard {
     flex: 1 1 0;
-    min-height: 140px;
+    min-height: 108px;
+    overflow: hidden;
+  }
+  .lateral > .alertasCard > .alertas {
+    flex: 1 1 0;
+    min-height: 0;
     overflow-y: auto;
+    padding-bottom: 14px;
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent);
   }
 }
 /* Hogar seleccionado + en qué se va, en una sola tarjeta */
@@ -625,4 +633,15 @@
   .barrio h2 + span {
     display: inline;
   }
+}
+
+.comoSeCalcula {
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.comoSeCalcula summary {
+  cursor: pointer;
+  color: var(--green);
+  font-weight: 700;
 }

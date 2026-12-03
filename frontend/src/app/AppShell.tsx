@@ -62,7 +62,9 @@ export function Sidebar() {
         <Link to={RUTAS.selector} aria-label="Cambiar de rol">
           Cambiar
         </Link>
-        {hogarId && cambiarHogar && <SelectorHogar valor={hogarId} onCambiar={cambiarHogar} oscuro />}
+        {hogarId && cambiarHogar && (
+          <SelectorHogar valor={hogarId} onCambiar={cambiarHogar} oscuro className={s.selectorMenu} />
+        )}
       </div>
       <nav aria-label="Secciones">
         <ul className={s.navList}>

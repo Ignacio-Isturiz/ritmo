@@ -13,23 +13,52 @@
 .subtitulo {
   font-weight: 700;
 }
-.barraCaja {
+.frase {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.frase strong {
+  font-size: 1.25em;
+}
+.mosaicoCaja {
   position: relative;
   flex-shrink: 0;
+  container-type: inline-size;
 }
-.barra {
-  display: flex;
-  height: 12px;
-  border-radius: 999px;
-  overflow: hidden;
-  flex-shrink: 0;
+/* 100 cuadritos: 20 x 5; cada cuadrito escala con el ancho de la tarjeta (zoom y dispositivo) */
+.mosaico {
+  display: grid;
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  gap: 3px;
 }
-.barra > span {
-  flex-basis: 0;
-  transition: opacity var(--t-fast) ease;
+.celda {
+  aspect-ratio: 1;
+  border-radius: 22%;
+  background: var(--c);
+  transition:
+    opacity var(--t-fast) ease,
+    transform var(--t-fast) ease;
 }
-.barra:hover > span:not(:hover) {
+/* En tarjetas anchas, 25 x 4: el mosaico no se come el alto de la tarjeta */
+@container (min-width: 400px) {
+  .mosaico {
+    grid-template-columns: repeat(25, minmax(0, 1fr));
+  }
+}
+.mosaicoFoco .celda {
+  opacity: 0.18;
+}
+.mosaicoFoco .celdaFoco {
+  opacity: 1;
+  transform: scale(1.08);
+}
+.atenuado {
   opacity: 0.45;
+}
+.lista li {
+  transition: opacity var(--t-fast) ease;
+  cursor: default;
 }
 .lista {
   list-style: none;
@@ -126,5 +155,19 @@
   }
   .inicio .lista li > span:first-of-type {
     white-space: normal;
+  }
+}
+
+/* Con cabeza (panel EPM): comparte columna con las alertas, así que la lista va más junta */
+@media (min-width: 1024px) {
+  .compacto .lista {
+    gap: 5px;
+    margin-block: 0;
+  }
+  .compacto .lista li {
+    font-size: 14px;
+  }
+  .compacto .frase {
+    font-size: 13.5px;
   }
 }

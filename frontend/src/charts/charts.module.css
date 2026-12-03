@@ -195,6 +195,19 @@
   min-width: 4px;
 }
 
+/* Termómetro de la nota: ocupa lo que le dé su tarjeta; el SVG va encima para no empujar la medida */
+.termometro {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+}
+.termometroSvg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: visible;
+}
 .firma {
   display: block;
   width: 100%;
@@ -278,4 +291,14 @@
 .activa {
   outline: 2px solid var(--ink);
   outline-offset: 1px;
+}
+
+/* Lienzo: la gráfica toma el alto que sobra en su tarjeta */
+.lienzo {
+  flex: 1 1 auto;
+  position: relative;
+}
+.lienzoDentro {
+  position: absolute;
+  inset: 0;
 }

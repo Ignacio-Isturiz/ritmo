@@ -1,84 +1,190 @@
-/**
- * Termómetro de marcas de la nota: 21 marcas de 0 a 100, la del hogar en cítrico y la referencia de
- * hogares similares con línea discontinua.
- */
+import { useGlobo } from './Globo';
+import s from './charts.module.css';
+import { useCaja } from './useAncho';
+
+/** Rangos de la nota, de arriba abajo, con el color del riel. */
+const RANGOS = [
+  { nombre: 'Bueno', desde: 60, hasta: 100, color: '#007934' },
+  { nombre: 'Medio', desde: 40, hasta: 60, color: '#D5A000' },
+  { nombre: 'Atención', desde: 0, hasta: 40, color: '#D56B00' },
+];
+const rangoDe = (v: number) => RANGOS.find((r) => v >= r.desde) ?? RANGOS[2];
+
+function frenteA(valor: number, referencia?: number): string {
+  if (referencia == null) return '';
+  if (referencia > valor)
+    return `Te faltan ${referencia - valor} puntos para igualar a hogares parecidos al tuyo.`;
+  return `Estás ${valor - referencia} puntos por encima de hogares parecidos al tuyo.`;
+}
+
 function colorMarca(m: number, esTu: boolean, valor: number): string {
   if (esTu) return '#7AD400';
   return m < valor ? '#007934' : '#D9DED3';
 }
 
+/**
+ * Termómetro de marcas de la nota: llena el alto y el ancho de su contenedor (cambia con el zoom y el
+ * dispositivo). A la izquierda, el riel de rangos (Bueno, Medio, Atención); en el centro, 21 marcas de
+ * 0 a 100 con la del hogar en cítrico; a la derecha, la referencia de hogares similares y, si la hay,
+ * la meta. Al pasar el cursor explica qué significa la nota.
+ */
 export function NotaTermometro({
   valor,
   referencia,
   refTexto = 'Similares',
-  alto = 180,
+  meta,
+  minAlto = 200,
 }: {
   valor: number;
   referencia?: number;
   refTexto?: string;
-  alto?: number;
+  /** Nota a la que llegaría con las mejoras elegidas. */
+  meta?: number;
+  minAlto?: number;
 }) {
-  const T = 8;
-  const B = alto - 8;
+  const [ref, { w, h }] = useCaja<HTMLDivElement>({ w: 260, h: minAlto });
+  const { enPunto, cerrar, globo } = useGlobo(ref);
+
+  const T = 12;
+  const B = h - 12;
   const y = (v: number) => B - (v / 100) * (B - T);
+  const conNombres = w >= 250;
+  const xRiel = conNombres ? 76 : 0;
+  const x0 = xRiel + 18;
+  const largo = Math.max(28, Math.min(140, w * 0.3));
+  const xTexto = x0 + largo + 22;
   const marcas = Array.from({ length: 21 }, (_, i) => i * 5);
   const tu = Math.round(valor / 5) * 5;
+  const rango = rangoDe(valor);
+  const cerca = (a?: number) => a != null && Math.abs(a - valor) < 9;
+  const conMeta = meta != null && Math.round(meta) > valor;
+  const refJuntoMeta = conMeta && referencia != null && Math.abs(referencia - meta) < 9;
+  const tuCerca = cerca(referencia) || (conMeta && cerca(meta));
+
   const comparacion = referencia == null ? '' : `. ${refTexto}: ${referencia}`;
-  const etiqueta = `Tu nota: ${valor} de 100${comparacion}.`;
+  const etiqueta = `Tu nota: ${valor} de 100, rango ${rango.nombre}${comparacion}.`;
+
+  const leer = () => {
+    const siguiente = RANGOS.find((r) => r.desde > valor && r.desde <= 60 && r.desde > rango.desde);
+    const partes = [
+      frenteA(valor, referencia),
+      siguiente ? `Con ${siguiente.desde} pasas a ${siguiente.nombre}.` : '',
+      conMeta ? `Con las mejoras que marcaste llegarías a ${Math.round(meta!)}.` : '',
+    ];
+    enPunto(x0 + largo, y(valor), {
+      titulo: `Tu nota: ${valor} de 100`,
+      filas: [
+        {
+          nombre: 'Rango',
+          valor: `${rango.nombre} (${rango.desde} a ${Math.min(rango.hasta, 100)})`,
+          color: rango.color,
+        },
+        ...(referencia != null ? [{ nombre: refTexto, valor: String(referencia), color: '#5B615C' }] : []),
+        ...(conMeta ? [{ nombre: 'Meta', valor: String(Math.round(meta!)), color: '#7AD400' }] : []),
+      ],
+      texto: partes.filter(Boolean).join(' '),
+    });
+  };
+
   return (
-    <svg
-      viewBox={`0 0 200 ${alto}`}
-      width="100%"
-      height={alto}
-      role="img"
-      aria-label={etiqueta}
-      style={{ maxWidth: 260, display: 'block' }}
-    >
-      {marcas.map((m) => {
-        const esTu = m === tu;
-        return (
-          <line
-            key={m}
-            x1={4}
-            x2={esTu ? 34 : 22}
-            y1={y(m)}
-            y2={y(m)}
-            stroke={colorMarca(m, esTu, valor)}
-            strokeWidth={esTu ? 7 : 3}
-            strokeLinecap="round"
-          />
-        );
-      })}
-      {[100, 50, 0].map((m) => (
-        <text key={m} x={36} y={y(m) + 5} fontSize={15} fill="#5B615C">
-          {m}
-        </text>
-      ))}
-      {referencia != null && (
-        <g>
-          <line
-            x1={4}
-            x2={64}
-            y1={y(referencia)}
-            y2={y(referencia)}
-            stroke="#5B615C"
-            strokeWidth={1.5}
-            strokeDasharray="4 3"
-          />
-          <text x={70} y={y(referencia) + 5} fontSize={15} fill="#5B615C">
-            {refTexto} · {referencia}
-          </text>
-        </g>
-      )}
-      <text
-        x={70}
-        y={y(valor) + (referencia != null && Math.abs(referencia - valor) < 8 ? 22 : 5)}
-        fontSize={15}
-        fontWeight={700}
-        fill="#0E2A1C"
+    <div ref={ref} className={s.termometro} style={{ minHeight: minAlto }}>
+      <svg
+        width={w}
+        height={h}
+        role="img"
+        aria-label={etiqueta}
+        onMouseMove={leer}
+        onMouseLeave={cerrar}
+        className={s.termometroSvg}
       >
-        Tú · {valor}
-      </text>
-    </svg>
+        {/* Riel de rangos */}
+        {RANGOS.map((r) => {
+          const activo = r === rango;
+          return (
+            <g key={r.nombre}>
+              <rect
+                x={xRiel}
+                y={y(r.hasta) + 1.5}
+                width={6}
+                height={Math.max(0, y(r.desde) - y(r.hasta) - 3)}
+                rx={3}
+                fill={r.color}
+                opacity={activo ? 1 : 0.3}
+              />
+              {conNombres && (
+                <text
+                  x={xRiel - 10}
+                  y={(y(r.desde) + y(r.hasta)) / 2 + 5}
+                  textAnchor="end"
+                  fontSize={14}
+                  fontWeight={activo ? 800 : 500}
+                  fill={activo ? r.color : '#8A918B'}
+                >
+                  {r.nombre}
+                </text>
+              )}
+            </g>
+          );
+        })}
+        {/* Marcas */}
+        {marcas.map((m) => {
+          const esTu = m === tu;
+          return (
+            <line
+              key={m}
+              x1={x0}
+              x2={x0 + (esTu ? largo + 14 : largo)}
+              y1={y(m)}
+              y2={y(m)}
+              stroke={colorMarca(m, esTu, valor)}
+              strokeWidth={esTu ? 7 : 3}
+              strokeLinecap="round"
+            />
+          );
+        })}
+        {[100, 0].map((m) => (
+          <text key={m} x={x0 + largo + 6} y={y(m) + 5} fontSize={12} fill="#8A918B">
+            {m}
+          </text>
+        ))}
+        {conMeta && (
+          <g>
+            <line
+              x1={x0}
+              x2={xTexto - 6}
+              y1={y(meta!)}
+              y2={y(meta!)}
+              stroke="#5E9E00"
+              strokeWidth={2}
+              strokeDasharray="2 4"
+              strokeLinecap="round"
+            />
+            <text x={xTexto} y={y(meta!) + 5} fontSize={15} fontWeight={700} fill="#3F6B00">
+              Meta · {Math.round(meta!)}
+            </text>
+          </g>
+        )}
+        {referencia != null && (
+          <g>
+            <line
+              x1={x0}
+              x2={xTexto - 6}
+              y1={y(referencia)}
+              y2={y(referencia)}
+              stroke="#5B615C"
+              strokeWidth={1.5}
+              strokeDasharray="4 3"
+            />
+            <text x={xTexto} y={y(referencia) + (refJuntoMeta ? -12 : 5)} fontSize={15} fill="#5B615C">
+              {refTexto} · {referencia}
+            </text>
+          </g>
+        )}
+        <text x={xTexto} y={y(valor) + (tuCerca ? 24 : 6)} fontSize={17} fontWeight={800} fill="#0E2A1C">
+          Tú · {valor}
+        </text>
+      </svg>
+      {globo}
+    </div>
   );
 }

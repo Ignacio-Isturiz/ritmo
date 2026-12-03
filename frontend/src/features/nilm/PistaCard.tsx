@@ -31,7 +31,7 @@ export function PistaCard({ p, perfil24 }: { p: Pista; perfil24: number[] }) {
     <Card className={s.card} aria-label={`${sen.nombre}: ${CONFIANZA[p.confianza].texto}`}>
       <PistaCabeza p={p} />
       <p className="solo-pc">{p.descripcion}</p>
-      <div className="solo-pc">
+      <div className={`${s.grafica} solo-pc`}>
         {sin ? (
           <SinEvidencia>
             {p.confianza === 'noEvaluable'

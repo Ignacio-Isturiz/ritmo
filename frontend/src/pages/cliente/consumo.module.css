@@ -1,0 +1,41 @@
+.cuando {
+  gap: 10px;
+}
+.lectura {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.4;
+  max-width: 70ch;
+}
+.lectura strong {
+  font-weight: 800;
+}
+.alto {
+  color: var(--orange-ink);
+}
+.bajo {
+  color: var(--green);
+}
+.escala {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.escala i {
+  width: 22px;
+  height: 12px;
+  border-radius: 3px;
+}
+.escala span:first-child {
+  margin-right: 4px;
+}
+.escala span:last-child {
+  margin-left: 4px;
+}
+.pista {
+  margin: auto 0 0;
+  color: var(--ink-muted);
+  font-size: 12.5px;
+}

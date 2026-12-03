@@ -2,10 +2,10 @@ import type { ReactNode } from 'react';
 import { Bars } from '../../charts/Bars';
 import { EJE_24H, Leyenda, LineChart } from '../../charts/LineChart';
 import { useAncho } from '../../charts/useAncho';
-import { CONCEPTOS, CONFIANZA, SENALES } from '../../domain/catalogo';
+import { BANDAS, CONCEPTOS, CONFIANZA, SENALES } from '../../domain/catalogo';
 import { capital, mesAnio, num, pesos } from '../../domain/formato';
 import { entradaDelHogar, simularCliente } from '../../domain/simuladorCliente';
-import type { HogarCliente } from '../../domain/types';
+import type { Banda, HogarCliente } from '../../domain/types';
 import { Ticks } from '../../ui';
 import { Logo } from '../../ui/Logo';
 import { mesesHastaReferencia } from '../hogar/consumo';
@@ -46,6 +46,51 @@ export function Hoja({
   );
 }
 
+const COLOR_BANDA: Record<Banda, string> = { bueno: '#007934', medio: '#D5A000', atencion: '#D56B00' };
+
+/**
+ * La nota en la hoja: cifra grande, su rango y un riel de 0 a 100 con los tres rangos, la marca del
+ * hogar y la de hogares similares. Es HTML y CSS (sin medir), para que se imprima igual que se ve.
+ */
+function NotaHoja({ ice, similares, banda }: { ice: number; similares: number; banda: Banda }) {
+  const marca = (v: number) => `${Math.max(2, Math.min(98, v))}%`;
+  return (
+    <div className={s.nota}>
+      <div className={s.notaCifra}>
+        <span className={s.texto}>Tu nota ICE</span>
+        <span className={s.notaValor}>
+          {ice}
+          <small>/100</small>
+        </span>
+        <span className={s.notaBanda} style={{ color: COLOR_BANDA[banda] }}>
+          {BANDAS[banda].chip}
+        </span>
+      </div>
+      <div className={s.riel}>
+        <div className={s.rielMarcas}>
+          <span className={s.marcaTu} style={{ left: marca(ice) }}>
+            Tú · {ice}
+          </span>
+          <span className={s.marcaSim} style={{ left: marca(similares) }}>
+            Similares · {similares}
+          </span>
+        </div>
+        <div className={s.rielBandas}>
+          <span style={{ flexGrow: 40, background: COLOR_BANDA.atencion }}>Atención</span>
+          <span style={{ flexGrow: 20, background: COLOR_BANDA.medio }}>Medio</span>
+          <span style={{ flexGrow: 40, background: COLOR_BANDA.bueno }}>Bueno</span>
+        </div>
+        <div className={s.rielEje}>
+          <span style={{ left: '0%' }}>0</span>
+          <span style={{ left: '40%' }}>40</span>
+          <span style={{ left: '60%' }}>60</span>
+          <span style={{ left: '100%' }}>100</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** Informe del cliente: 3 páginas (nota y consumo, pistas y recibo, plan y simulación). */
 export function paginasInformeCliente(h: HogarCliente): { titulo: string; nodo: ReactNode }[] {
   const ref = h.mesReferencia;
@@ -59,14 +104,15 @@ export function paginasInformeCliente(h: HogarCliente): { titulo: string; nodo: 
       nodo: (
         <Hoja derecha={mes} pagina={1} total={3} titulo="Nota y consumo">
           <h1>Informe del hogar {h.id}</h1>
+          <NotaHoja ice={Math.round(h.ice)} similares={h.iceSimilares} banda={h.banda} />
           <div className={s.cajas}>
             <div className={s.caja}>
-              <span className={s.texto}>Nota ICE</span>
-              <span className={s.valor}>{Math.round(h.ice)}/100</span>
+              <span className={s.texto}>Consumo de {mesAnio(ref.mes).split(' de ')[0]}</span>
+              <span className={s.valor}>{num(ref.kwh)} kWh</span>
             </div>
             <div className={s.caja}>
-              <span className={s.texto}>Consumo</span>
-              <span className={s.valor}>{num(ref.kwh)} kWh</span>
+              <span className={s.texto}>En hora punta</span>
+              <span className={s.valor}>{num(h.pctPunta * 100)} %</span>
             </div>
             <div className={`${s.caja} ${s.cajaOscura}`}>
               <span>Ahorro posible</span>

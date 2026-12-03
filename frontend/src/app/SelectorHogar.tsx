@@ -1,32 +1,31 @@
 import { idsHogares } from '../services/datos';
 import { useServicio } from '../services/useServicio';
-import { cx } from '../ui';
-import s from './selectorHogar.module.css';
+import { Selector } from '../ui';
 
-/** Lista desplegable para elegir qué hogar analizar. */
+/** Lista desplegable para elegir qué hogar analizar, con el estilo del sistema. */
 export function SelectorHogar({
   valor,
   onCambiar,
   oscuro,
+  className,
 }: {
   valor: string;
   onCambiar: (id: string) => void;
   oscuro?: boolean;
+  className?: string;
 }) {
   const r = useServicio(idsHogares, []);
   const ids = r.estado === 'listo' ? r.datos : [valor];
   return (
-    <select
-      className={cx(s.select, oscuro && s.oscuro)}
-      aria-label="Elegir hogar"
-      value={valor}
-      onChange={(e) => onCambiar(e.target.value)}
-    >
-      {ids.map((id) => (
-        <option key={id} value={id}>
-          Hogar {id}
-        </option>
-      ))}
-    </select>
+    <Selector
+      label="Elegir hogar"
+      rotuloOculto
+      className={className}
+      oscuro={oscuro}
+      blanco={!oscuro}
+      valor={valor}
+      opciones={ids.map((id) => ({ valor: id, label: `Hogar ${id}` }))}
+      onCambio={onCambiar}
+    />
   );
 }

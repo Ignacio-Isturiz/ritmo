@@ -13,7 +13,7 @@ import { documentoNino } from '../../features/reportes/acciones';
 import { useImprimir } from '../../features/reportes/imprimir';
 import { epmService } from '../../services/epmService';
 import { useServicio } from '../../services/useServicio';
-import { Aviso, Button, Card, CardTitle, cx } from '../../ui';
+import { Button, Card, CardTitle, cx } from '../../ui';
 import g from '../pages.module.css';
 
 const SIN_PLAN = 'sin';
@@ -116,13 +116,15 @@ function lecturaUso(u: UsoSistema): string {
 function DondeAhorrar({ usos, sistema, casas }: { usos: UsoSistema[]; sistema: Sistema; casas: number }) {
   const { ref, enElemento, cerrar, globo } = useGlobo<HTMLDivElement>();
   const orden = [...usos].sort((a, b) => b.parte - a.parte);
+  const n = sistema.nino;
+  const central = n.escenarios.find((e) => e.central)!;
   return (
     <Card className={cx(g.c5, g.estrechoIgual)} aria-labelledby="donde">
       <div className={s.cab}>
         <CardTitle id="donde">¿Dónde se puede ahorrar?</CardTitle>
         <span className="muted">Parte del consumo de las {casas} casas</span>
       </div>
-      <div ref={ref} className={s.caja}>
+      <div ref={ref} className={cx(s.caja, s.cajaUsos)}>
         <ul className={s.usos} onMouseLeave={cerrar}>
           {orden.map((u) => {
             const uso = USOS[u.categoria];
@@ -169,6 +171,12 @@ function DondeAhorrar({ usos, sistema, casas }: { usos: UsoSistema[]; sistema: S
         Entre las {casas} casas gastan {num(sistema.nino.kwhMes)} kWh al mes. Mover la ducha y la lavadora
         fuera de {TEXTO_PUNTA} bajaría esa hora hasta un {pct(sistema.nino.parteMovible)}, pero no el recibo.
       </p>
+      <details className={s.supuestos}>
+        <summary>Estimación, no promesa: ver supuestos</summary>Supone que todas las casas cumplen y que cada
+        recorte suma un {pct(n.conducta)} de ahorro en el resto del consumo; el reparto por usos se estima sin
+        medir cada aparato. Con el plan ahorran {num(central.mwhAnio, 1)} MWh al año (
+        {num(central.gwhAnio, 4)} GWh) y piden {num(central.mwPunta, 5)} MW menos en hora punta.
+      </details>
     </Card>
   );
 }
@@ -290,8 +298,6 @@ function AQuienAyudar({ casos }: { casos: CasoNino[] }) {
 
 /** Cuánto se logra (arriba); dónde ahorrar y a quién ayudar (lado a lado). */
 function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Sistema }) {
-  const n = sistema.nino;
-  const central = n.escenarios.find((e) => e.central)!;
   return (
     <>
       <Escenarios sistema={sistema} casas={hogares.length} />
@@ -299,12 +305,6 @@ function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Siste
         <DondeAhorrar usos={usosDelSistema(hogares)} sistema={sistema} casas={hogares.length} />
         <AQuienAyudar casos={casasEnApuros(hogares)} />
       </div>
-      <Aviso chip="Estimación, no promesa">
-        Supone que todas las casas cumplen y que cada recorte suma un {pct(n.conducta)} de ahorro en el resto
-        del consumo; el reparto por usos se estima sin medir cada aparato. Con el plan, las {hogares.length}{' '}
-        casas ahorran {num(central.mwhAnio, 1)} MWh al año ({num(central.gwhAnio, 4)} GWh) y piden{' '}
-        {num(central.mwPunta, 5)} MW menos en hora punta.
-      </Aviso>
     </>
   );
 }
