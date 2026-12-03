@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { ConDatos } from '../../app/Estados';
 import { Pagina } from '../../app/Pagina';
+import { Lienzo } from '../../charts/Lienzo';
 import { Leyenda } from '../../charts/LineChart';
 import { Scatter, type Punto } from '../../charts/Scatter';
 import { RUTAS } from '../../config/routes';
@@ -162,35 +163,42 @@ function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Siste
               { texto: 'Resto de hogares', color: VERDE_SUAVE, tipo: 'punto' },
             ]}
           />
-          <Scatter
-            alto={350}
-            ejeX="Ahorro posible"
-            ejeY="Riesgo de mora"
-            zona={{
-              puntos: zonaLista(ahorros, probs, corte),
-              texto: 'Zona de la lista',
-            }}
-            formatoX={(v) => `${num(v, 1)} kWh`}
-            formatoY={(v) => pct(v)}
-            interpretar={interpretar}
-            puntos={hogares.map((h) => ({
-              id: h.id,
-              x: h.ahorro.kwhMes,
-              y: h.mora.prob,
-              color: enLista(h.id) ? NARANJA : VERDE_SUAVE,
-              etiqueta: enLista(h.id) && (puesto(h.id) <= 4 || h.mora.prob > 0.6) ? h.id : undefined,
-              r: enLista(h.id) ? 7 : 5,
-            }))}
-            onPunto={abrir}
-            descripcion={`Ahorro posible frente a riesgo de mora de los ${hogares.length} hogares. En naranja, los ${lista.length} de la lista.`}
-          />
+          <Lienzo min={300} resta={4}>
+            {(alto) => (
+              <Scatter
+                alto={alto}
+                ejeX="Ahorro posible"
+                ejeY="Riesgo de mora"
+                zona={{
+                  puntos: zonaLista(ahorros, probs, corte),
+                  texto: 'Zona de la lista',
+                }}
+                formatoX={(v) => `${num(v, 1)} kWh`}
+                formatoY={(v) => pct(v)}
+                interpretar={interpretar}
+                puntos={hogares.map((h) => ({
+                  id: h.id,
+                  x: h.ahorro.kwhMes,
+                  y: h.mora.prob,
+                  color: enLista(h.id) ? NARANJA : VERDE_SUAVE,
+                  etiqueta: enLista(h.id) && (puesto(h.id) <= 4 || h.mora.prob > 0.6) ? h.id : undefined,
+                  r: enLista(h.id) ? 7 : 5,
+                }))}
+                onPunto={abrir}
+                descripcion={`Ahorro posible frente a riesgo de mora de los ${hogares.length} hogares. En naranja, los ${lista.length} de la lista.`}
+              />
+            )}
+          </Lienzo>
           <p className="muted">
-            La zona sombreada es donde el puntaje alcanza para entrar en la lista: por eso tiene forma de
-            diagonal, porque mucho ahorro compensa poco riesgo y al revés. Pasa el cursor por un punto para
-            leerlo. Puntaje = 60 % ahorro del plan El Niño + 40 % probabilidad de mora, escaladas de 0 a 1
-            entre los {hogares.length} hogares. El riesgo medio empieza en el umbral del modelo (
-            {pct(sistema.mora.umbral)}).
+            En la zona sombreada, el puntaje alcanza para entrar en la lista. Pasa el cursor por un punto para
+            leerlo; haz clic para abrir su ficha.
           </p>
+          <details className={p.comoSeCalcula}>
+            <summary>Cómo se calcula</summary>
+            Puntaje = 60 % ahorro del plan El Niño + 40 % probabilidad de mora, escaladas de 0 a 1 entre los{' '}
+            {hogares.length} hogares. Por eso la zona es una diagonal: mucho ahorro compensa poco riesgo y al
+            revés. El riesgo medio empieza en el umbral del modelo ({pct(sistema.mora.umbral)}).
+          </details>
         </Card>
       </div>
     </>

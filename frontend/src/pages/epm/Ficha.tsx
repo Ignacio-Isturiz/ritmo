@@ -50,7 +50,7 @@ function Resumen({ h, hogares, prio }: { h: HogarDatos; hogares: HogarDatos[]; p
   const titulo = enLista ? 'Por qué está primero' : 'Lo más relevante';
   return (
     <div className={g.grid}>
-      <div className={cx(g.c5, g.mo2, g.estrechoIgual)} style={{ display: 'flex' }}>
+      <div className={cx(g.c5, g.mo2, g.estrechoIgual)} style={{ display: 'flex', flexDirection: 'column' }}>
         <EscenaHogar
           perfil24={h.perfil24}
           pistas={h.pistas}

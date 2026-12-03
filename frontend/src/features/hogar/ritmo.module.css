@@ -19,3 +19,70 @@
   padding: 4px 10px;
   font-weight: 600;
 }
+.explica {
+  margin: 0;
+  line-height: 1.45;
+}
+.detalle {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.detalle summary {
+  cursor: pointer;
+  color: var(--green);
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.detalle[open] {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+.franjas {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.franjas ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.franjas li {
+  display: grid;
+  grid-template-columns: minmax(130px, 1.2fr) minmax(60px, 1fr) 44px;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+.franjas small {
+  display: block;
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+.franjas li > strong {
+  text-align: right;
+}
+.franjaBarra {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--bg);
+  overflow: hidden;
+}
+.franjaBarra i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--green);
+}
+.franjaMayor {
+  font-weight: 700;
+}
+.detalle {
+  margin-top: auto;
+}

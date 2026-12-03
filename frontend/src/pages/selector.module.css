@@ -9,6 +9,11 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     padding: 24px;
     gap: 32px;
+  }
+}
+/* Una sola pantalla solo si cabe; con zoom alto la portada crece y se desplaza */
+@media (min-width: 1024px) and (min-height: 820px) {
+  .pagina {
     height: 100vh;
   }
 }
@@ -38,6 +43,11 @@
   flex-direction: column;
   gap: 10px;
   align-items: flex-start;
+}
+.selectorHogar {
+  align-self: stretch;
+  max-width: 340px;
+  border-color: var(--line);
 }
 .rolEpm {
   background: var(--ink);

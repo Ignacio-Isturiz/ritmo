@@ -11,9 +11,55 @@ interface Props {
   /** `cliente`: habla de «tu hogar» y evita términos técnicos. */
   vista: 'cliente' | 'epm';
   className?: string;
+  /** Consumo por hora del hogar: en la vista cliente se reparte por franjas del día. */
+  perfil24?: number[];
 }
 
-export function TarjetaRitmo({ ritmo, curvas, vista, className }: Props) {
+const FRANJAS = [
+  { nombre: 'Madrugada', rango: '12 a 6 a. m.', desde: 0, hasta: 6 },
+  { nombre: 'Mañana', rango: '6 a. m. a 12 p. m.', desde: 6, hasta: 12 },
+  { nombre: 'Tarde', rango: '12 a 6 p. m.', desde: 12, hasta: 18 },
+  { nombre: 'Hora punta', rango: '6 a 9 p. m.', desde: 18, hasta: 21 },
+  { nombre: 'Noche', rango: '9 p. m. a 12 a. m.', desde: 21, hasta: 24 },
+];
+
+/** Qué parte del consumo de un día cae en cada franja: la más pesada, resaltada. */
+function Franjas({ perfil24 }: { perfil24: number[] }) {
+  const total = perfil24.reduce((a, v) => a + v, 0) || 1;
+  const partes = FRANJAS.map((f) => ({
+    ...f,
+    parte: perfil24.slice(f.desde, f.hasta).reduce((a, v) => a + v, 0) / total,
+  }));
+  const mayor = Math.max(...partes.map((p) => p.parte));
+  return (
+    <div className={s.franjas}>
+      <span className="strong">Cómo se reparte tu día</span>
+      <ul>
+        {partes.map((p) => (
+          <li key={p.nombre} className={p.parte === mayor ? s.franjaMayor : undefined}>
+            <span>
+              {p.nombre} <small>{p.rango}</small>
+            </span>
+            <span className={s.franjaBarra} aria-hidden="true">
+              <i
+                style={{
+                  width: `${(p.parte / mayor) * 100}%`,
+                  background: p.desde === 18 ? 'var(--orange)' : undefined,
+                }}
+              />
+            </span>
+            <strong>{num(p.parte * 100)} %</strong>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** «la 1 p. m.», «las 8 p. m.» */
+const aLas = (h: string) => (h.startsWith('1 ') ? 'la ' : 'las ') + h;
+
+export function TarjetaRitmo({ ritmo, curvas, vista, className, perfil24 }: Props) {
   const cliente = vista === 'cliente';
   const titulo = cliente ? 'Tu ritmo: ¿de día o de noche?' : 'Ritmo diario';
   if (!ritmo)
@@ -29,6 +75,37 @@ export function TarjetaRitmo({ ritmo, curvas, vista, className }: Props) {
   const m = mezcla(ritmo.dia);
   const antes = mezcla(ritmo.mitad1).dia;
   const despues = mezcla(ritmo.mitad2).dia;
+  const grafica = (
+    <>
+      <Leyenda
+        items={[
+          { texto: `Ritmo de día (pico ${horaPico(curvas.dia)})`, color: COLOR_RITMO.dia },
+          { texto: `Ritmo de noche (pico ${horaPico(curvas.noche)})`, color: COLOR_RITMO.noche },
+        ]}
+      />
+      <LineChart
+        alto={110}
+        eje={EJE_24H}
+        series={[
+          { id: 'dia', nombre: 'Ritmo de día', valores: curvas.dia, color: COLOR_RITMO.dia },
+          { id: 'noche', nombre: 'Ritmo de noche', valores: curvas.noche, color: COLOR_RITMO.noche },
+        ]}
+        etiquetaX={hora}
+        unidad=""
+        interpretar={(i) =>
+          curvas.dia[i] >= curvas.noche[i]
+            ? 'A esta hora pesa más la forma de un día activo de día.'
+            : 'A esta hora pesa más la forma de un día de noche.'
+        }
+        descripcion={`Los dos ritmos de referencia: el de día tiene su pico a la ${horaPico(curvas.dia)} y el de noche a las ${horaPico(curvas.noche)}.`}
+      />
+      <p className="muted">
+        {cliente
+          ? 'Las líneas son dos formas típicas de usar la energía. Tu porcentaje dice a cuál se parecen más tus días; no es la parte exacta de energía que gastas de día.'
+          : `Mezcla de 2 ritmos aprendidos de los días de todos los hogares (NMF). Explican ${num(curvas.explica * 100)} % de la variación entre días: es una descripción parcial. El porcentaje mide parecido, no energía. Nocturno: menos de 45 % de día; diurno: desde 60 % (cortes nuestros).`}
+      </p>
+    </>
+  );
   return (
     <Card className={className} aria-labelledby="ritmo">
       <CardHead>
@@ -57,33 +134,22 @@ export function TarjetaRitmo({ ritmo, curvas, vista, className }: Props) {
           de día entre la primera y la segunda mitad del periodo.
         </p>
       )}
-      <Leyenda
-        items={[
-          { texto: `Ritmo de día (pico ${horaPico(curvas.dia)})`, color: COLOR_RITMO.dia },
-          { texto: `Ritmo de noche (pico ${horaPico(curvas.noche)})`, color: COLOR_RITMO.noche },
-        ]}
-      />
-      <LineChart
-        alto={110}
-        eje={EJE_24H}
-        series={[
-          { id: 'dia', nombre: 'Ritmo de día', valores: curvas.dia, color: COLOR_RITMO.dia },
-          { id: 'noche', nombre: 'Ritmo de noche', valores: curvas.noche, color: COLOR_RITMO.noche },
-        ]}
-        etiquetaX={hora}
-        unidad=""
-        interpretar={(i) =>
-          curvas.dia[i] >= curvas.noche[i]
-            ? 'A esta hora pesa más la forma de un día activo de día.'
-            : 'A esta hora pesa más la forma de un día de noche.'
-        }
-        descripcion={`Los dos ritmos de referencia: el de día tiene su pico a la ${horaPico(curvas.dia)} y el de noche a las ${horaPico(curvas.noche)}.`}
-      />
-      <p className="muted">
-        {cliente
-          ? 'Las líneas son dos formas típicas de usar la energía. Tu porcentaje dice a cuál se parecen más tus días; no es la parte exacta de energía que gastas de día.'
-          : `Mezcla de 2 ritmos aprendidos de los días de todos los hogares (NMF). Explican ${num(curvas.explica * 100)} % de la variación entre días: es una descripción parcial. El porcentaje mide parecido, no energía. Nocturno: menos de 45 % de día; diurno: desde 60 % (cortes nuestros).`}
-      </p>
+      {cliente ? (
+        <>
+          <p className={s.explica}>
+            {m.dia >= m.noche
+              ? `Tus días se parecen más a un hogar activo de día: el consumo fuerte llega hacia ${aLas(horaPico(curvas.dia))}`
+              : `Tus días se parecen más a un hogar que se activa de noche: el consumo fuerte llega hacia ${aLas(horaPico(curvas.noche))}, cerca de la hora punta.`}
+          </p>
+          {perfil24 && <Franjas perfil24={perfil24} />}
+          <details className={s.detalle}>
+            <summary>Ver las dos formas típicas de un día</summary>
+            {grafica}
+          </details>
+        </>
+      ) : (
+        grafica
+      )}{' '}
     </Card>
   );
 }

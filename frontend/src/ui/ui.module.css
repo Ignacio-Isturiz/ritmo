@@ -407,8 +407,10 @@
   flex-wrap: wrap;
 }
 .segBtn {
-  flex: 1 1 0;
+  flex: 1 1 auto;
   min-width: 56px;
+  padding-inline: 12px;
+  white-space: nowrap;
   min-height: var(--touch);
   border-radius: var(--r-control);
   border: 1.5px solid var(--ink);
@@ -575,6 +577,56 @@
 }
 .check {
   font-weight: 800;
+}
+/*
+ * Variante del menú lateral: colores sólidos del menú. El campo va en el verde del menú (más oscuro
+ * que la caja del rol, para que contraste) con borde claro; la lista desplegable usa el mismo verde,
+ * texto blanco y la opción elegida en cítrico.
+ */
+.selectorOscuro {
+  background: var(--ink);
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  padding: 0 14px;
+  transition: border-color var(--t-fast) ease;
+}
+.selectorOscuro:hover {
+  border-color: rgba(255, 255, 255, 0.45);
+}
+.selectorOscuro.selectorAbierto,
+.selectorOscuro:focus-within {
+  border-color: var(--lime);
+}
+.selectorOscuro .select {
+  color: var(--white);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8' fill='none' stroke='%23FFFFFF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l6 6 6-6'/%3E%3C/svg%3E");
+}
+.selectorOscuro.selectorAbierto .select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8' fill='none' stroke='%237AD400' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 7l6-6 6 6'/%3E%3C/svg%3E");
+}
+.selectorOscuro .opciones {
+  background: var(--ink);
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
+}
+.selectorOscuro .opcion {
+  color: var(--white);
+}
+.selectorOscuro .opcionActiva {
+  background: var(--ink-2);
+}
+.selectorOscuro .opcion[aria-selected='true'] {
+  background: var(--lime);
+  color: var(--ink);
+}
+.selectorOscuro .opcion[aria-selected='true'].opcionActiva {
+  background: #8ee01a;
+}
+.selectorOscuro .opciones::-webkit-scrollbar {
+  width: 8px;
+}
+.selectorOscuro .opciones::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 4px;
 }
 @keyframes abrirLista {
   from {

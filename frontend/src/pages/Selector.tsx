@@ -59,7 +59,7 @@ export function Selector() {
             <p className="muted">
               Tu nota, en qué se va tu energía y tu plan de ahorro. Elige el hogar que quieres analizar.
             </p>
-            <SelectorHogar valor={hogarId} onCambiar={elegirHogar} />
+            <SelectorHogar valor={hogarId} onCambiar={elegirHogar} className={s.selectorHogar} />
             <ButtonLink to={RUTAS.cliente.inicio} pequeno aria-label="Entrar como cliente">
               Entrar
             </ButtonLink>

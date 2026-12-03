@@ -1,11 +1,11 @@
-import { StackBar } from '../../charts/Bars';
 import { NotaTermometro } from '../../charts/NotaTermometro';
-import { BANDAS, ORDEN_BANDAS } from '../../domain/catalogo';
+import { BANDAS } from '../../domain/catalogo';
 import { num, pct } from '../../domain/formato';
-import type { Banda } from '../../domain/types';
+import { banda as bandaDe, iceEnergia } from '../../domain/ice';
+import type { Banda, ClaveSub, Subindices } from '../../domain/types';
 import { Chip, Cifra, cx, Ticks, type TonoChip } from '../../ui';
 import s from './ice.module.css';
-import { colorSub, valorSub, type TextoSub } from './textos';
+import { colorSub, notaConMejoras, puntosParte, valorSub, type TextoSub } from './textos';
 
 const TONO_BANDA: Record<Banda, TonoChip> = { bueno: 'positivo', medio: 'atencion', atencion: 'alto' };
 export const tonoBanda = (b: Banda): TonoChip => TONO_BANDA[b];
@@ -17,12 +17,18 @@ export function NotaResumen({
   similares,
   etiqueta = 'Tu nota ICE',
   termometro = true,
+  meta,
+  termometroMovil,
 }: {
   ice: number;
   banda: Banda;
   similares: number;
   etiqueta?: string;
   termometro?: boolean;
+  /** Nota proyectada con las mejoras elegidas (se dibuja en el termómetro). */
+  meta?: number;
+  /** Muestra el termómetro también en celular. */
+  termometroMovil?: boolean;
 }) {
   return (
     <div className={s.nota}>
@@ -35,8 +41,8 @@ export function NotaResumen({
         <Chip tono={tonoBanda(banda)}>{BANDAS[banda].chip}</Chip>
       </span>
       {termometro && (
-        <div className={`${s.notaTermo} solo-pc`}>
-          <NotaTermometro valor={Math.round(ice)} referencia={similares} />
+        <div className={cx(s.notaTermo, !termometroMovil && 'solo-pc')}>
+          <NotaTermometro valor={Math.round(ice)} referencia={similares} meta={meta} />
         </div>
       )}
     </div>
@@ -66,66 +72,81 @@ export function SubindicesCompactos({ subs }: { subs: TextoSub[] }) {
   );
 }
 
-/** Filas de Mi nota: nombre y peso, marcas, cifra, explicación y cómo subirla. */
-export function SubindicesFilas({ subs }: { subs: TextoSub[] }) {
-  return (
-    <ul className={s.filas}>
-      {subs.map((x) => (
-        <li key={x.clave} className={s.fila}>
-          <div>
-            <div className="strong">{x.nombre}</div>
-            <div className="muted">Pesa {pct(x.peso)}</div>
-          </div>
-          <Ticks valor={x.valor ?? 0} color={colorSub(x.valor)} label={etiquetaSub(x)} />
-          <span className={s.valor} style={{ color: colorSub(x.valor) }}>
-            {valorSub(x.valor)}
-          </span>
-          <div>
-            <div>{x.detalle}</div>
-            <div className="muted">Para subirla: {x.subir}</div>
-          </div>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-export function BandasIce({ banda }: { banda: Banda }) {
-  return (
-    <ul className={s.bandas} aria-label="Rangos de la nota">
-      {ORDEN_BANDAS.map((b) => (
-        <li
-          key={b}
-          className={cx(b === banda && s.bandaActiva)}
-          aria-current={b === banda ? 'true' : undefined}
-        >
-          <span>{BANDAS[b].rango}</span>
-          <span>{BANDAS[b].nombre}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-export function PesosIce({
-  partes,
+/**
+ * Partes de Mi nota como plan de mejora: cada parte muestra su valor, cuánto pesa, qué la explica y
+ * cuántos puntos sumaría llevarla a 60. El cliente marca las que quiere mejorar y ve su nota proyectada.
+ */
+export function PartesNota({
+  subs,
+  sub,
+  ice,
+  elegidas,
+  onCambiar,
 }: {
-  partes: { clave: string; nombre: string; peso: number; color: string }[];
+  subs: TextoSub[];
+  sub: Partial<Subindices>;
+  ice: number;
+  elegidas: ClaveSub[];
+  onCambiar: (claves: ClaveSub[]) => void;
 }) {
+  const meta = notaConMejoras(sub, elegidas);
+  const subida = Math.round(meta - iceEnergia(sub));
+  const alternar = (k: ClaveSub) =>
+    onCambiar(elegidas.includes(k) ? elegidas.filter((x) => x !== k) : [...elegidas, k]);
   return (
-    <div className={s.pesos}>
-      <span className="strong">Cuánto pesa cada parte</span>
-      <StackBar
-        partes={partes.map((p) => ({ valor: p.peso, color: p.color }))}
-        descripcion={partes.map((p) => `${p.nombre} ${pct(p.peso)}`).join(', ')}
-      />
-      <div className={s.pesosEtiquetas} aria-hidden="true">
-        {partes.map((p) => (
-          <span key={p.clave} style={{ flexGrow: p.peso, flexBasis: 0 }}>
-            {pct(p.peso)}
-          </span>
-        ))}
+    <>
+      <ul className={s.partes}>
+        {subs.map((x) => {
+          const puntos = puntosParte(sub, x.clave);
+          const elegida = elegidas.includes(x.clave);
+          return (
+            <li key={x.clave} className={cx(s.parte, elegida && s.parteElegida)}>
+              <div className={s.parteCab}>
+                <span className={s.parteNombre}>
+                  <strong>{x.nombre}</strong>
+                  <span className={s.peso}>pesa {pct(x.peso)}</span>
+                </span>
+                <span className={s.parteValor}>
+                  <Ticks valor={x.valor ?? 0} total={20} color={colorSub(x.valor)} label={etiquetaSub(x)} />
+                  <span className={s.valor} style={{ color: colorSub(x.valor) }}>
+                    {valorSub(x.valor)}
+                  </span>
+                </span>
+                {puntos > 0 ? (
+                  <button
+                    type="button"
+                    className={s.mejorar}
+                    aria-pressed={elegida}
+                    onClick={() => alternar(x.clave)}
+                  >
+                    <span>{elegida ? '✓ Mejorar a 60' : 'Mejorar a 60'}</span>
+                    <b>+{num(puntos, 0)}</b>
+                  </button>
+                ) : (
+                  <span className={s.yaBien}>{x.valor === null ? 'No evaluable' : 'Ya está bien'}</span>
+                )}
+              </div>
+              <p className={s.parteTexto}>
+                {x.detalle} <span className="muted">Para subirla: {x.subir}</span>
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+      <div className={s.proyeccion} aria-live="polite">
+        {elegidas.length ? (
+          <>
+            <span>Si mejoras lo que marcaste, tu nota pasaría de</span>
+            <strong>
+              {num(ice)} → {num(meta)}
+            </strong>
+            <Chip tono={tonoBanda(bandaDe(meta))}>{BANDAS[bandaDe(meta)].chip}</Chip>
+            <span className="muted">+{subida} puntos</span>
+          </>
+        ) : (
+          <span>Marca una o más partes para ver hasta dónde puede subir tu nota.</span>
+        )}
       </div>
-    </div>
+    </>
   );
 }

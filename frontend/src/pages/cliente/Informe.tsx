@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ConDatos } from '../../app/Estados';
 import { Pagina } from '../../app/Pagina';
 import { useCliente } from '../../app/RoleProvider';
@@ -6,12 +7,14 @@ import type { HogarCliente } from '../../domain/types';
 import { HojaPrevia, paginasInformeCliente } from '../../features/reportes/InformeCliente';
 import s from '../../features/reportes/hoja.module.css';
 import { useImprimir } from '../../features/reportes/imprimir';
+import { Visor } from '../../features/reportes/Visor';
 import { useServicio } from '../../services/useServicio';
 import { Button, Card, cx, Icon } from '../../ui';
 import g from '../pages.module.css';
 
 function Contenido({ h }: { h: HogarCliente }) {
   const { imprimir, zona } = useImprimir();
+  const [ver, setVer] = useState<number | null>(null);
   const paginas = paginasInformeCliente(h);
   const mes = mesAnio(h.mesReferencia.mes);
   const descargar = () =>
@@ -20,7 +23,7 @@ function Contenido({ h }: { h: HogarCliente }) {
       paginas.map((p) => <div key={p.titulo}>{p.nodo}</div>),
     );
   const incluye = [
-    ['Mi nota y qué la mueve', `${h.ice}/100 y sus 5 partes`],
+    ['Mi nota y qué la mueve', `${Math.round(h.ice)}/100, frente a similares`],
     ['Consumo por hora y por mes', 'Frente a hogares similares'],
     ['Pistas de uso', `${h.pistas.length} señales con su confianza`],
     ['Recibo explicado', h.recibo ? capital(mesAnio(h.recibo.emitida.slice(0, 7))) : 'Sin recibo'],
@@ -39,6 +42,7 @@ function Contenido({ h }: { h: HogarCliente }) {
               </span>
               <span className="muted">
                 Incluye tu nota, consumo, pistas, recibo explicado, plan con kWh y pesos, y la simulación.
+                Toca una página para verla en grande.
               </span>
             </div>
           </div>
@@ -46,10 +50,16 @@ function Contenido({ h }: { h: HogarCliente }) {
         </div>
       </Card>
       <div className={cx(s.previa, 'solo-pc')}>
-        {paginas.map((p) => (
-          <HojaPrevia key={p.titulo} etiqueta={p.titulo}>
-            {p.nodo}
-          </HojaPrevia>
+        {paginas.map((p, i) => (
+          <button
+            key={p.titulo}
+            type="button"
+            className={s.miniatura}
+            onClick={() => setVer(i)}
+            aria-label={`Ver la página ${i + 1}: ${p.titulo}`}
+          >
+            <HojaPrevia etiqueta={p.titulo}>{p.nodo}</HojaPrevia>
+          </button>
         ))}
       </div>
 
@@ -78,7 +88,17 @@ function Contenido({ h }: { h: HogarCliente }) {
         <Button bloque onClick={descargar}>
           Descargar PDF
         </Button>
+        <Button bloque variante="outline" onClick={() => setVer(0)} style={{ marginTop: 10 }}>
+          Ver las páginas
+        </Button>
       </div>
+      <Visor
+        paginas={paginas}
+        indice={ver}
+        onCambiar={setVer}
+        onCerrar={() => setVer(null)}
+        onDescargar={descargar}
+      />
       {zona}
     </>
   );

@@ -38,3 +38,31 @@
     color: var(--gray);
   }
 }
+
+/*
+ * Rejilla de pistas: en PC las tarjetas comparten filas con subgrid, así cabecera, texto, gráfica y
+ * «Qué puedes hacer» quedan a la misma altura en toda la fila, tenga cada una el texto que tenga.
+ */
+.pistas {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 1024px) {
+  .pistas {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(300px, (100% - 2 * var(--gap)) / 3)), 1fr));
+  }
+  .pistas > .card {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    row-gap: 12px;
+    align-content: start;
+  }
+  .pistas > .card > .grafica {
+    align-self: center;
+  }
+  .pistas > .card > .accion {
+    margin-top: 0;
+  }
+}

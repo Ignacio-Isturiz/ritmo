@@ -1,7 +1,7 @@
 /** Textos de la nota, armados con las cifras del notebook. Tono: claro, honesto y cercano. */
 import { PESOS_ICE, TEXTO_PUNTA } from '../../domain/catalogo';
 import { num, pct } from '../../domain/formato';
-import { pesosEnergia } from '../../domain/ice';
+import { iceEnergia, pesosEnergia } from '../../domain/ice';
 import type { ClaveSub, HogarCliente, Subindices } from '../../domain/types';
 
 export interface TextoSub {
@@ -77,6 +77,26 @@ export function loQueMasBaja(subs: TextoSub[]): TextoSub {
   const resta = (x: TextoSub) => (x.valor === null ? 0 : (100 - x.valor) * x.peso);
   return [...subs].sort((a, b) => resta(b) - resta(a))[0];
 }
+
+/** Nivel al que se propone llevar cada parte: donde empieza el rango «Bueno». */
+export const OBJETIVO_PARTE = 60;
+
+/**
+ * Nota que tendría el hogar si las partes elegidas llegaran a OBJETIVO_PARTE, con la misma fórmula del
+ * ICE (promedio ponderado de las partes de energía).
+ */
+export function notaConMejoras(sub: Partial<Subindices>, mejoras: Iterable<ClaveSub>): number {
+  const nuevo: Partial<Subindices> = { ...sub };
+  for (const k of mejoras) {
+    const v = sub[k];
+    if (v !== null && v !== undefined) nuevo[k] = Math.max(v, OBJETIVO_PARTE);
+  }
+  return iceEnergia(nuevo);
+}
+
+/** Puntos que suma a la nota llevar una sola parte a OBJETIVO_PARTE. */
+export const puntosParte = (sub: Partial<Subindices>, k: ClaveSub) =>
+  Math.round((notaConMejoras(sub, [k]) - iceEnergia(sub)) * 10) / 10;
 
 export function colorSub(v: number | null): string {
   if (v === null) return 'var(--gray)';

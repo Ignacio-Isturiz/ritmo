@@ -74,15 +74,9 @@ function Contenido({ h }: { h: HogarCliente }) {
               <span className="solo-movil">Ahorro posible</span>
             </>
           }
-          nota={<span className="solo-pc">≈ {pesos(h.ahorro.pesosMes)} · estimación</span>}
+          nota={<span className="solo-pc">≈ {pesos(h.ahorro.pesosMes)} al mes · estimación</span>}
         >
-          <Cifra
-            valor={h.ahorro.kwhMes}
-            formato={(x) => num(x, 1)}
-            prefijo="≈ "
-            unidad="kWh/mes"
-            color="var(--lime)"
-          />
+          <Cifra valor={h.ahorro.kwhMes} formato={(x) => num(x, 1)} unidad="kWh/mes" color="var(--lime)" />
         </Stat>
         <span className="solo-pc">
           <TextLink to={RUTAS.cliente.plan} claro>

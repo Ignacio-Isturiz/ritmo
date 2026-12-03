@@ -7,7 +7,6 @@
 .notaTermo {
   flex: 1;
   display: flex;
-  align-items: center;
   min-height: 0;
 }
 .lista {
@@ -41,62 +40,137 @@
   font-size: var(--fs-24);
 }
 
-/* Filas completas de Mi nota */
-.filas {
+/* Partes de Mi nota: cada una es un paso de mejora con su botón «Mejorar a 60» */
+.partes {
   list-style: none;
   margin: 0;
   padding: 0;
-}
-.fila {
-  display: grid;
-  grid-template-columns: minmax(150px, 1.3fr) auto 48px minmax(180px, 1.6fr);
-  gap: 16px;
-  align-items: center;
-  padding: 12px 0;
-  border-top: 1px solid var(--line);
-}
-.fila:last-child {
-  border-bottom: 1px solid var(--line);
-}
-/* Celular y PC estrecho (o con zoom): cada parte en dos filas */
-@media (max-width: 1279px) {
-  .fila {
-    grid-template-columns: 1fr auto;
-    gap: 6px 12px;
-  }
-  .fila > :nth-child(2) {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-  .fila > :nth-child(4) {
-    grid-column: 1 / -1;
-  }
-}
-.bandas {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.bandas li {
-  display: flex;
-  justify-content: space-between;
-  padding: 9px 0;
-  border-top: 1px solid var(--line);
-  color: var(--gray);
-}
-.bandaActiva {
-  color: var(--ink) !important;
-  font-weight: 700;
-}
-.pesos {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  justify-content: space-evenly;
 }
-.pesosEtiquetas {
+.parte {
   display: flex;
-  gap: 3px;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 12px;
+  margin: 0 -12px;
+  border-radius: var(--r-control);
+  transition: background-color var(--t-fast) ease;
+}
+.parte + .parte {
+  box-shadow: 0 -1px 0 var(--line);
+}
+.parteElegida {
+  background: var(--cream);
+}
+.parteElegida + .parte,
+.parte + .parteElegida {
+  box-shadow: none;
+}
+.parteCab {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) auto minmax(150px, auto);
+  gap: 8px 20px;
+  align-items: center;
+}
+.parteNombre {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+.peso {
   color: var(--gray);
+  font-size: 14px;
+}
+.parteValor {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.parteValor .valor {
+  min-width: 36px;
+  text-align: right;
+}
+.parteTexto {
+  margin: 0;
+  max-width: 72ch;
+}
+.mejorar {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 6px 0 14px;
+  border-radius: var(--r-control);
+  border: 1.5px solid var(--green);
+  background: var(--white);
+  color: var(--green);
+  font: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast) ease,
+    color var(--t-fast) ease;
+}
+.mejorar b {
+  background: var(--cream);
+  border-radius: var(--r-inner);
+  padding: 4px 8px;
+  font-variant-numeric: tabular-nums;
+}
+.mejorar:hover {
+  background: var(--cream);
+}
+.mejorar[aria-pressed='true'] {
+  background: var(--green);
+  color: var(--white);
+}
+.mejorar[aria-pressed='true'] b {
+  background: var(--lime);
+  color: var(--ink);
+}
+.yaBien {
+  justify-self: end;
+  color: var(--gray);
+  font-weight: 600;
+}
+.proyeccion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 14px 18px;
+  border-radius: var(--r-control);
+  background: var(--bg);
+}
+.proyeccion strong {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: var(--fs-24);
+  font-variant-numeric: tabular-nums;
+}
+/* Celular y PC estrecho: valor y botón bajo el nombre */
+@media (max-width: 1279px) {
+  .parteCab {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .parteNombre {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 480px) {
+  .parteCab {
+    grid-template-columns: 1fr;
+  }
+  .mejorar,
+  .yaBien {
+    justify-self: start;
+  }
 }
 
 /* Segmento en tablas: pastilla con el color del rasgo (fondo suave, texto oscurecido para contraste) */
