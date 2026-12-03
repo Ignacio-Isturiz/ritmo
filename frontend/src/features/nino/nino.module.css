@@ -1,10 +1,51 @@
+/* ---------- Pantalla: el encabezado arriba y dos tarjetas (5 + 7 columnas) que llenan la hoja ---------- */
+.pantalla {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.abajo {
+  display: grid;
+  gap: var(--gap);
+}
+@media (min-width: 1024px) {
+  .abajo {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+@media (min-width: 1024px) and (min-height: 720px) {
+  .pantalla {
+    height: calc(100vh - 140px);
+  }
+  .abajo {
+    flex: 1;
+    min-height: 0;
+  }
+  .donde,
+  .quien {
+    min-height: 0;
+  }
+  /* La esquina de abajo a la derecha es del botón del chat: la última fila queda por encima */
+  .abajo > .quien {
+    padding-bottom: 48px;
+  }
+  .cajaUsos .usos > li {
+    padding: 6px 0;
+  }
+}
+
 /* ---------- Encabezado: ¿cuánto se puede lograr? ---------- */
+.hero {
+  padding: 18px 24px;
+  gap: 14px;
+  flex: none;
+}
 .heroCab {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 16px 32px;
+  gap: 16px;
 }
 .heroTitulo {
   display: flex;
@@ -14,29 +55,36 @@
   min-width: 0;
 }
 .kicker {
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
   background: rgba(122, 212, 0, 0.16);
   color: var(--lime);
   border-radius: var(--r-inner);
-  padding: 2px 10px;
+  padding: 0 10px;
   font-weight: 700;
+  white-space: nowrap;
 }
 .pregunta {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 800;
   font-size: var(--fs-24);
-  line-height: 1.2;
+  line-height: 30px;
+  color: var(--white);
 }
 
 /* Selector de recorte: pastillas en fila */
 .recorte {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  align-items: flex-end;
+  gap: 8px;
   min-width: 0;
 }
 .recorteRotulo {
   color: var(--ink-muted);
+  font-weight: 600;
 }
 .pastillas {
   display: flex;
@@ -47,10 +95,11 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: var(--touch);
-  padding: 0 16px;
+  height: 40px;
+  padding: 0 14px;
   border-radius: var(--r-control);
-  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  border: 0;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
   background: transparent;
   color: var(--white);
   font: inherit;
@@ -59,68 +108,72 @@
   cursor: pointer;
   transition:
     background-color var(--t-fast) ease,
-    border-color var(--t-fast) ease,
+    box-shadow var(--t-fast) ease,
     color var(--t-fast) ease;
 }
 .pastilla:hover {
-  border-color: rgba(255, 255, 255, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
 }
 .pastilla[aria-pressed='true'] {
   background: var(--lime);
-  border-color: var(--lime);
+  box-shadow: none;
   color: var(--ink);
 }
 .etiquetaPlan {
-  background: var(--ink-2);
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  background: var(--ink);
   color: var(--lime);
   border-radius: var(--r-data);
   padding: 0 6px;
-  font-size: 12px;
-  font-weight: 800;
-}
-.pastilla[aria-pressed='true'] .etiquetaPlan {
-  background: var(--ink);
+  font-weight: 700;
 }
 
-/* Cifras del recorte elegido: cuatro columnas separadas por una línea, sin cajas */
+/* Cifras del recorte elegido: cuatro columnas separadas por una línea vertical */
 .cifras {
-  margin: 8px 0 0;
-  padding-top: 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  margin: 0 0 0 -20px;
   display: grid;
-  gap: 16px 24px;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 16px 20px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .cifras > div {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
   min-width: 0;
+  padding-left: 20px;
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
 }
 .cifras dt {
   color: var(--ink-muted);
+  font-weight: 600;
 }
 .cifras dd {
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  align-items: flex-start;
+  gap: 6px;
   color: var(--ink-muted);
+  min-width: 0;
 }
-.cifras strong {
+.prefijo {
   font-family: var(--font-display);
-  font-weight: 900;
-  font-size: 34px;
-  line-height: 1.1;
-  color: var(--lime);
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
+  font-size: var(--fs-24);
+  font-weight: 800;
+  vertical-align: top;
+  line-height: 1;
+  margin-right: 6px;
+  position: relative;
+  top: 8px;
 }
 .puntos {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
-  padding-top: 4px;
+  gap: 6px;
+  height: 20px;
+  align-items: center;
 }
 .puntos > i {
   width: 12px;
@@ -133,44 +186,67 @@
 }
 .puntoSale {
   background: transparent;
-  box-shadow: inset 0 0 0 2px var(--lime);
+  box-shadow: inset 0 0 0 2px var(--ink-muted);
 }
 
 /* ---------- Tarjetas de abajo ---------- */
-.cab {
+.donde,
+.quien {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 8px;
+  min-width: 0;
+}
+.quien {
+  gap: 10px;
+}
+.cab {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+}
+.cab h2 {
+  margin: 0;
+  line-height: 30px;
+}
+.cab .muted {
+  display: block;
 }
 .caja {
   position: relative;
 }
-.pie {
-  margin: 0;
-}
-/* La lista de usos crece con la tarjeta: las filas se reparten el alto, sin hueco al final */
+/* La lista de usos crece con la tarjeta y la nota queda al fondo */
 .cajaUsos {
   flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
+  gap: 8px;
 }
-.cajaUsos > .usos {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-around;
-}
-.supuestos {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.45;
-  color: var(--ink-2);
+.pie {
+  margin-top: auto;
   background: var(--bg);
   border-radius: var(--r-control);
-  padding: 10px 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  color: var(--ink);
 }
-.supuestos strong {
-  color: var(--amber-ink);
+.verSupuestos {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  color: var(--green);
+  cursor: pointer;
+  text-align: left;
+}
+.verSupuestos:hover {
+  text-decoration: underline;
 }
 
 /* ¿Dónde se puede ahorrar? Cada uso: nombre y acción a la izquierda, su parte a la derecha */
@@ -181,19 +257,13 @@
 }
 .usos > li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(110px, 0.6fr);
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) 128px;
+  gap: 14px;
   align-items: center;
-  padding: 10px 8px;
-  margin: 0 -8px;
-  border-radius: var(--r-inner);
-  transition: background-color var(--t-fast) ease;
+  padding: 8px 0;
 }
 .usos > li + li {
-  box-shadow: 0 -1px 0 var(--line);
-}
-.usos > li:hover {
-  background: var(--bg);
+  border-top: 1px solid var(--line);
 }
 .usoNombre {
   display: flex;
@@ -203,9 +273,9 @@
 }
 .usoNombre > i {
   flex: none;
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--r-data);
   margin-top: 5px;
 }
 .usoNombre > span {
@@ -215,13 +285,13 @@
 }
 .accion {
   color: var(--gray);
-  line-height: 1.3;
 }
 .usoCifra {
   min-width: 0;
-  display: grid;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
   gap: 4px;
-  justify-items: end;
   font-variant-numeric: tabular-nums;
 }
 .usoCifra > strong {
@@ -230,23 +300,11 @@
   font-size: var(--fs-24);
   line-height: 1;
 }
-.pista {
-  width: 100%;
-  height: 8px;
-  border-radius: var(--r-data);
-  background: var(--line);
-  overflow: hidden;
-}
-.pista > i {
-  display: block;
-  height: 100%;
-  border-radius: var(--r-data);
-}
 .enPunta {
   color: var(--orange-ink);
-  font-size: 13px;
   font-weight: 700;
   text-align: right;
+  white-space: nowrap;
 }
 
 /* ¿A quién ayudar primero? Dos grupos: apoyo de pago y los que salen con el plan */
@@ -254,89 +312,89 @@
   margin: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
+  gap: 6px 16px;
   color: var(--gray);
 }
 .leyenda > span {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  white-space: nowrap;
+}
+.mBarra,
+.mTope {
+  width: 18px;
+  height: 3px;
+  border-radius: var(--r-data);
 }
 .mBarra {
-  width: 16px;
-  height: 10px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, var(--orange) 50%, var(--green) 50%);
+  background: var(--orange);
 }
 .mTope {
-  width: 3px;
-  height: 14px;
-  border-radius: 2px;
   background: var(--ink);
 }
-.grupos {
+/* Los grupos se reparten el alto de la tarjeta: las filas crecen, sin hueco al final */
+.cajaCasos {
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 14px;
 }
 .grupo {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  flex: 1 1 auto;
 }
 .grupoTitulo {
-  margin: 0 0 4px;
-  align-self: flex-start;
-  display: inline-flex;
+  margin: 6px 0 2px;
+  display: flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 10px;
-  border-radius: var(--r-inner);
   font-family: var(--font-ui);
   font-size: var(--fs-15);
   font-weight: 700;
 }
-.grupoTitulo > span {
-  min-width: 22px;
-  height: 22px;
-  padding: 0 6px;
-  border-radius: 11px;
-  display: inline-grid;
-  place-items: center;
-  background: var(--white);
-  font-size: 13px;
+.grupoChip {
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  border-radius: var(--r-inner);
+  white-space: nowrap;
 }
 .si {
   color: var(--green);
+}
+.si .grupoChip {
   background: var(--cream);
 }
 .no {
   color: var(--orange-ink);
+}
+.no .grupoChip {
   background: var(--peach);
 }
 .casos {
   list-style: none;
   margin: 0;
   padding: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
 }
 .caso {
   display: grid;
-  grid-template-columns: 56px minmax(0, 1fr) minmax(130px, auto);
+  grid-template-columns: 56px minmax(0, 1fr) 150px;
   gap: 14px;
   align-items: center;
-  padding: 5px 8px;
-  margin: 0 -8px;
-  border-radius: var(--r-inner);
-  transition: background-color var(--t-fast) ease;
-}
-.caso:hover {
-  background: var(--bg);
+  min-height: 30px;
 }
 .casaId {
   font-family: var(--font-display);
   font-weight: 800;
   font-size: var(--fs-24);
-  line-height: 1.2;
+  line-height: 1;
   color: var(--ink);
   text-decoration: none;
 }
@@ -346,18 +404,15 @@
 .reciboPista {
   position: relative;
   height: 12px;
-  border-radius: var(--r-data);
-  background: var(--bg);
-}
-.caso:hover .reciboPista {
-  background: var(--white);
+  border-radius: var(--r-pill);
+  background: #edf1e8;
 }
 .reciboPista > i {
   position: absolute;
   top: 0;
   bottom: 0;
   left: 0;
-  border-radius: var(--r-data);
+  border-radius: var(--r-pill);
 }
 .reciboSi {
   background: var(--green);
@@ -369,14 +424,18 @@
   width: 3px;
   top: -5px;
   bottom: -5px;
-  margin-left: -1.5px;
+  margin-left: -1px;
   background: var(--ink);
-  border-radius: 2px;
+  border-radius: var(--r-data);
 }
 .diferencia {
   text-align: right;
   white-space: nowrap;
+  color: var(--gray);
   font-variant-numeric: tabular-nums;
+}
+.diferencia strong {
+  font-weight: 700;
 }
 .difSi {
   color: var(--green);
@@ -385,13 +444,13 @@
   color: var(--orange-ink);
 }
 
-/* Celular: el uso en dos filas y el número de cada casa más compacto */
+/* Celular: cifras en dos columnas y el número de cada casa más compacto */
 @media (max-width: 1023px) {
-  .cifras strong {
-    font-size: var(--fs-24);
-  }
   .cifras {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .recorte {
+    align-items: flex-start;
   }
   .pastillas {
     display: grid;
@@ -404,31 +463,4 @@
     grid-template-columns: 48px minmax(0, 1fr) auto;
     gap: 10px;
   }
-  .diferencia {
-    font-size: 14px;
-  }
-}
-
-/* Pantallas de PC más bajas (o con zoom): filas más juntas para que todo quepa sin desplazar */
-@media (min-width: 1024px) and (max-height: 944px) {
-  .casaId {
-    font-size: 18px;
-  }
-  .caso {
-    padding-block: 2px;
-  }
-  .grupos {
-    gap: 8px;
-  }
-  .usos > li {
-    padding-block: 6px;
-  }
-}
-.supuestos summary {
-  cursor: pointer;
-  font-weight: 700;
-  color: var(--amber-ink);
-}
-.supuestos[open] summary {
-  margin-bottom: 4px;
 }

@@ -235,17 +235,25 @@ export function Ticks({
   total = 20,
   color,
   label,
+  alto,
 }: {
   valor: number;
   max?: number;
   total?: number;
   color?: string;
   label?: string;
+  /** Alto de las marcas en px (por defecto 20). */
+  alto?: number;
 }) {
   const on = Math.round((Math.max(0, Math.min(valor, max)) / max) * total);
   const c = color ?? (valor / max < 0.5 ? 'var(--orange)' : 'var(--green)');
   return (
-    <span className={s.ticks} role="img" aria-label={label ?? `${Math.round(valor)} de ${max}`}>
+    <span
+      className={s.ticks}
+      style={alto ? { height: alto } : undefined}
+      role="img"
+      aria-label={label ?? `${Math.round(valor)} de ${max}`}
+    >
       {Array.from({ length: total }, (_, i) => (
         <span key={i} className={s.tick} style={i < on ? { background: c } : undefined} />
       ))}
@@ -274,6 +282,7 @@ export function Cifra({
   unidad,
   prefijo,
   color,
+  colorUnidad,
   mediana,
   grandeEnMovil,
   className,
@@ -283,6 +292,8 @@ export function Cifra({
   unidad?: ReactNode;
   prefijo?: ReactNode;
   color?: string;
+  /** Color de la unidad (por defecto, gris; blanco en tarjeta oscura). */
+  colorUnidad?: string;
   /** Cifra secundaria de 24 px. */
   mediana?: boolean;
   /** Mantiene 56 px también en celular (por defecto baja a 24). */
@@ -333,7 +344,7 @@ export function Cifra({
         <span ref={ref}>{final}</span>
       </span>
       {unidad && (
-        <span className={s.cifraUnidad} aria-hidden="true">
+        <span className={s.cifraUnidad} style={{ color: colorUnidad }} aria-hidden="true">
           {unidad}
         </span>
       )}
@@ -374,7 +385,7 @@ function useAjusteAncho(
     // El tamaño base cambia con los cortes de pantalla (56 → 24 px en celular): se vuelve a medir
     // solo cuando el texto ya es el final, para no medir a mitad del conteo.
     const ro = new ResizeObserver(() => {
-      if (n.textContent === texto) medir();
+      if (n.textContent?.endsWith(texto)) medir();
       ajustar();
     });
     ro.observe(padre);

@@ -4,19 +4,29 @@ import { ConDatos } from '../../app/Estados';
 import { Pagina } from '../../app/Pagina';
 import { useGlobo } from '../../charts/Globo';
 import { RUTAS } from '../../config/routes';
-import { ACCION_USO, TEXTO_PUNTA, USOS } from '../../domain/catalogo';
+import { TEXTO_PUNTA, USOS } from '../../domain/catalogo';
 import { num, pct, pesos } from '../../domain/formato';
 import { casasEnApuros, usosDelSistema, type CasoNino, type UsoSistema } from '../../domain/nino';
-import type { HogarDatos, Sistema } from '../../domain/types';
+import type { CategoriaUso, HogarDatos, Sistema } from '../../domain/types';
 import s from '../../features/nino/nino.module.css';
 import { documentoNino } from '../../features/reportes/acciones';
 import { useImprimir } from '../../features/reportes/imprimir';
 import { epmService } from '../../services/epmService';
 import { useServicio } from '../../services/useServicio';
-import { Button, Card, CardTitle, cx } from '../../ui';
-import g from '../pages.module.css';
+import { Card, Cifra, cx, IconTile, Ticks } from '../../ui';
+import { BotonDescarga } from './CabeceraHogares';
 
 const SIN_PLAN = 'sin';
+const MUTED = 'var(--ink-muted)';
+
+/** Qué hacer con cada uso, en una línea. */
+const ACCION_CORTA: Record<CategoriaUso, string> = {
+  base: 'Desconectar lo que queda en espera',
+  noche: 'Apagar lo que no se usa; LED',
+  motores: `Usarlos fuera de ${TEXTO_PUNTA}`,
+  potentes: `Usarlos fuera de ${TEXTO_PUNTA}`,
+  sin_identificar: 'Sin acción específica',
+};
 
 /* ------------------------------------------------------------ ¿Cuánto se puede lograr? */
 
@@ -28,11 +38,11 @@ function Escenarios({ sistema, casas }: { sistema: Sistema; casas: number }) {
   const e = n.escenarios.find((x) => x.escenario === sel);
   const opciones = [
     { id: SIN_PLAN, titulo: 'Sin plan', central: false },
-    ...n.escenarios.map((x) => ({ id: x.escenario, titulo: `− ${pct(x.reduccion)}`, central: x.central })),
+    ...n.escenarios.map((x) => ({ id: x.escenario, titulo: `- ${pct(x.reduccion)}`, central: x.central })),
   ];
   const riesgoCon = e?.riesgoCon ?? central.riesgoSin;
   return (
-    <Card tono="oscura" aria-labelledby="resumen">
+    <Card tono="oscura" className={s.hero} aria-labelledby="resumen">
       <div className={s.heroCab}>
         <div className={s.heroTitulo}>
           <span className={s.kicker}>Si El Niño sube la energía {pct(n.alza)}</span>
@@ -64,23 +74,39 @@ function Escenarios({ sistema, casas }: { sistema: Sistema; casas: number }) {
         <div>
           <dt>Ahorro al mes</dt>
           <dd>
-            <strong>{num(e?.ahorroKwhMes ?? 0)} kWh</strong>
+            <Cifra
+              valor={e?.ahorroKwhMes ?? 0}
+              formato={(x) => num(x)}
+              unidad="kWh"
+              color="var(--lime)"
+              colorUnidad={MUTED}
+              grandeEnMovil
+            />
             <span>{pct(e?.parteAhorrada ?? 0, 1)} de lo que gastan</span>
           </dd>
         </div>
         <div>
-          <dt>En pesos</dt>
+          <dt>En pesos al mes</dt>
           <dd>
-            <strong>{pesos(e?.ahorroPesosMes ?? 0)}</strong>
-            <span>al mes, con la tarifa de cada casa</span>
+            <Cifra
+              valor={e?.ahorroPesosMes ?? 0}
+              formato={(x) => num(x)}
+              prefijo={<span className={s.prefijo}>$</span>}
+              color="var(--lime)"
+              grandeEnMovil
+            />
+            <span>con la tarifa de cada casa</span>
           </dd>
         </div>
         <div>
           <dt>Casas en apuros para pagar</dt>
           <dd>
-            <strong>
-              {central.riesgoSin} → {riesgoCon}
-            </strong>
+            <Cifra
+              valor={riesgoCon}
+              formato={() => `${central.riesgoSin} → ${riesgoCon}`}
+              color="var(--lime)"
+              grandeEnMovil
+            />
             <span className={s.puntos} aria-label={`${riesgoCon} de ${central.riesgoSin} siguen en apuros`}>
               {Array.from({ length: central.riesgoSin }, (_, i) => (
                 <i key={i} className={i < riesgoCon ? s.puntoApuro : s.puntoSale} />
@@ -91,7 +117,14 @@ function Escenarios({ sistema, casas }: { sistema: Sistema; casas: number }) {
         <div>
           <dt>Menos de {TEXTO_PUNTA}</dt>
           <dd>
-            <strong>{num(e?.kwPunta ?? 0, 2)} kW</strong>
+            <Cifra
+              valor={e?.kwPunta ?? 0}
+              formato={(x) => num(x, 2)}
+              unidad="kW"
+              color="var(--lime)"
+              colorUnidad={MUTED}
+              grandeEnMovil
+            />
             <span>de {num(n.kwPuntaBase, 1)} kW que piden juntas</span>
           </dd>
         </div>
@@ -115,23 +148,46 @@ function lecturaUso(u: UsoSistema): string {
 
 function DondeAhorrar({ usos, sistema, casas }: { usos: UsoSistema[]; sistema: Sistema; casas: number }) {
   const { ref, enElemento, cerrar, globo } = useGlobo<HTMLDivElement>();
+  const [supuestos, setSupuestos] = useState(false);
   const orden = [...usos].sort((a, b) => b.parte - a.parte);
   const n = sistema.nino;
   const central = n.escenarios.find((e) => e.central)!;
+  const textoSupuestos = `Supone que todas las casas cumplen y que cada recorte suma un ${pct(n.conducta)} de ahorro en el resto del consumo; el reparto por usos se estima sin medir cada aparato. Con el plan ahorran ${num(central.mwhAnio, 1)} MWh al año (${num(central.gwhAnio, 4)} GWh) y piden ${num(central.mwPunta, 5)} MW menos en hora punta.`;
+  const verSupuestos = (el: Element) => {
+    if (supuestos) {
+      setSupuestos(false);
+      cerrar();
+      return;
+    }
+    setSupuestos(true);
+    enElemento(el, { titulo: 'Estimación, no promesa', texto: textoSupuestos });
+  };
   return (
-    <Card className={cx(g.c5, g.estrechoIgual)} aria-labelledby="donde">
+    <Card className={s.donde} aria-labelledby="donde">
       <div className={s.cab}>
-        <CardTitle id="donde">¿Dónde se puede ahorrar?</CardTitle>
-        <span className="muted">Parte del consumo de las {casas} casas</span>
+        <IconTile name="energia" />
+        <div>
+          <h2 id="donde" className="t-24">
+            ¿Dónde se puede ahorrar?
+          </h2>
+          <span className="muted">Parte del consumo de las {casas} casas</span>
+        </div>
       </div>
-      <div ref={ref} className={cx(s.caja, s.cajaUsos)}>
-        <ul className={s.usos} onMouseLeave={cerrar}>
+      <div
+        ref={ref}
+        className={cx(s.caja, s.cajaUsos)}
+        onMouseLeave={() => {
+          if (!supuestos) cerrar();
+        }}
+      >
+        <ul className={s.usos}>
           {orden.map((u) => {
             const uso = USOS[u.categoria];
             return (
               <li
                 key={u.categoria}
-                onMouseEnter={(ev) =>
+                onMouseEnter={(ev) => {
+                  setSupuestos(false);
                   enElemento(ev.currentTarget, {
                     titulo: uso.nombre,
                     filas: [
@@ -140,43 +196,41 @@ function DondeAhorrar({ usos, sistema, casas }: { usos: UsoSistema[]; sistema: S
                       { nombre: 'Al mes entre las casas', valor: `${num(u.kwhMes)} kWh` },
                     ],
                     texto: lecturaUso(u),
-                  })
-                }
+                  });
+                }}
               >
                 <span className={s.usoNombre}>
                   <i style={{ background: uso.color }} aria-hidden="true" />
                   <span>
                     <strong>{uso.nombre}</strong>
-                    <span className={s.accion}>{ACCION_USO[u.categoria]}</span>
+                    <span className={s.accion}>{ACCION_CORTA[u.categoria]}</span>
                   </span>
                 </span>
                 <span className={s.usoCifra}>
                   <strong>{pct(u.parte)}</strong>
-                  <span className={s.pista} aria-hidden="true">
-                    <i style={{ width: `${u.parte * 100}%`, background: uso.color }} />
-                  </span>
-                  {pesaEnPunta(u) && (
-                    <span className={s.enPunta}>
-                      {pct(u.partePunta)} de {TEXTO_PUNTA}
-                    </span>
-                  )}
+                  <Ticks valor={u.parte * 100} total={20} color={uso.color} alto={14} label={pct(u.parte)} />
+                  {pesaEnPunta(u) && <span className={s.enPunta}>{pct(u.partePunta)} de la punta</span>}
                 </span>
               </li>
             );
           })}
         </ul>
+        <div className={s.pie}>
+          <span>
+            Las {casas} casas gastan {num(n.kwhMes)} kWh al mes. Mover ducha y lavadora fuera de {TEXTO_PUNTA}{' '}
+            baja esa hora hasta {pct(n.parteMovible)}, no el recibo.
+          </span>
+          <button
+            type="button"
+            className={s.verSupuestos}
+            aria-expanded={supuestos}
+            onClick={(ev) => verSupuestos(ev.currentTarget)}
+          >
+            Estimación, no promesa: ver supuestos ›
+          </button>
+        </div>
         {globo}
       </div>
-      <p className={cx('muted', s.pie)}>
-        Entre las {casas} casas gastan {num(sistema.nino.kwhMes)} kWh al mes. Mover la ducha y la lavadora
-        fuera de {TEXTO_PUNTA} bajaría esa hora hasta un {pct(sistema.nino.parteMovible)}, pero no el recibo.
-      </p>
-      <details className={s.supuestos}>
-        <summary>Estimación, no promesa: ver supuestos</summary>Supone que todas las casas cumplen y que cada
-        recorte suma un {pct(n.conducta)} de ahorro en el resto del consumo; el reparto por usos se estima sin
-        medir cada aparato. Con el plan ahorran {num(central.mwhAnio, 1)} MWh al año (
-        {num(central.gwhAnio, 4)} GWh) y piden {num(central.mwPunta, 5)} MW menos en hora punta.
-      </details>
     </Card>
   );
 }
@@ -184,11 +238,9 @@ function DondeAhorrar({ usos, sistema, casas }: { usos: UsoSistema[]; sistema: S
 /* ------------------------------------------------------------ ¿A quién ayudar primero? */
 
 function lecturaCaso(c: CasoNino): string {
-  const tope = c.hogar.nino.capacidad ?? 0;
-  const base = `Con el alza su recibo llegaría a ${pesos(c.reciboSin)}, por encima de los ${pesos(tope)} que ya ha pagado a tiempo.`;
   return c.sale
-    ? `${base} Con el plan baja a ${pesos(c.reciboCon)} y queda dentro de lo que puede pagar.`
-    : `${base} Aun con el plan (${pesos(c.reciboCon)}) sigue por encima: conviene ofrecer apoyo de pago.`;
+    ? 'Con el plan queda dentro de lo que ya ha pagado a tiempo.'
+    : 'Ni cumpliendo el plan alcanza a pagar.';
 }
 
 function Grupo({
@@ -209,7 +261,8 @@ function Grupo({
   return (
     <section className={s.grupo} aria-label={titulo}>
       <h3 className={cx(s.grupoTitulo, sale ? s.si : s.no)}>
-        {titulo} <span>{casos.length}</span>
+        <span className={s.grupoChip}>{titulo}</span>
+        {casos.length} {casos.length === 1 ? 'casa' : 'casas'}
       </h3>
       <ul className={s.casos}>
         {casos.map((c) => {
@@ -217,16 +270,21 @@ function Grupo({
           const diferencia = tope - c.reciboCon;
           return (
             <li key={c.hogar.id} className={s.caso} onMouseEnter={(ev) => onCaso(ev.currentTarget, c)}>
-              <Link to={RUTAS.epm.hogar(c.hogar.id)} state={{ desde: 'hogares' }} className={s.casaId}>
+              <Link
+                to={RUTAS.epm.hogar(c.hogar.id)}
+                state={{ desde: 'hogares' }}
+                className={s.casaId}
+                onFocus={(ev) => onCaso(ev.currentTarget.parentElement!, c)}
+              >
                 {c.hogar.id}
               </Link>
               <span className={s.reciboPista} aria-hidden="true">
                 <i className={sale ? s.reciboSi : s.reciboNo} style={{ width: w(c.reciboCon) }} />
                 <i className={s.reciboTope} style={{ left: w(tope) }} />
               </span>
-              <span className={cx(s.diferencia, diferencia >= 0 ? s.difSi : s.difNo)}>
+              <span className={s.diferencia}>
                 {diferencia >= 0 ? 'le sobran ' : 'le faltan '}
-                <strong>{pesos(Math.abs(diferencia))}</strong>
+                <strong className={diferencia >= 0 ? s.difSi : s.difNo}>{pesos(Math.abs(diferencia))}</strong>
               </span>
             </li>
           );
@@ -240,54 +298,51 @@ function AQuienAyudar({ casos }: { casos: CasoNino[] }) {
   const { ref, enElemento, cerrar, globo } = useGlobo<HTMLDivElement>();
   const max = Math.max(...casos.flatMap((c) => [c.reciboCon, c.hogar.nino.capacidad ?? 0])) * 1.05 || 1;
   const mostrar = (el: HTMLElement, c: CasoNino) =>
-    enElemento(el, {
-      titulo: `${c.hogar.id} · recibo con el alza`,
+    enElemento(el.querySelector(`.${s.reciboPista}`) ?? el, {
+      titulo: `${c.hogar.id} · con el alza y el plan`,
       filas: [
-        { nombre: 'Sin plan', valor: pesos(c.reciboSin), color: '#F2B37A' },
-        { nombre: 'Con plan', valor: pesos(c.reciboCon), color: c.sale ? '#007934' : '#D56B00' },
-        { nombre: 'Máximo pagado a tiempo', valor: pesos(c.hogar.nino.capacidad ?? 0), color: '#FFFFFF' },
-        { nombre: 'Ahorro con el plan', valor: `${num(c.hogar.ahorro.kwhMes, 1)} kWh/mes` },
-        ...c.focos.map((u) => ({
-          nombre: USOS[u.categoria].nombre,
-          valor: pct(u.fraccion),
-          color: USOS[u.categoria].color,
-        })),
+        { nombre: 'Recibo esperado', valor: pesos(c.reciboCon), color: c.sale ? '#7AD400' : '#D56B00' },
+        { nombre: 'Lo más alto que pagó a tiempo', valor: pesos(c.hogar.nino.capacidad ?? 0) },
+        { nombre: 'Recibo con el alza, sin plan', valor: pesos(c.reciboSin) },
       ],
       texto: lecturaCaso(c),
     });
   return (
-    <Card className={cx(g.c7, g.estrechoIgual)} aria-labelledby="quien">
+    <Card className={s.quien} aria-labelledby="quien">
       <div className={s.cab}>
-        <CardTitle id="quien">¿A quién ayudar primero?</CardTitle>
-        <span className="muted">
-          Casas cuyo recibo con el alza supera el más alto que ya pagaron a tiempo
-        </span>
+        <IconTile name="hogares" />
+        <div>
+          <h2 id="quien" className="t-24">
+            ¿A quién ayudar primero?
+          </h2>
+          <span className="muted">
+            Casas cuyo recibo con el alza supera lo más alto que ya pagaron a tiempo
+          </span>
+        </div>
       </div>
       <p className={s.leyenda} aria-hidden="true">
         <span>
           <i className={s.mBarra} /> Recibo con el alza y el plan
         </span>
         <span>
-          <i className={s.mTope} /> Lo más alto que ya pagó a tiempo
+          <i className={s.mTope} /> Lo más alto que pagó a tiempo
         </span>
       </p>
-      <div ref={ref} className={s.caja} onMouseLeave={cerrar}>
-        <div className={s.grupos}>
-          <Grupo
-            titulo="Necesitan apoyo de pago"
-            casos={casos.filter((c) => !c.sale)}
-            sale={false}
-            max={max}
-            onCaso={mostrar}
-          />
-          <Grupo
-            titulo="Salen del apuro con el plan"
-            casos={casos.filter((c) => c.sale)}
-            sale
-            max={max}
-            onCaso={mostrar}
-          />
-        </div>
+      <div ref={ref} className={cx(s.caja, s.cajaCasos)} onMouseLeave={cerrar}>
+        <Grupo
+          titulo="Necesitan apoyo de pago"
+          casos={casos.filter((c) => !c.sale)}
+          sale={false}
+          max={max}
+          onCaso={mostrar}
+        />
+        <Grupo
+          titulo="Salen del apuro con el plan"
+          casos={casos.filter((c) => c.sale)}
+          sale
+          max={max}
+          onCaso={mostrar}
+        />
         {globo}
       </div>
     </Card>
@@ -299,13 +354,13 @@ function AQuienAyudar({ casos }: { casos: CasoNino[] }) {
 /** Cuánto se logra (arriba); dónde ahorrar y a quién ayudar (lado a lado). */
 function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Sistema }) {
   return (
-    <>
+    <div className={s.pantalla}>
       <Escenarios sistema={sistema} casas={hogares.length} />
-      <div className={g.grid}>
+      <div className={s.abajo}>
         <DondeAhorrar usos={usosDelSistema(hogares)} sistema={sistema} casas={hogares.length} />
         <AQuienAyudar casos={casasEnApuros(hogares)} />
       </div>
-    </>
+    </div>
   );
 }
 
@@ -318,15 +373,13 @@ export default function Nino() {
       tituloMovil="El Niño"
       subtitulo="Menos lluvia, energía más escasa y cara: qué pueden hacer estas casas"
       accion={
-        <Button
-          variante="outline"
-          disabled={r.estado !== 'listo'}
+        <BotonDescarga
+          texto="Informe El Niño"
+          label="Descargar el informe El Niño"
           onClick={() =>
             r.estado === 'listo' && imprimir('Aporte RITMO ante El Niño', documentoNino(...r.datos))
           }
-        >
-          Descargar informe El Niño
-        </Button>
+        />
       }
     >
       <ConDatos r={r}>{([hogares, sistema]) => <Contenido hogares={hogares} sistema={sistema} />}</ConDatos>
