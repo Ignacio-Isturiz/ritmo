@@ -9,13 +9,14 @@ import s from '../../features/reportes/hoja.module.css';
 import { useImprimir } from '../../features/reportes/imprimir';
 import { Visor } from '../../features/reportes/Visor';
 import { useServicio } from '../../services/useServicio';
-import { Button, Card, cx, Icon } from '../../ui';
+import { Button, Card, cx, IconTile } from '../../ui';
 import g from '../pages.module.css';
 
 function Contenido({ h }: { h: HogarCliente }) {
   const { imprimir, zona } = useImprimir();
   const [ver, setVer] = useState<number | null>(null);
   const paginas = paginasInformeCliente(h);
+  const previas = paginasInformeCliente(h, true);
   const mes = mesAnio(h.mesReferencia.mes);
   const descargar = () =>
     imprimir(
@@ -31,26 +32,28 @@ function Contenido({ h }: { h: HogarCliente }) {
     ['Sigo igual o cumplo el plan', 'Comparación'],
   ];
   return (
-    <>
+    <div className={s.pantallaInforme}>
       <Card className="solo-pc" data-guia="informe">
-        <div className={g.entre}>
+        <div className={g.entre} style={{ flexWrap: 'nowrap' }}>
           <div className={g.paso}>
-            <Icon name="informe" />
+            <IconTile name="informe" />
             <div className={g.texto2}>
-              <span className="strong">
+              <h2 className="t-24">
                 Informe del hogar {h.id} · {mes} · 3 páginas
-              </span>
+              </h2>
               <span className="muted">
                 Incluye tu nota, consumo, pistas, recibo explicado, plan con kWh y pesos, y la simulación.
                 Toca una página para verla en grande.
               </span>
             </div>
           </div>
-          <Button onClick={descargar}>Descargar PDF</Button>
+          <Button onClick={descargar} icono="informe">
+            Descargar PDF
+          </Button>
         </div>
       </Card>
       <div className={cx(s.previa, 'solo-pc')}>
-        {paginas.map((p, i) => (
+        {previas.map((p, i) => (
           <button
             key={p.titulo}
             type="button"
@@ -100,7 +103,7 @@ function Contenido({ h }: { h: HogarCliente }) {
         onDescargar={descargar}
       />
       {zona}
-    </>
+    </div>
   );
 }
 
