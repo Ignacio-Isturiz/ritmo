@@ -46,16 +46,14 @@
   grid-template-columns: repeat(25, minmax(0, 1fr));
   gap: 4px;
 }
+/* Puntos, igual en EPM y en cliente */
 .celda {
   aspect-ratio: 1;
-  border-radius: var(--r-data);
+  border-radius: 50%;
   background: var(--c);
   transition:
     opacity var(--t-fast) ease,
     transform var(--t-fast) ease;
-}
-.puntos .celda {
-  border-radius: 50%;
 }
 .mosaicoFoco .celda {
   opacity: 0.18;

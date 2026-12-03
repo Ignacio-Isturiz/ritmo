@@ -40,7 +40,7 @@ interface Efecto {
 function efecto(kwh: number, movido: number, tarifa: number): Efecto {
   if (kwh > 0) return { valor: kwh, nota: `al mes · ≈ ${pesos(kwh * tarifa)}` };
   if (movido > 0) return { valor: movido, nota: 'al mes, fuera de la punta' };
-  return { valor: null, nota: 'El notebook no estima kWh' };
+  return { valor: null, nota: 'El notebook no lo estima' };
 }
 
 interface DatoProducto {
@@ -102,6 +102,7 @@ function Contenido({ datos }: { datos: DatoProducto[] }) {
               <span>Señal que lo origina</span>
               <span className="strong">{senal}</span>
             </div>
+            <span className={p.idsRotulo}>Hogares candidatos · toca uno para ver su ficha</span>
             <div className={p.ids}>
               {cands.length ? (
                 cands.map((h) => (

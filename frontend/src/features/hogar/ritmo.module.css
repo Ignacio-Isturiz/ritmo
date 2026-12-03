@@ -127,6 +127,58 @@
 .cliente .barra > span {
   border-radius: var(--r-pill);
 }
+/* Día | tipo de ritmo | noche: cifras grandes en los extremos de la barra */
+.reparto {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.lado {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.ladoDer {
+  align-items: flex-end;
+  text-align: right;
+}
+.lado strong {
+  font-family: var(--font-display);
+  font-size: var(--fs-24);
+  font-weight: 800;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.cliente .explica {
+  flex: none;
+}
+/* Franjas del día: barra proporcional que ocupa el ancho libre */
+.cliente .franjas li {
+  grid-template-columns: minmax(max-content, 1.3fr) minmax(40px, 1fr) 64px;
+  gap: 16px;
+}
+.cliente .franjaBarra {
+  width: 100%;
+  height: 10px;
+}
+.cliente .franjaBarra i {
+  min-width: 10px;
+}
+/* Pantalla completa: las franjas se reparten el alto libre de la tarjeta */
+@media (min-width: 1280px) and (min-height: 860px) {
+  .cliente .franjas {
+    flex: 1 1 auto;
+  }
+  .cliente .franjas ul {
+    flex: 1 1 auto;
+  }
+  .cliente .franjas li {
+    flex: 1 1 0;
+  }
+}
 .cliente .detalle summary {
   list-style: none;
   margin: 0;

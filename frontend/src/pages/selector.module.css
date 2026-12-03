@@ -6,7 +6,7 @@
 }
 @media (min-width: 1024px) {
   .pagina {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
     padding: 24px;
     gap: 32px;
   }
@@ -24,6 +24,28 @@
   padding: 8px 8px 8px 16px;
   justify-content: center;
   max-width: 640px;
+}
+/* Entrada escalonada de la columna de texto */
+.izq > * {
+  animation: subir 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.izq > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+.izq > :nth-child(3) {
+  animation-delay: 0.16s;
+}
+.izq > :nth-child(4) {
+  animation-delay: 0.24s;
+}
+.izq > :nth-child(5) {
+  animation-delay: 0.32s;
+}
+@keyframes subir {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
 }
 .intro {
   display: flex;
@@ -64,21 +86,207 @@
   color: var(--green);
   font-weight: 700;
 }
+
+/* ---------- Escena: el barrio vive un día completo ---------- */
 .escena {
+  position: relative;
+  isolation: isolate;
   background: var(--ink);
   color: var(--white);
   border-radius: var(--r-surface);
   padding: 24px;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
   gap: 14px;
-  min-height: 0;
+  min-height: 520px;
+  min-width: 0;
   overflow: hidden;
+  animation: subir 0.7s 0.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
-.escena > div:first-child {
-  flex: 1;
+@media (min-width: 1024px) and (min-height: 820px) {
+  .escena {
+    min-height: 0;
+  }
+}
+.escenaDia {
+  color: var(--ink);
+}
+
+/* Cielo: estrellas que parpadean de noche y un sol o una luna que recorren un arco */
+.cielo {
+  position: absolute;
+  inset: 0 0 45% 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.estrella {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--white);
+  opacity: 0.7;
+  animation: titilar 3s ease-in-out infinite alternate;
+  transition: opacity 0.8s ease;
+}
+.escenaDia .estrella {
+  opacity: 0;
+  animation: none;
+}
+@keyframes titilar {
+  to {
+    opacity: 0.15;
+  }
+}
+.astro {
+  position: absolute;
+  left: var(--ax);
+  top: var(--ay);
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border-radius: 50%;
+  transition:
+    left 1.4s linear,
+    top 1.4s linear,
+    background-color 0.8s ease,
+    box-shadow 0.8s ease;
+}
+.sol {
+  background: #ffd978;
+  box-shadow: 0 0 0 10px rgba(255, 217, 120, 0.25);
+}
+.luna {
+  background: #e3ecd9;
+  box-shadow:
+    inset -10px -4px 0 0 #b9cdae,
+    0 0 24px rgba(227, 236, 217, 0.25);
+}
+
+.cabeza {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex: none;
+}
+.reloj {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.relojSub {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: var(--fs-15);
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+.escenaDia .relojSub {
+  color: var(--gray);
+}
+.relojHora {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 32px;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.pausa {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+  color: var(--white);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color var(--t-fast) ease;
+}
+.pausa:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+.pausaDia {
+  background: rgba(14, 42, 28, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(14, 42, 28, 0.22);
+  color: var(--ink);
+}
+.pausaDia:hover {
+  background: rgba(14, 42, 28, 0.14);
+}
+.pausa:focus-visible {
+  outline: 3px solid var(--lime);
+  outline-offset: 2px;
+}
+
+/* El barrio llena el espacio libre de la escena a cualquier tamaño */
+.lienzo {
+  flex: 1 1 auto;
+  min-height: 260px;
+  position: relative;
+}
+.lienzo > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pieEscena {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 .pie {
+  margin: 0;
   color: var(--ink-muted);
+}
+.escenaDia .pie {
+  color: var(--gray);
+}
+
+@media (max-width: 1023px) {
+  .izq {
+    padding: 8px 4px;
+    max-width: none;
+  }
+  .escena {
+    padding: 16px;
+    min-height: 480px;
+  }
+  .cabeza {
+    flex-wrap: wrap;
+  }
+}
+
+/* Tableta o zoom alto: una columna a todo el ancho y los dos roles lado a lado */
+@media (min-width: 720px) and (max-width: 1023px) {
+  .roles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .selectorHogar {
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .izq > *,
+  .escena {
+    animation: none;
+  }
+  .estrella {
+    animation: none;
+  }
+  .astro {
+    transition: none;
+  }
 }

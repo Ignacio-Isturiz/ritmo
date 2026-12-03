@@ -16,7 +16,6 @@ function Contenido({ h }: { h: HogarCliente }) {
   const { imprimir, zona } = useImprimir();
   const [ver, setVer] = useState<number | null>(null);
   const paginas = paginasInformeCliente(h);
-  const previas = paginasInformeCliente(h, true);
   const mes = mesAnio(h.mesReferencia.mes);
   const descargar = () =>
     imprimir(
@@ -53,7 +52,7 @@ function Contenido({ h }: { h: HogarCliente }) {
         </div>
       </Card>
       <div className={cx(s.previa, 'solo-pc')}>
-        {previas.map((p, i) => (
+        {paginas.map((p, i) => (
           <button
             key={p.titulo}
             type="button"

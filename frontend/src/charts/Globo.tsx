@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import s from './charts.module.css';
 
 export interface FilaLectura {
@@ -44,17 +44,23 @@ export function useGlobo<T extends HTMLElement = HTMLDivElement>(externo?: RefOb
   return { ref, enPunto, enElemento, cerrar, globo };
 }
 
-function lado(x: number, ancho: number): string {
-  if (x < 130) return s.globoIzq;
-  if (x > ancho - 130) return s.globoDer;
-  return '';
-}
-
+/**
+ * El globo se centra sobre la marca, pero se mide y se corre para no salirse nunca de su contenedor
+ * (si se saliera, la hoja ganaría un scroll lateral y se movería al tocar una marca cerca del borde).
+ */
 function Globo({ x, y, l, ancho }: Estado & { ancho: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [izq, setIzq] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const w = ref.current?.offsetWidth ?? 0;
+    const max = Number.isFinite(ancho) ? ancho - w - 4 : Infinity;
+    setIzq(Math.max(4, Math.min(max, x - w / 2)));
+  }, [x, ancho, l]);
   return (
     <div
-      className={[s.globo, lado(x, ancho), y < 90 ? s.globoAbajo : ''].filter(Boolean).join(' ')}
-      style={{ left: x, top: y }}
+      ref={ref}
+      className={[s.globo, y < 90 ? s.globoAbajo : ''].filter(Boolean).join(' ')}
+      style={{ left: izq ?? x, top: y, ['--tx' as string]: izq == null ? '-50%' : '0px' }}
       aria-hidden="true"
     >
       <strong className={s.globoTitulo}>{l.titulo}</strong>

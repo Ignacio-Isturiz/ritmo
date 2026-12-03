@@ -61,8 +61,8 @@ function Contenido({ h }: { h: HogarCliente }) {
                 aria-hidden="true"
               />
               <div className={g.texto2}>
-                <span className="strong">{CONCEPTOS[l.concepto].nombre}</span>
-                <span className="muted solo-pc">{detalleLinea(l)}</span>
+                <span className={cx('strong', s.lineaNombre)}>{CONCEPTOS[l.concepto].nombre}</span>
+                <span className={cx('muted solo-pc', s.lineaDetalle)}>{detalleLinea(l)}</span>
               </div>
               <span className={s.monto} style={l.total < 0 ? { color: 'var(--green)' } : undefined}>
                 {pesos(l.total)}

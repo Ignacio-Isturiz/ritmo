@@ -25,10 +25,13 @@
     --menu-actual: var(--menu-w-collapsed);
   }
   .main {
+    /* relative: lo posicionado dentro (textos sr-only, globos) se queda en este scroll y no estira la página */
+    position: relative;
     background: var(--bg);
     border-radius: var(--r-surface);
     padding: 20px 28px 24px;
     overflow-y: auto;
+    overflow-x: hidden;
     height: calc(100vh - 2 * var(--sheet-margin));
   }
 }
@@ -355,6 +358,12 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+  /* El texto se ajusta en varias líneas; las pestañas y botones de la derecha conservan su ancho */
+  flex: 1 1 0;
+  min-width: 0;
+}
+.header > :not(.headerTexto) {
+  flex: none;
 }
 .subtitulo {
   color: var(--gray);

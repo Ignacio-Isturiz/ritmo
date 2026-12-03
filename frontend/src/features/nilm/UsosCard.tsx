@@ -36,7 +36,6 @@ export function UsosCard({
   children,
   cabeza,
   titulo = 'En qué se va',
-  forma = 'cuadros',
   nombresCortos,
 }: {
   h: Pick<HogarDatos, 'id' | 'usos' | 'tarifa' | 'inyecta'>;
@@ -46,8 +45,6 @@ export function UsosCard({
   /** Contenido sobre el reparto (opcional). */
   cabeza?: ReactNode;
   titulo?: string;
-  /** Cuadritos redondeados (EPM) o puntos (cliente). */
-  forma?: 'cuadros' | 'puntos';
   /** «Nevera y en espera» en vez de «Nevera y aparatos en espera». */
   nombresCortos?: boolean;
 }) {
@@ -108,7 +105,7 @@ export function UsosCard({
       </div>
       <div ref={ref} className={s.mosaicoCaja} onMouseLeave={soltar}>
         <div
-          className={cx(s.mosaico, forma === 'puntos' && s.puntos, foco && s.mosaicoFoco)}
+          className={cx(s.mosaico, foco && s.mosaicoFoco)}
           role="img"
           aria-label={orden.map((u) => `${USOS[u.categoria].nombre} ${pct(u.fraccion)}`).join(', ')}
         >

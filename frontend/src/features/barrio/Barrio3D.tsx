@@ -4,7 +4,7 @@ import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Re
 import { SEGMENTOS } from '../../domain/catalogo';
 import { prefiereMenosMovimiento } from '../../ui';
 import s from '../escena.module.css';
-import { construirBarrio, ventanaEncendida, type CasaBarrio } from './geometria';
+import { construirBarrio, ventanaEncendida, type Barrio, type CasaBarrio } from './geometria';
 
 gsap.registerPlugin(useGSAP);
 
@@ -17,13 +17,19 @@ interface Props {
   hora: number;
   noche: boolean;
   seleccion: string | null;
-  onSeleccion: (id: string) => void;
+  onSeleccion?: (id: string) => void;
   /** Texto accesible de cada casa. */
-  etiqueta: (c: CasaConPerfil) => string;
+  etiqueta?: (c: CasaConPerfil) => string;
   /** Casa bajo el cursor o con el foco (null al salir), con su zona para anclar un globo. */
   onSenalar?: (id: string | null, zona: Element | null) => void;
   /** Muestra siempre el nombre de cada segmento (si no, solo al señalar una de sus casas). */
   etiquetasFijas?: boolean;
+  /**
+   * Solo para mirar (portada): sin casas que se puedan tocar ni nombres de segmento; el dibujo es una
+   * imagen con `descripcion` como texto accesible.
+   */
+  soloVer?: boolean;
+  descripcion?: string;
 }
 
 function trazo(
@@ -42,12 +48,42 @@ const ENCENDIDA = '#FFD978';
 const LIMA = '#7AD400';
 const TINTA = '#0E2A1C';
 
+/** Ancho aproximado de un carácter de los nombres de segmento (15 px, negrita), en px. */
+const ANCHO_LETRA = 8.8;
+
 /**
- * Unidades del dibujo por píxel de pantalla: el SVG se escala para llenar su caja, y los textos
- * (nombres de segmento y marca) deben medir 15 px de verdad.
+ * Encuadre del dibujo: centrado en las casas y con espacio justo para los nombres de segmento (que
+ * miden 15 px de verdad, así que en unidades del dibujo dependen de la escala `u`) y para la marca
+ * del hogar elegido.
  */
-function useUnidad(ref: RefObject<SVGSVGElement | null>, viewBox: string): number {
+function encuadre(b: Barrio, u: number, conRotulos: boolean, cimaY: number | null): string {
+  const { caja } = b;
+  const etiquetas = conRotulos ? b.etiquetas : [];
+  const izq = Math.min(
+    caja.x0,
+    ...etiquetas.map((e) => e.x - (SEGMENTOS[e.segmento].nombre.length * ANCHO_LETRA + 8) * u),
+  );
+  // Se centra el conjunto (nombres + casas), no solo las casas: así no queda un hueco a la derecha
+  const centro = (izq + caja.x1) / 2;
+  const mitad = (caja.x1 - izq) / 2 + 6 * u;
+  // Arriba solo se reserva lugar para la marca del hogar elegido si sobresale de las casas
+  const y0 = Math.min(caja.y0 - 8 * u, cimaY == null ? Infinity : cimaY - 6 - 44 * u);
+  const y1 = Math.max(caja.y1, ...etiquetas.map((e) => e.y + 5 * u)) + 6 * u;
+  return `${(centro - mitad).toFixed(1)} ${y0.toFixed(1)} ${(2 * mitad).toFixed(1)} ${(y1 - y0).toFixed(1)}`;
+}
+
+/**
+ * Unidades del dibujo por píxel de pantalla (`u`) y el encuadre que les corresponde: el SVG se
+ * escala para llenar su caja, y los textos (nombres de segmento y marca) deben medir 15 px de verdad.
+ */
+function useEncuadre(
+  ref: RefObject<SVGSVGElement | null>,
+  b: Barrio,
+  conRotulos: boolean,
+  cimaY: number | null,
+): { u: number; viewBox: string } {
   const [u, setU] = useState(1);
+  const viewBox = encuadre(b, u, conRotulos, cimaY);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
@@ -55,14 +91,15 @@ function useUnidad(ref: RefObject<SVGSVGElement | null>, viewBox: string): numbe
     const medir = () => {
       const r = el.getBoundingClientRect();
       const escala = Math.min(r.width / w, r.height / h);
-      if (escala > 0) setU(1 / escala);
+      // Solo cambia si la diferencia se nota: el encuadre depende de u y no debe oscilar
+      if (escala > 0) setU((p) => (Math.abs(1 / escala - p) / p > 0.01 ? 1 / escala : p));
     };
     medir();
     const ro = new ResizeObserver(medir);
     ro.observe(el);
     return () => ro.disconnect();
   }, [ref, viewBox]);
-  return u;
+  return { u, viewBox };
 }
 
 /** Marca del hogar elegido: una etiqueta lima con estrella que apunta al techo de la casa. */
@@ -108,6 +145,8 @@ export function Barrio3D({
   etiqueta,
   onSenalar,
   etiquetasFijas,
+  soloVer = false,
+  descripcion,
 }: Props) {
   const ref = useRef<SVGSVGElement>(null);
   const primera = useRef(true);
@@ -116,7 +155,7 @@ export function Barrio3D({
   const porId = useMemo(() => new Map(casas.map((c) => [c.id, c])), [casas]);
   const segSenalado = senalada ? porId.get(senalada)?.segmento : undefined;
   const cima = barrio.figuras.find((f) => f.tipo === 'zona' && f.hogar === seleccion);
-  const u = useUnidad(ref, barrio.viewBox);
+  const { u, viewBox } = useEncuadre(ref, barrio, !soloVer, seleccion ? (cima?.cy ?? null) : null);
 
   useGSAP(
     () => {
@@ -149,13 +188,14 @@ export function Barrio3D({
   return (
     <svg
       ref={ref}
-      viewBox={barrio.viewBox}
+      viewBox={viewBox}
       className={s.barrioSvg}
       style={{ '--u': u } as CSSProperties}
-      role="group"
-      aria-label="Barrio de ritmos: los hogares en 3D, agrupados por segmento."
+      role={soloVer ? 'img' : 'group'}
+      aria-label={descripcion ?? 'Barrio de ritmos: los hogares en 3D, agrupados por segmento.'}
     >
       {barrio.figuras.map((f, i) => {
+        if (soloVer && f.tipo === 'zona') return null;
         if (f.tipo === 'circulo')
           return (
             <circle
@@ -181,8 +221,8 @@ export function Barrio3D({
               role="button"
               tabIndex={0}
               aria-pressed={seleccion === f.hogar}
-              aria-label={etiqueta(c)}
-              onClick={() => onSeleccion(f.hogar!)}
+              aria-label={etiqueta?.(c) ?? c.id}
+              onClick={() => onSeleccion?.(f.hogar!)}
               onMouseEnter={(e) => senalar(f.hogar!, e.currentTarget)}
               onMouseLeave={() => senalar(null, null)}
               onFocus={(e) => senalar(f.hogar!, e.currentTarget)}
@@ -190,7 +230,7 @@ export function Barrio3D({
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
-                  onSeleccion(f.hogar!);
+                  onSeleccion?.(f.hogar!);
                 }
               }}
             />
@@ -212,7 +252,7 @@ export function Barrio3D({
           />
         );
       })}
-      {barrio.etiquetas.map((e) => (
+      {(soloVer ? [] : barrio.etiquetas).map((e) => (
         <text
           key={e.segmento}
           x={e.x}

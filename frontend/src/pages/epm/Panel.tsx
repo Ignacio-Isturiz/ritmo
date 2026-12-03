@@ -1,5 +1,5 @@
-import { useMemo, useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ConDatos } from '../../app/Estados';
 import { Pagina } from '../../app/Pagina';
 import { RUTAS } from '../../config/routes';
@@ -14,45 +14,6 @@ import { useServicio } from '../../services/useServicio';
 import { AlertCard, Card, cx, Icon3D, StatCard, type ItemAlerta } from '../../ui';
 import g from '../pages.module.css';
 import p from './epm.module.css';
-
-/** «Ir a hogar»: escribe un código (H21) y Enter abre su ficha. */
-function IrAHogar({ ids }: { ids: string[] }) {
-  const navigate = useNavigate();
-  const [texto, setTexto] = useState('');
-  const [error, setError] = useState(false);
-  const ir = (e: FormEvent) => {
-    e.preventDefault();
-    const q = texto.trim().toUpperCase();
-    const id = ids.find((x) => x === q || x === `H${q.padStart(2, '0')}`);
-    if (!id) return setError(true);
-    navigate(RUTAS.epm.hogar(id), { state: { desde: 'panel' } });
-  };
-  return (
-    <form className={cx(p.pildora, p.irHogar, error && p.pildoraError)} onSubmit={ir} role="search">
-      <Icon3D name="hogares" size={22} />
-      <label htmlFor="ir-hogar" className="sr-only">
-        Ir a la ficha de un hogar (escribe su código y pulsa Enter)
-      </label>
-      <input
-        id="ir-hogar"
-        value={texto}
-        onChange={(e) => {
-          setTexto(e.target.value);
-          setError(false);
-        }}
-        placeholder={`Ir a hogar: ${ids.at(-2) ?? ids[0]}`}
-        autoComplete="off"
-        aria-invalid={error}
-        list="ids-hogares"
-      />
-      <datalist id="ids-hogares">
-        {ids.map((id) => (
-          <option key={id} value={id} />
-        ))}
-      </datalist>
-    </form>
-  );
-}
 
 /**
  * Alertas del sistema en formato «título · texto». Las de «consumo casi cero» de varios hogares se
@@ -228,7 +189,6 @@ function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Siste
 export default function Panel() {
   const r = useServicio(() => Promise.all([epmService.hogares(), epmService.sistema()]), []);
   const sistema = r.estado === 'listo' ? r.datos[1] : null;
-  const ids = r.estado === 'listo' ? r.datos[0].map((x) => x.id).sort((a, b) => a.localeCompare(b)) : [];
   const periodo = sistema?.periodo;
   return (
     <Pagina
@@ -241,7 +201,6 @@ export default function Panel() {
       accion={
         periodo && (
           <div className={cx(p.acciones, 'solo-pc')}>
-            <IrAHogar ids={ids} />
             <span className={cx(p.pildora, 'strong')}>
               <Icon3D name="consumo" size={22} />
               Datos al {fechaCorta(periodo.hasta)}

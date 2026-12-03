@@ -61,7 +61,7 @@
 }
 
 /* Recibo explicado: una sola fila que llena la ventana (el aviso va solo en celular) */
-@media (min-width: 1024px) and (min-height: 720px) {
+@media (min-width: 1280px) and (min-height: 860px) {
   .reciboGrid {
     grid-template-rows: minmax(0, 1fr);
   }
@@ -85,7 +85,29 @@
 .reciboCard > .lineas > .linea > .cuadro {
   margin-top: 0;
 }
-
+/* En PC el recibo se lee a tamaño cómodo: concepto, detalle y monto más grandes */
+@media (min-width: 1024px) {
+  .reciboCard .linea {
+    grid-template-columns: 14px minmax(0, 1fr) auto;
+    gap: 4px 18px;
+  }
+  .reciboCard .cuadro {
+    width: 14px;
+    height: 14px;
+  }
+  .lineaNombre {
+    font-size: 19px;
+    line-height: 1.3;
+  }
+  .lineaDetalle {
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  .reciboCard .monto {
+    font-size: 30px;
+    line-height: 1.1;
+  }
+}
 /* ---------- Qué puedes cambiar ---------- */
 .cambiarCabeza {
   display: flex;
@@ -186,6 +208,42 @@
 }
 .cambiar > .botones {
   margin-top: auto;
+}
+/* Pantalla completa: los bloques se reparten el alto de la tarjeta con el mismo aire entre ellos */
+@media (min-width: 1280px) and (min-height: 860px) {
+  .cambiar {
+    justify-content: space-between;
+  }
+  .cambiar > .botones {
+    margin-top: 0;
+  }
+  .repartoCifras > div {
+    padding: 18px 20px;
+    gap: 6px;
+  }
+  .repartoCifras dd {
+    font-size: 32px;
+    line-height: 1.1;
+  }
+  .repartoCifras .repartoNota {
+    font-size: 16px;
+    line-height: 1.35;
+  }
+  .simula {
+    gap: 12px;
+    padding-top: 18px;
+  }
+  .simulaAhorro {
+    font-size: 30px;
+  }
+  .simulaTexto,
+  .reactiva p {
+    font-size: 16px;
+    line-height: 1.45;
+  }
+  .reactiva {
+    padding: 14px 16px;
+  }
 }
 
 /* Historial: días de retraso */

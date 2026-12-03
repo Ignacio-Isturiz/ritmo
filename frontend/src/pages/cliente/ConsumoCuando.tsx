@@ -243,13 +243,13 @@ function Contenido({ h, ritmos }: { h: HogarCliente; ritmos: Sistema['ritmos'] }
         />
       )}
 
-      <CuandoCard h={h} className={cx(g.c8, g.mo1)} />
+      <CuandoCard h={h} className={cx(g.c7, g.estrechoIgual, g.mo1)} />
       <TarjetaRitmo
         ritmo={h.ritmo}
         curvas={ritmos}
         perfil24={h.perfil24}
         vista="cliente"
-        className={cx(g.c4, g.mo3, s.ritmo)}
+        className={cx(g.c5, g.estrechoIgual, g.mo3, s.ritmo)}
       />
       <p className="sr-only">{`En hora punta usas el ${pct(h.pctPunta)} de tu energía.`}</p>
     </div>

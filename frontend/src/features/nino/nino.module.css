@@ -13,7 +13,7 @@
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   }
 }
-@media (min-width: 1024px) and (min-height: 720px) {
+@media (min-width: 1280px) and (min-height: 860px) {
   .pantalla {
     height: calc(100vh - 140px);
   }
@@ -29,7 +29,15 @@
   .abajo > .quien {
     padding-bottom: 48px;
   }
+  /* Los usos se reparten todo el alto de la tarjeta (sin hueco al final) */
+  .cajaUsos .usos {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
   .cajaUsos .usos > li {
+    flex: 1 1 0;
     padding: 6px 0;
   }
 }

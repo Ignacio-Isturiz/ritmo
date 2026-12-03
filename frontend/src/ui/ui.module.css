@@ -203,7 +203,8 @@
 }
 .tabActive,
 .tabActive:hover {
-  background: var(--ink);
+  /* Activo en el verde de la app (no en tinta) */
+  background: var(--green);
   color: var(--white);
 }
 @media (max-width: 1023px) {
@@ -441,7 +442,8 @@
     color var(--t-fast) ease;
 }
 .segBtn[aria-pressed='true'] {
-  background: var(--ink);
+  background: var(--green);
+  border-color: var(--green);
   color: var(--white);
 }
 .slider {
@@ -742,12 +744,18 @@
 .alertLink:hover {
   color: var(--white);
 }
+/* Si la tarjeta tiene un alto fijo, la lista se desplaza dentro de ella (nunca se corta una alerta) */
 .alertLista {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.4) transparent;
 }
 .alertLista > li + li {
   border-top: 1px solid rgba(255, 255, 255, 0.18);

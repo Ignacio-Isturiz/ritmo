@@ -118,7 +118,7 @@ function Contenido({ h }: { h: HogarCliente }) {
       </div>
 
       <div className={cx(g.c4, g.mo6, g.llenar, g.estrechoMitad, g.pila)}>
-        <UsosCard h={h} className={usos.inicio} forma="puntos" nombresCortos />
+        <UsosCard h={h} className={usos.inicio} nombresCortos />
         <AlertCard
           titulo="Avisos"
           className="solo-pc"
