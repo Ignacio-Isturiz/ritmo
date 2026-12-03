@@ -38,9 +38,10 @@ function Franjas({ perfil24 }: { perfil24: number[] }) {
       <span className="strong">Cómo se reparte tu día</span>
       <ul>
         {partes.map((p) => (
-          <li key={p.nombre} className={p.parte === mayor ? s.franjaMayor : undefined}>
-            <span>
-              {p.nombre} <small>{p.rango}</small>
+          <li key={p.nombre}>
+            <span className={s.franjaNombre}>
+              <span className="strong">{p.nombre}</span>
+              <span className="muted">{p.rango}</span>
             </span>
             <span className={s.franjaBarra} aria-hidden="true">
               <i
@@ -50,7 +51,7 @@ function Franjas({ perfil24 }: { perfil24: number[] }) {
                 }}
               />
             </span>
-            <strong>{num(p.parte * 100)} %</strong>
+            <strong className={s.franjaCifra}>{num(p.parte * 100)} %</strong>
           </li>
         ))}
       </ul>
@@ -63,7 +64,7 @@ const aLas = (h: string) => (h.startsWith('1 ') ? 'la ' : 'las ') + h;
 
 export function TarjetaRitmo({ ritmo, curvas, vista, className, perfil24, compacta }: Props) {
   const cliente = vista === 'cliente';
-  const titulo = cliente ? 'Tu ritmo: ¿de día o de noche?' : 'Ritmo diario';
+  const titulo = cliente ? '¿De día o de noche?' : 'Ritmo diario';
   if (!ritmo)
     return (
       <Card className={className} aria-labelledby="ritmo">
@@ -152,11 +153,21 @@ export function TarjetaRitmo({ ritmo, curvas, vista, className, perfil24, compac
     </>
   );
   return (
-    <Card className={className} aria-labelledby="ritmo">
-      <CardHead>
-        <CardTitle id="ritmo">{titulo}</CardTitle>
-        <Chip>{NOMBRE_RITMO[ritmo.perfil]}</Chip>
-      </CardHead>
+    <Card className={cx(cliente && s.cliente, className)} aria-labelledby="ritmo">
+      {cliente ? (
+        <div className={s.cabezaCompacta}>
+          <IconTile name="analisis" />
+          <h2 id="ritmo" className="t-24">
+            {titulo}
+          </h2>
+          <Chip>{NOMBRE_RITMO[ritmo.perfil]}</Chip>
+        </div>
+      ) : (
+        <CardHead>
+          <CardTitle id="ritmo">{titulo}</CardTitle>
+          <Chip>{NOMBRE_RITMO[ritmo.perfil]}</Chip>
+        </CardHead>
+      )}
       <div
         className={s.barra}
         role="img"
@@ -181,20 +192,20 @@ export function TarjetaRitmo({ ritmo, curvas, vista, className, perfil24, compac
       )}
       {cliente ? (
         <>
-          <p className={s.explica}>
+          <p className={cx(s.explica, 'muted')}>
             {m.dia >= m.noche
               ? `Tus días se parecen más a un hogar activo de día: el consumo fuerte llega hacia ${aLas(horaPico(curvas.dia))}`
               : `Tus días se parecen más a un hogar que se activa de noche: el consumo fuerte llega hacia ${aLas(horaPico(curvas.noche))}, cerca de la hora punta.`}
           </p>
           {perfil24 && <Franjas perfil24={perfil24} />}
           <details className={s.detalle}>
-            <summary>Ver las dos formas típicas de un día</summary>
+            <summary>Ver las dos formas típicas ›</summary>
             {grafica}
           </details>
         </>
       ) : (
         grafica
-      )}{' '}
+      )}
     </Card>
   );
 }

@@ -1,11 +1,20 @@
 .cuando {
-  gap: 10px;
+  gap: 12px;
+}
+.cabeza {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.cabeza h2 {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
 }
 .lectura {
   margin: 0;
-  font-size: 16px;
   line-height: 1.4;
-  max-width: 70ch;
 }
 .lectura strong {
   font-weight: 800;
@@ -20,13 +29,12 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 13px;
   color: var(--ink-2);
 }
 .escala i {
   width: 22px;
   height: 12px;
-  border-radius: 3px;
+  border-radius: var(--r-data);
 }
 .escala span:first-child {
   margin-right: 4px;
@@ -34,8 +42,37 @@
 .escala span:last-child {
   margin-left: 4px;
 }
-.pista {
-  margin: auto 0 0;
-  color: var(--ink-muted);
-  font-size: 12.5px;
+
+/* Aviso en durazno: rótulo naranja y el título en 24 */
+.aviso {
+  gap: 12px;
+}
+.avisoCab {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--orange-ink);
+  font-weight: 600;
+}
+.avisoTitulo {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--orange-ink);
+}
+.aviso p {
+  margin: 0;
+}
+
+/* Las dos tarjetas de abajo llenan el alto; la del ritmo no se sale */
+.pantalla > :nth-child(n + 5) {
+  min-height: 0;
+}
+/* Como en el diseño: el contenido del ritmo deja libre la esquina del botón de chat */
+@media (min-width: 1280px) {
+  .ritmo {
+    padding-right: 84px;
+  }
 }

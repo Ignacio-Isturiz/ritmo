@@ -41,9 +41,7 @@
 .franjas {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  border-top: 1px solid var(--line);
-  padding-top: 10px;
+  gap: 4px;
 }
 .franjas ul {
   list-style: none;
@@ -51,37 +49,46 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
 }
 .franjas li {
   display: grid;
-  grid-template-columns: minmax(130px, 1.2fr) minmax(60px, 1fr) 44px;
+  grid-template-columns: minmax(0, 1fr) 28px 64px;
   align-items: center;
-  gap: 10px;
-  font-size: 14px;
+  gap: 16px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
 }
-.franjas small {
-  display: block;
-  color: var(--ink-muted);
-  font-size: 12px;
+.franjas li:first-child {
+  border-top: 0;
 }
-.franjas li > strong {
+.franjaNombre {
+  display: flex;
+  flex-direction: column;
+  line-height: 20px;
+  min-width: 0;
+}
+.franjaCifra {
   text-align: right;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
 }
+/* Mini medidor: una pastilla de 28 × 14, llena según la franja frente a la mayor */
 .franjaBarra {
-  height: 10px;
-  border-radius: 999px;
-  background: var(--bg);
+  width: 28px;
+  height: 14px;
+  border-radius: var(--r-pill);
+  background: var(--line);
   overflow: hidden;
 }
 .franjaBarra i {
   display: block;
   height: 100%;
-  border-radius: 999px;
+  min-width: 14px;
+  border-radius: var(--r-pill);
   background: var(--green);
-}
-.franjaMayor {
-  font-weight: 700;
 }
 .detalle {
   margin-top: auto;
@@ -108,4 +115,27 @@
   margin: 0;
   flex: 1;
   min-width: 0;
+}
+
+/* Vista del cliente: barra en dos pastillas y el enlace a las dos formas típicas */
+.cliente .barra {
+  height: 12px;
+  gap: 4px;
+  border-radius: 0;
+  flex: none;
+}
+.cliente .barra > span {
+  border-radius: var(--r-pill);
+}
+.cliente .detalle summary {
+  list-style: none;
+  margin: 0;
+  font-weight: 800;
+}
+.cliente .detalle summary::-webkit-details-marker {
+  display: none;
+}
+.cliente .detalle[open] {
+  border-top: 0;
+  padding-top: 0;
 }
