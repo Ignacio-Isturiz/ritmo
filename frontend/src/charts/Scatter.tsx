@@ -191,10 +191,10 @@ export function Scatter({
             ({formatoY(yMin)} a {formatoY(yMax)})
           </tspan>
         </text>
-        <text x={X(xMin)} y={alto - B + 18} fontSize={13} fill="#8A918B">
+        <text x={X(xMin)} y={alto - B + 18} fontSize={15} fill="#8A918B">
           {formatoX(xMin)}
         </text>
-        <text x={X(xMax)} y={alto - B + 18} textAnchor="end" fontSize={13} fill="#8A918B">
+        <text x={X(xMax)} y={alto - B + 18} textAnchor="end" fontSize={15} fill="#8A918B">
           {formatoX(xMax)}
         </text>
         <text x={(L + ancho - R) / 2} y={alto - 6} textAnchor="middle" fontSize={15} fill="#5B615C">

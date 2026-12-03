@@ -2,11 +2,12 @@
 .card {
   background: var(--white);
   border-radius: var(--r-surface);
-  padding: 20px 22px;
+  padding: 20px;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--s-12);
+  box-shadow: var(--shadow-card);
 }
 .cardDark {
   background: var(--ink);
@@ -225,7 +226,7 @@
 }
 .tick {
   width: 4px;
-  border-radius: 2px;
+  border-radius: var(--r-data);
   background: var(--line);
 }
 .conf {
@@ -241,7 +242,7 @@
 }
 .confTicks > span {
   width: 4px;
-  border-radius: 2px;
+  border-radius: var(--r-data);
   background: var(--line);
 }
 .confTicks > .on {
@@ -251,9 +252,10 @@
 /* ---------- Cifra ---------- */
 .cifra {
   display: inline-flex;
-  align-items: baseline;
+  align-items: flex-start;
   gap: 6px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  white-space: nowrap;
   max-width: 100%;
 }
 /* --ajuste (0–1) lo pone Cifra solo si el número no cabe en su contenedor */
@@ -269,7 +271,15 @@
   font-family: var(--font-display);
   font-weight: 800;
   font-size: var(--fs-24);
+  line-height: 1;
+  margin-top: 8px;
   color: var(--gray);
+}
+.cifraMed {
+  align-items: baseline;
+}
+.cifraMed .cifraUnidad {
+  margin-top: 0;
 }
 .cifraMed .cifraNum {
   font-size: calc(var(--fs-24) * var(--ajuste, 1));
@@ -626,7 +636,7 @@
 }
 .selectorOscuro .opciones::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.25);
-  border-radius: 4px;
+  border-radius: var(--r-data);
 }
 @keyframes abrirLista {
   from {
@@ -657,4 +667,91 @@
 :global(body.guia-que-es) :global(#contenido) .card:hover {
   outline: 3px dashed var(--lime);
   outline-offset: 3px;
+}
+
+/* ---------- StatCard (v3) ---------- */
+.statCard {
+  gap: 12px;
+  justify-content: space-between;
+}
+.statHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.statTitulo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.statTitulo .statLabel {
+  font-weight: 600;
+  line-height: 20px;
+}
+.statNota {
+  color: var(--gray);
+  line-height: 20px;
+}
+.cardDark .statNota {
+  color: var(--ink-muted);
+}
+.cardDark .statTitulo .statLabel {
+  color: var(--ink-muted);
+}
+
+/* ---------- AlertCard (v3): tarjeta verde de avisos ---------- */
+.alertCard {
+  background: var(--green);
+  color: var(--white);
+  gap: 4px;
+}
+.alertHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+/* Cítrico claro: el #7AD400 no llega a AA sobre el verde */
+.alertLink {
+  color: #d2fa74;
+  font-weight: 700;
+  text-decoration: none;
+  min-height: var(--touch);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.alertLink:hover {
+  color: var(--white);
+}
+.alertLista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.alertLista > li + li {
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+.alertFila {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  color: var(--white);
+  text-decoration: none;
+}
+a.alertFila:hover strong {
+  text-decoration: underline;
+}
+.alertTexto {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 20px;
 }

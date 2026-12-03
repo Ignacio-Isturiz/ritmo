@@ -120,3 +120,17 @@ a {
     display: none;
   }
 }
+
+/* Vidrio: SOLO sobre la escena de la casa y el barrio (rótulos flotantes). En ningún otro lugar. */
+.vidrio {
+  background: var(--glass-night);
+  border: 1px solid var(--glass-night-line);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-radius: var(--r-control);
+  padding: 12px 14px;
+}
+.vidrio-dia {
+  background: var(--glass-day);
+  border-color: var(--glass-day-line);
+}

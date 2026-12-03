@@ -13,7 +13,7 @@ export interface ItemNav {
   /** Nombre corto para la barra inferior del celular. */
   labelCorto?: string;
   to: string;
-  icon: IconName;
+  icon: Exclude<IconName, 'chat' | 'chat-claro'>;
   /** Solo activo en la ruta exacta. */
   end?: boolean;
   /** Prefijos de otras rutas en las que también está activo. */
@@ -25,7 +25,7 @@ export interface NavRol {
   mas: ItemNav[];
   rutaMas: string;
   inicio: string;
-  /** «EPM · Analista», «Cliente · Hogar H11». */
+  /** «Analista EPM», «Hogar H11». */
   rolTexto: (hogar?: string) => string;
   /** Chip corto de la barra superior en celular. */
   chip: (hogar?: string) => string;
@@ -47,7 +47,7 @@ export const NAV: Record<Rol, NavRol> = {
     ],
     rutaMas: RUTAS.cliente.mas,
     inicio: RUTAS.cliente.inicio,
-    rolTexto: (h) => `Cliente · Hogar ${h ?? ''}`.trim(),
+    rolTexto: (h) => `Hogar ${h ?? ''}`.trim(),
     chip: (h) => `${h ?? 'Cliente'} · Cambiar`,
     firma: 'Tu ritmo de 24 horas',
   },
@@ -70,7 +70,7 @@ export const NAV: Record<Rol, NavRol> = {
     ],
     rutaMas: RUTAS.epm.mas,
     inicio: RUTAS.epm.panel,
-    rolTexto: () => 'EPM · Analista',
+    rolTexto: () => 'Analista EPM',
     chip: () => 'EPM · Cambiar',
     firma: 'El ritmo de los 22 hogares',
   },

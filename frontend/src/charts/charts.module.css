@@ -56,7 +56,7 @@
 .cuadro {
   width: 12px;
   height: 12px;
-  border-radius: 3px;
+  border-radius: var(--r-data);
   display: inline-block;
 }
 
@@ -267,7 +267,7 @@
 .globoFila > i {
   width: 10px;
   height: 10px;
-  border-radius: 3px;
+  border-radius: var(--r-data);
 }
 .globoFila > b {
   color: var(--lime);

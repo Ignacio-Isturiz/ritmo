@@ -107,7 +107,7 @@ export function NotaTermometro({
                 y={y(r.hasta) + 1.5}
                 width={6}
                 height={Math.max(0, y(r.desde) - y(r.hasta) - 3)}
-                rx={3}
+                rx={4}
                 fill={r.color}
                 opacity={activo ? 1 : 0.3}
               />
@@ -116,7 +116,7 @@ export function NotaTermometro({
                   x={xRiel - 10}
                   y={(y(r.desde) + y(r.hasta)) / 2 + 5}
                   textAnchor="end"
-                  fontSize={14}
+                  fontSize={15}
                   fontWeight={activo ? 800 : 500}
                   fill={activo ? r.color : '#8A918B'}
                 >
@@ -143,7 +143,7 @@ export function NotaTermometro({
           );
         })}
         {[100, 0].map((m) => (
-          <text key={m} x={x0 + largo + 6} y={y(m) + 5} fontSize={12} fill="#8A918B">
+          <text key={m} x={x0 + largo + 6} y={y(m) + 5} fontSize={15} fill="#8A918B">
             {m}
           </text>
         ))}
@@ -180,7 +180,7 @@ export function NotaTermometro({
             </text>
           </g>
         )}
-        <text x={xTexto} y={y(valor) + (tuCerca ? 24 : 6)} fontSize={17} fontWeight={800} fill="#0E2A1C">
+        <text x={xTexto} y={y(valor) + (tuCerca ? 24 : 6)} fontSize={15} fontWeight={800} fill="#0E2A1C">
           Tú · {valor}
         </text>
       </svg>

@@ -3,7 +3,7 @@ import { Pagina } from '../app/Pagina';
 import { useRol } from '../app/RoleProvider';
 import { DESCRIPCION_MAS, NAV } from '../config/nav';
 import { RUTAS } from '../config/routes';
-import { ButtonLink, Card, cx, Icon } from '../ui';
+import { ButtonLink, Card, ICONO_3D, IconTile } from '../ui';
 import g from './pages.module.css';
 
 /** Pantalla «Más» del celular: exactamente las opciones del grupo «Más» del menú lateral. */
@@ -17,9 +17,7 @@ export default function Mas() {
           {nav.mas.map((it) => (
             <li key={it.id}>
               <Link to={it.to} className={g.filaLink}>
-                <span className={cx(g.iconoCaja, it.icon === 'chat' && g.iconoCajaOscura)}>
-                  <Icon name={it.icon} size={28} />
-                </span>
+                <IconTile name={ICONO_3D[it.icon]} />
                 <span className={g.texto2}>
                   <span className="strong">{it.label}</span>
                   <span className="muted">{DESCRIPCION_MAS[`${rol}:${it.id}`]}</span>
