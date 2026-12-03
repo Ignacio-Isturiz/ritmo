@@ -21,6 +21,6 @@ describe('Tabla ICE', () => {
     expect(screen.getByText(/Tienes 1 filtro activo/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Limpiar filtros' }));
     expect(screen.queryByText('No encontramos «H-9999»')).not.toBeInTheDocument();
-    expect(screen.getByText('22 de 22 hogares')).toBeInTheDocument();
+    expect(screen.getByText(/Hogares 1 a 8 de 22/)).toBeInTheDocument();
   }, 15_000);
 });

@@ -178,11 +178,12 @@
   padding: 4px;
   background: var(--white);
   border-radius: var(--r-control);
+  box-shadow: var(--shadow-card);
   max-width: 100%;
 }
 .tab {
-  min-height: 40px;
-  padding: 0 16px;
+  min-height: 36px;
+  padding: 0 14px;
   border-radius: var(--r-inner);
   border: 0;
   background: none;
@@ -220,9 +221,9 @@
 /* ---------- Medidores de marcas ---------- */
 .ticks {
   display: inline-flex;
-  gap: 3px;
+  gap: 2px;
   align-items: stretch;
-  height: 16px;
+  height: 20px;
 }
 .tick {
   width: 4px;

@@ -1,9 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
+import { useGlobo } from '../../charts/Globo';
 import { ConDatos } from '../../app/Estados';
 import { Pagina } from '../../app/Pagina';
 import { RUTAS } from '../../config/routes';
-import { TABS } from '../../config/tabs';
 import { NIVEL_MORA, ORDEN_SEGMENTOS, SEGMENTOS } from '../../domain/catalogo';
 import { num } from '../../domain/formato';
 import type { ClaveSub, HogarDatos, SegmentoId } from '../../domain/types';
@@ -11,56 +11,93 @@ import { valorSub } from '../../features/ice/textos';
 import { nombreRitmo } from '../../features/hogar/mezclaRitmo';
 import { Segmento } from '../../features/ice/Segmento';
 import { filtrarHogares, type Filtro, type Orden } from '../../features/ice/tabla';
-
-const CLAVES: ClaveSub[] = ['permanente', 'pago', 'punta', 'intensidad', 'reactiva'];
 import { exportarTablaIce } from '../../features/reportes/acciones';
 import { epmService } from '../../services/epmService';
 import { useServicio } from '../../services/useServicio';
-import {
-  Button,
-  Campo,
-  Card,
-  CardHead,
-  CardTitle,
-  Chip,
-  cx,
-  EmptyState,
-  Icon,
-  Selector,
-  TabsRutas,
-  Ticks,
-} from '../../ui';
+import { Button, Campo, Card, Chip, cx, EmptyState, Icon, Selector, Ticks } from '../../ui';
 import g from '../pages.module.css';
+import { BotonDescarga, CabeceraHogares, TabsHogaresMovil } from './CabeceraHogares';
 import p from './epm.module.css';
 
-const ORDENES: { valor: Orden; label: string }[] = [
-  { valor: 'consumo', label: 'Consumo' },
-  { valor: 'ice', label: 'ICE' },
-  { valor: 'mora', label: 'Riesgo de mora' },
-  { valor: 'ritmo', label: 'Ritmo' },
+const CLAVES: ClaveSub[] = ['permanente', 'pago', 'punta', 'intensidad', 'reactiva'];
+/** Nombre corto de cada subíndice, para el globo de la tabla. */
+const NOMBRE_SUB: Record<ClaveSub, string> = {
+  permanente: 'Permanente',
+  pago: 'Pago',
+  punta: 'Punta',
+  intensidad: 'Intensidad',
+  reactiva: 'Reactiva',
+};
+const POR_PAGINA = 8;
+
+const ORDENES: { valor: Orden; label: string; texto: string }[] = [
+  { valor: 'consumo', label: 'Consumo', texto: 'de mayor a menor consumo' },
+  { valor: 'ice', label: 'ICE', texto: 'de menor a mayor ICE' },
+  { valor: 'mora', label: 'Riesgo de mora', texto: 'de mayor a menor riesgo de mora' },
+  { valor: 'ritmo', label: 'Ritmo', texto: 'de más nocturno a más diurno' },
 ];
 
-function Contenido({ hogares }: { hogares: HogarDatos[] }) {
-  const [codigo, setCodigo] = useState('');
-  const [seg, setSeg] = useState<Filtro>('todos');
-  const [orden, setOrden] = useState<Orden>('consumo');
+interface Filtros {
+  codigo: string;
+  seg: Filtro;
+  orden: Orden;
+}
+
+/** El subíndice más bajo: lo que más baja el ICE del hogar. */
+function masLoBaja(h: HogarDatos): string {
+  const vals = CLAVES.filter((k) => h.sub[k] != null).sort((a, b) => h.sub[a]! - h.sub[b]!);
+  return vals[0] ? NOMBRE_SUB[vals[0]] : '—';
+}
+
+function Contenido({
+  hogares,
+  filtros,
+  cambiar,
+}: {
+  hogares: HogarDatos[];
+  filtros: Filtros;
+  cambiar: (f: Partial<Filtros>) => void;
+}) {
+  const { codigo, seg, orden } = filtros;
+  const [pagina, setPagina] = useState(0);
+  const { ref, enElemento, cerrar, globo } = useGlobo<HTMLDivElement>();
   const lista = useMemo(() => filtrarHogares(hogares, codigo, seg, orden), [hogares, codigo, seg, orden]);
+  const paginas = Math.max(1, Math.ceil(lista.length / POR_PAGINA));
+  const pag = Math.min(pagina, paginas - 1);
+  const visibles = lista.slice(pag * POR_PAGINA, (pag + 1) * POR_PAGINA);
   const activos = (codigo.trim() ? 1 : 0) + (seg !== 'todos' ? 1 : 0);
-  const limpiar = () => {
-    setCodigo('');
-    setSeg('todos');
+  const filtrar = (f: Partial<Filtros>) => {
+    setPagina(0);
+    cambiar(f);
   };
+  const limpiar = () => filtrar({ codigo: '', seg: 'todos' });
   const segmentos: { valor: Filtro; label: string }[] = [
     { valor: 'todos', label: 'Todos' },
     ...ORDEN_SEGMENTOS.map((s) => ({ valor: s, label: SEGMENTOS[s].nombre })),
   ];
+  const lecturaIce = (h: HogarDatos, el: Element) =>
+    enElemento(el, {
+      titulo: `${h.id} · ICE ${num(h.ice, 1)}`,
+      filas: [
+        { nombre: 'Rango probable', valor: `${num(h.iceRango.p5, 1)} – ${num(h.iceRango.p95, 1)}` },
+        { nombre: 'Puesto', valor: `${h.puestoIce} de ${hogares.length}` },
+        { nombre: 'Lo que más lo baja', valor: masLoBaja(h) },
+      ],
+    });
 
   return (
-    <>
+    <div className={p.hogares}>
+      <TabsHogaresMovil />
       <div className={p.filtros} data-guia="filtros" role="search" aria-label="Filtrar hogares">
         <div className={p.filtrosFila}>
           <div className={p.campoCodigo}>
-            <Campo label="Código" valor={codigo} onCambio={setCodigo} placeholder="H09" inputMode="search" />
+            <Campo
+              label="Código"
+              valor={codigo}
+              onCambio={(v) => filtrar({ codigo: v })}
+              placeholder="H09"
+              inputMode="search"
+            />
           </div>
           <div className={cx(p.grupoDerecha, 'solo-pc')}>
             {activos > 0 && (
@@ -68,7 +105,7 @@ function Contenido({ hogares }: { hogares: HogarDatos[] }) {
                 Quitar filtros ({activos})
               </button>
             )}
-            <span className={p.rotulo} style={{ minWidth: 0 }} id="ordenar-por">
+            <span className={p.rotulo} id="ordenar-por">
               Ordenar por
             </span>
             <div className={p.orden} role="group" aria-labelledby="ordenar-por">
@@ -78,7 +115,7 @@ function Contenido({ hogares }: { hogares: HogarDatos[] }) {
                   type="button"
                   className={p.ordenBtn}
                   aria-pressed={orden === o.valor}
-                  onClick={() => setOrden(o.valor)}
+                  onClick={() => filtrar({ orden: o.valor })}
                 >
                   {o.label}
                 </button>
@@ -97,16 +134,23 @@ function Contenido({ hogares }: { hogares: HogarDatos[] }) {
                 type="button"
                 className={p.chipFiltro}
                 aria-pressed={seg === s.valor}
-                onClick={() => setSeg(s.valor)}
+                onClick={() => filtrar({ seg: s.valor })}
               >
-                {s.label}
+                {s.valor === 'todos' ? (
+                  `Todos · ${hogares.length}`
+                ) : (
+                  <>
+                    <i style={{ '--seg': SEGMENTOS[s.valor].color } as CSSProperties} aria-hidden="true" />
+                    {s.label}
+                  </>
+                )}
               </button>
             ))}
           </div>
         </div>
         <div className={cx(g.pila, 'solo-movil')} style={{ width: '100%', gap: 8 }}>
-          <Selector label="Segmento" valor={seg} opciones={segmentos} onCambio={setSeg} />
-          <Selector label="Orden" valor={orden} opciones={ORDENES} onCambio={setOrden} />
+          <Selector label="Segmento" valor={seg} opciones={segmentos} onCambio={(v) => filtrar({ seg: v })} />
+          <Selector label="Orden" valor={orden} opciones={ORDENES} onCambio={(v) => filtrar({ orden: v })} />
         </div>
       </div>
 
@@ -120,33 +164,45 @@ function Contenido({ hogares }: { hogares: HogarDatos[] }) {
       ) : (
         <>
           <Card className={cx(p.tablaCard, 'solo-pc')} aria-labelledby="tabla-ice">
-            <CardHead>
-              <CardTitle id="tabla-ice">Tabla ICE</CardTitle>
-              <div className={g.fila}>
-                <span className="muted" aria-live="polite">
-                  {lista.length} de {hogares.length} hogares
-                </span>
-                <Button variante="outline" pequeno onClick={() => void exportarTablaIce(lista)}>
-                  Descargar Excel
-                </Button>
-                <Button variante="outline" pequeno onClick={() => void exportarTablaIce(lista, 'csv')}>
-                  CSV
-                </Button>
-              </div>
-            </CardHead>
-            <div className={p.tablaScroll}>
-              <table className={g.tabla}>
+            <h2 id="tabla-ice" className="sr-only">
+              Tabla ICE
+            </h2>
+            <div ref={ref} className={p.tablaCaja} onMouseLeave={cerrar}>
+              <table className={cx(g.tabla, p.tablaIce)}>
+                <colgroup>
+                  <col style={{ width: 80 }} />
+                  <col />
+                  <col style={{ width: 86 }} />
+                  <col style={{ width: 214 }} />
+                  {CLAVES.map((k) => (
+                    <col key={k} style={{ width: 66 }} />
+                  ))}
+                  <col style={{ width: 84 }} />
+                  <col style={{ width: 70 }} />
+                </colgroup>
                 <thead>
                   <tr>
                     <th scope="col">Hogar</th>
                     <th scope="col">Segmento</th>
-                    <th scope="col">kWh/mes</th>
+                    <th scope="col" className={p.der}>
+                      kWh/mes
+                    </th>
                     <th scope="col">ICE</th>
-                    <th scope="col">Perm.</th>
-                    <th scope="col">Pago</th>
-                    <th scope="col">Punta</th>
-                    <th scope="col">Intens.</th>
-                    <th scope="col">Reactiva</th>
+                    <th scope="col" className={p.der}>
+                      Perm.
+                    </th>
+                    <th scope="col" className={p.der}>
+                      Pago
+                    </th>
+                    <th scope="col" className={p.der}>
+                      Punta
+                    </th>
+                    <th scope="col" className={p.der}>
+                      Intens.
+                    </th>
+                    <th scope="col" className={p.der}>
+                      Reactiva
+                    </th>
                     <th scope="col">Mora</th>
                     <th scope="col">
                       <span className="sr-only">Ficha</span>
@@ -154,9 +210,9 @@ function Contenido({ hogares }: { hogares: HogarDatos[] }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {lista.map((h) => (
+                  {visibles.map((h) => (
                     <tr key={h.id}>
-                      <th scope="row" className="strong" style={{ color: 'var(--ink)', position: 'static' }}>
+                      <th scope="row" className={p.celdaGrande}>
                         {h.id}
                       </th>
                       <td>
@@ -168,34 +224,37 @@ function Contenido({ hogares }: { hogares: HogarDatos[] }) {
                           }
                         />
                       </td>
-                      <td className={cx('strong', g.num)}>{num(h.kwhMes)}</td>
+                      <td className={cx(p.celdaGrande, p.der)}>{num(h.kwhMes)}</td>
                       <td>
-                        <span className={p.barraIce}>
-                          <strong className={g.num} style={{ width: 34 }}>
-                            {num(h.ice, 1)}
-                          </strong>
+                        <button
+                          type="button"
+                          className={p.barraIce}
+                          aria-label={`ICE ${num(h.ice, 1)}, rango probable ${num(h.iceRango.p5, 1)} a ${num(h.iceRango.p95, 1)}, puesto ${h.puestoIce} de ${hogares.length}`}
+                          onMouseEnter={(e) => lecturaIce(h, e.currentTarget)}
+                          onFocus={(e) => lecturaIce(h, e.currentTarget)}
+                          onBlur={cerrar}
+                        >
+                          <strong className={p.celdaGrande}>{num(h.ice, 1)}</strong>
                           <Ticks
                             valor={h.ice}
-                            total={16}
+                            total={20}
                             color={h.ice >= 60 ? 'var(--green)' : 'var(--amber)'}
-                            label={`ICE ${h.ice}`}
                           />
-                        </span>
+                        </button>
                       </td>
                       {CLAVES.map((k) => (
-                        <td key={k} className={g.num}>
+                        <td key={k} className={cx(p.der, 'strong', g.num)}>
                           {valorSub(h.sub[k])}
                         </td>
                       ))}
                       <td>
                         <Chip tono={h.mora.nivel}>{NIVEL_MORA[h.mora.nivel]}</Chip>
                       </td>
-                      <td>
+                      <td className={p.der}>
                         <Link
                           to={RUTAS.epm.hogar(h.id)}
                           state={{ desde: 'hogares' }}
-                          className="strong"
-                          style={{ color: 'var(--green)', textDecoration: 'none', whiteSpace: 'nowrap' }}
+                          className={p.enlaceFicha}
                           aria-label={`Ficha de ${h.id}`}
                         >
                           Ficha ›
@@ -205,6 +264,43 @@ function Contenido({ hogares }: { hogares: HogarDatos[] }) {
                   ))}
                 </tbody>
               </table>
+              {globo}
+            </div>
+            <div className={p.paginacion}>
+              <span className="muted" aria-live="polite">
+                Hogares {pag * POR_PAGINA + 1} a {pag * POR_PAGINA + visibles.length} de {lista.length} ·{' '}
+                {ORDENES.find((o) => o.valor === orden)!.texto}
+              </span>
+              <nav className={p.paginas} aria-label="Páginas de la tabla">
+                <button
+                  type="button"
+                  aria-label="Página anterior"
+                  disabled={pag === 0}
+                  onClick={() => setPagina(pag - 1)}
+                >
+                  ‹
+                </button>
+                {Array.from({ length: paginas }, (_, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    aria-label={`Página ${i + 1}`}
+                    aria-current={i === pag ? 'page' : undefined}
+                    onClick={() => setPagina(i)}
+                  >
+                    {i + 1}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  aria-label="Página siguiente"
+                  disabled={pag >= paginas - 1}
+                  onClick={() => setPagina(pag + 1)}
+                >
+                  ›
+                </button>
+              </nav>
+              <span />
             </div>
           </Card>
           <ul
@@ -228,17 +324,36 @@ function Contenido({ hogares }: { hogares: HogarDatos[] }) {
           </ul>
         </>
       )}
-    </>
+    </div>
   );
 }
 
 export default function Hogares() {
   const r = useServicio(() => epmService.hogares(), []);
+  const [filtros, setFiltros] = useState<Filtros>({ codigo: '', seg: 'todos', orden: 'consumo' });
+  const cambiar = (f: Partial<Filtros>) => setFiltros((x) => ({ ...x, ...f }));
+  /** Lo que se descarga es lo que se ve: con los filtros y el orden de la tabla. */
+  const descargar = (formato?: 'csv') => {
+    if (r.estado !== 'listo') return;
+    void exportarTablaIce(filtrarHogares(r.datos, filtros.codigo, filtros.seg, filtros.orden), formato);
+  };
   return (
-    <Pagina titulo="Hogares" subtitulo="ICE, subíndices y segmento de cada hogar">
-      <TabsRutas label="Hogares" items={TABS.hogares} />
+    <Pagina
+      titulo="Hogares"
+      subtitulo="ICE, subíndices y segmento de cada hogar"
+      accion={
+        <CabeceraHogares
+          descargas={
+            <>
+              <BotonDescarga texto="Excel" label="Descargar la tabla en Excel" onClick={() => descargar()} />
+              <BotonDescarga texto="CSV" label="Descargar la tabla en CSV" onClick={() => descargar('csv')} />
+            </>
+          }
+        />
+      }
+    >
       <ConDatos r={r} forma="tabla">
-        {(hs) => <Contenido hogares={hs} />}
+        {(hs) => <Contenido hogares={hs} filtros={filtros} cambiar={cambiar} />}
       </ConDatos>
     </Pagina>
   );
