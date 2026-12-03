@@ -1164,17 +1164,82 @@
   gap: 12px;
 }
 
-/* Reportes: «Descargar PDF» y «Las 22» lado a lado; si la tarjeta es estrecha, uno debajo del otro */
-.botonesFicha {
+/* ---------- Reportes ---------- */
+/* La tabla arriba y las tres descargas abajo, que llenan lo que queda de la hoja */
+.reportes {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.reportesTabla {
   gap: 8px;
 }
-.botonesFicha > :first-child {
-  flex: 1 1 140px;
+.descargas {
+  display: inline-flex;
+  gap: 10px;
 }
-.botonesFicha > :last-child {
-  flex: 1 0 auto;
+.tablaReporte {
+  table-layout: fixed;
+}
+.tablaReporte th,
+.tablaReporte td {
+  padding-top: 0;
+  padding-bottom: 0;
+  height: 50px;
+}
+.tablaReporte thead th {
+  height: 40px;
+}
+.tablaReporte tbody th {
+  color: var(--ink);
+  position: static;
+}
+.iceReporte {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.iceReporte > strong {
+  min-width: 34px;
+  font-variant-numeric: tabular-nums;
+}
+.reportesAbajo {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.reporteCard {
+  gap: 12px;
+}
+.reporteCard > :last-child {
+  margin-top: auto;
+}
+/* «Hogar H19 ⌄», «PDF» y «Las 22» en una fila */
+.botonesFicha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: end;
+  gap: 10px;
+}
+.botonBloque {
+  width: 100%;
+  justify-content: center;
+}
+@media (min-width: 1024px) and (min-height: 720px) {
+  .reportes {
+    height: calc(100vh - 140px);
+  }
+  .reportes > * {
+    flex: none;
+  }
+  .reportes > .reportesAbajo {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  /* La esquina de abajo a la derecha es del botón del chat: el último botón le deja sitio */
+  .reportesAbajo > :last-child > .botonBloque {
+    width: calc(100% - 44px);
+  }
 }
 
 .compacta td,
