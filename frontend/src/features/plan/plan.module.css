@@ -3,6 +3,15 @@
   gap: var(--gap);
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
 }
+/* En PC, las tarjetas de una fila comparten filas: título, cifra, parte y «Por qué» a la misma altura */
+@media (min-width: 1024px) {
+  .pasos > .paso {
+    display: grid;
+    grid-row: span 5;
+    grid-template-rows: subgrid;
+    row-gap: 10px;
+  }
+}
 .paso {
   gap: 10px;
   padding: 18px 20px;
@@ -30,7 +39,15 @@
   color: var(--white);
 }
 .titulo {
+  margin: 0;
   min-height: 2.4em;
+}
+.sinEstimacion {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-24);
+  line-height: 56px;
+  color: var(--gray);
 }
 .cifra {
   display: flex;
@@ -39,8 +56,9 @@
 }
 .parte {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
 }
 .porque {
   margin-top: auto;

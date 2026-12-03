@@ -66,3 +66,43 @@
     margin-top: 0;
   }
 }
+
+/* Ficha EPM: tarjeta compacta (tira corta, «Qué puede hacer» en una línea) */
+.card.compacta {
+  gap: 6px;
+  padding: 16px;
+  line-height: 20px;
+}
+.sinCompacta {
+  padding: 6px 12px;
+}
+.compacta.cardSin {
+  background: #fafbf7;
+  box-shadow: none;
+}
+.compacta .accion {
+  margin: 0;
+  display: block;
+  background: var(--cream);
+  padding: 6px 12px;
+}
+.valorPista {
+  margin: 0;
+  color: var(--gray);
+}
+.valorPista strong {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-24);
+  color: var(--ink);
+  margin-right: 4px;
+}
+@media (min-width: 1024px) {
+  .pistas > .compacta {
+    row-gap: 6px;
+  }
+  .pistas > .compacta > .accion,
+  .pistas > .compacta > .grafica {
+    align-self: start;
+  }
+}

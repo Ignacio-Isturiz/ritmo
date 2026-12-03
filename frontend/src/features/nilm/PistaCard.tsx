@@ -4,7 +4,7 @@ import { HourStrip } from '../../charts/HourStrip';
 import { CONFIANZA, SENALES, sinEvidencia } from '../../domain/catalogo';
 import { hora, num } from '../../domain/formato';
 import type { Pista } from '../../domain/types';
-import { Card, Confianza, SinEvidencia } from '../../ui';
+import { Card, Confianza, cx, SinEvidencia } from '../../ui';
 import { Glyph } from '../../ui/Glyph';
 import s from './nilm.module.css';
 
@@ -23,26 +23,54 @@ export function PistaCabeza({ p }: { p: Pista }) {
   );
 }
 
-/** Tarjeta de pista: qué se ve, a qué horas aparece y qué se puede hacer. */
-export function PistaCard({ p, perfil24 }: { p: Pista; perfil24: number[] }) {
+function textoSinEvidencia(p: Pista, compacta?: boolean): string {
+  if (p.confianza === 'noEvaluable')
+    return compacta
+      ? 'No se puede medir con estos datos. No se usa para recomendar.'
+      : 'No se puede medir con tus datos. No la usamos para recomendarte nada.';
+  return compacta
+    ? 'No aparece con fuerza. No se usa para recomendar.'
+    : 'No aparece con fuerza en tus datos. No la usamos para recomendarte nada.';
+}
+
+/** Las descripciones le hablan al cliente («tu consumo»); en la ficha EPM van en tercera persona. */
+const enTercera = (t: string) =>
+  t
+    .replaceAll(/\btus\b/g, 'sus')
+    .replaceAll(/\btu\b/g, 'su')
+    .replaceAll(/\bTus\b/g, 'Sus')
+    .replaceAll(/\bTu\b/g, 'Su');
+
+/**
+ * Tarjeta de pista: qué se ve, a qué horas aparece y qué se puede hacer.
+ * `compacta` (ficha EPM): tira corta sin eje, «Qué puede hacer» en una línea y textos en tercera persona.
+ */
+export function PistaCard({ p, perfil24, compacta }: { p: Pista; perfil24: number[]; compacta?: boolean }) {
   const sen = SENALES[p.senal];
   const sin = sinEvidencia(p.confianza);
+  const sinTexto = textoSinEvidencia(p, compacta);
+
+  // Los motores no tienen horas: su señal es la reactiva por kWh.
+  const reactiva = compacta && !sin && p.senal === 'motores' && p.valor != null;
   return (
-    <Card className={s.card} aria-label={`${sen.nombre}: ${CONFIANZA[p.confianza].texto}`}>
+    <Card
+      className={cx(s.card, compacta && s.compacta, sin && s.cardSin)}
+      aria-label={`${sen.nombre}: ${CONFIANZA[p.confianza].texto}`}
+    >
       <PistaCabeza p={p} />
-      <p className="solo-pc">{p.descripcion}</p>
+      <p className="solo-pc">{compacta ? enTercera(p.descripcion) : p.descripcion}</p>
       <div className={`${s.grafica} solo-pc`}>
-        {sin ? (
-          <SinEvidencia>
-            {p.confianza === 'noEvaluable'
-              ? 'No se puede medir con tus datos. No la usamos para recomendarte nada.'
-              : 'No aparece con fuerza en tus datos. No la usamos para recomendarte nada.'}
-          </SinEvidencia>
-        ) : (
+        {sin && <SinEvidencia className={compacta ? s.sinCompacta : undefined}>{sinTexto}</SinEvidencia>}
+        {reactiva && (
+          <p className={s.valorPista}>
+            <strong>{num(p.valor!, 2)}</strong> kVArh por kWh
+          </p>
+        )}
+        {!sin && !reactiva && (
           <HourStrip
             valores={perfil24}
-            alto={52}
-            eje={EJE_24H_CORTO}
+            alto={compacta ? 30 : 52}
+            eje={compacta ? null : EJE_24H_CORTO}
             color={(h) => (p.horas.includes(h) ? sen.color : '#DDE3D6')}
             etiqueta={(h) => `${hora(h)}: ${num(perfil24[h], 2)} kWh`}
             interpretar={(h) =>
@@ -54,10 +82,18 @@ export function PistaCard({ p, perfil24 }: { p: Pista; perfil24: number[] }) {
           />
         )}
       </div>
-      <div className={s.accion}>
-        <span className={`${s.accionTitulo} solo-pc`}>Qué puedes hacer</span>
-        <span>{p.accion}</span>
-      </div>
+      {compacta ? (
+        !sin && (
+          <p className={s.accion}>
+            <span className={s.accionTitulo}>Qué puede hacer:</span> {p.accion}
+          </p>
+        )
+      ) : (
+        <div className={s.accion}>
+          <span className={`${s.accionTitulo} solo-pc`}>Qué puedes hacer</span>
+          <span>{p.accion}</span>
+        </div>
+      )}
     </Card>
   );
 }

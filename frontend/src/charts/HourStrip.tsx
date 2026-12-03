@@ -37,7 +37,8 @@ export function HourStrip({
   const interactiva = !!onSeleccion;
   const [ref, ancho] = useAncho<HTMLDivElement>();
   const { enElemento, cerrar, globo } = useGlobo(ref);
-  const etiquetas = eje && ancho < 480 && eje.length > 3 ? reducirEje(eje) : eje;
+  // Cinco rótulos («12 a. m.» ≈ 60 px) caben desde ~360 px; más estrecho, solo tres.
+  const etiquetas = eje && ancho < 360 && eje.length > 3 ? reducirEje(eje) : eje;
   const mostrar = (el: Element, h: number) =>
     enElemento(el.firstElementChild ?? el, {
       titulo: etiqueta(h),

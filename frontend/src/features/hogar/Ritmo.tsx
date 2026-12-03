@@ -1,7 +1,7 @@
 import { EJE_24H, Leyenda, LineChart } from '../../charts/LineChart';
 import { hora, num } from '../../domain/formato';
 import type { RitmoHogar, Sistema } from '../../domain/types';
-import { Card, CardHead, CardTitle, Chip } from '../../ui';
+import { Card, CardHead, CardTitle, Chip, cx, IconTile } from '../../ui';
 import { COLOR_RITMO, horaPico, mezcla, NOMBRE_RITMO } from './mezclaRitmo';
 import s from './ritmo.module.css';
 
@@ -13,6 +13,8 @@ interface Props {
   className?: string;
   /** Consumo por hora del hogar: en la vista cliente se reparte por franjas del día. */
   perfil24?: number[];
+  /** Ficha EPM: ícono 3D, gráfica baja sin leyenda; la nota de método va en el globo. */
+  compacta?: boolean;
 }
 
 const FRANJAS = [
@@ -59,7 +61,7 @@ function Franjas({ perfil24 }: { perfil24: number[] }) {
 /** «la 1 p. m.», «las 8 p. m.» */
 const aLas = (h: string) => (h.startsWith('1 ') ? 'la ' : 'las ') + h;
 
-export function TarjetaRitmo({ ritmo, curvas, vista, className, perfil24 }: Props) {
+export function TarjetaRitmo({ ritmo, curvas, vista, className, perfil24, compacta }: Props) {
   const cliente = vista === 'cliente';
   const titulo = cliente ? 'Tu ritmo: ¿de día o de noche?' : 'Ritmo diario';
   if (!ritmo)
@@ -73,6 +75,49 @@ export function TarjetaRitmo({ ritmo, curvas, vista, className, perfil24 }: Prop
       </Card>
     );
   const m = mezcla(ritmo.dia);
+  const metodo = `Mezcla de 2 ritmos aprendidos de los días de todos los hogares (NMF). Explican ${num(curvas.explica * 100)} % de la variación entre días: es una descripción parcial. El porcentaje mide parecido, no energía. Nocturno: menos de 45 % de día; diurno: desde 60 % (cortes nuestros).`;
+  if (compacta)
+    return (
+      <Card className={cx(s.compacta, className)} aria-labelledby="ritmo">
+        <div className={s.cabezaCompacta}>
+          <IconTile name="analisis" />
+          <h2 id="ritmo" className="t-24">
+            {titulo}
+          </h2>
+          <Chip>{NOMBRE_RITMO[ritmo.perfil]} · 2 ritmos NMF</Chip>
+        </div>
+        <div
+          className={s.barra}
+          role="img"
+          aria-label={`${num(m.dia, 1)} % ritmo de día y ${num(m.noche, 1)} % de noche`}
+        >
+          <span style={{ flexGrow: m.dia, background: COLOR_RITMO.dia }} />
+          <span style={{ flexGrow: m.noche, background: COLOR_RITMO.noche }} />
+        </div>
+        <div className={s.cifras}>
+          <span>
+            <strong>{num(m.dia, 1)} %</strong> de día
+          </span>
+          <span>
+            <strong>{num(m.noche, 1)} %</strong> de noche
+          </span>
+        </div>
+        <LineChart
+          alto={36}
+          eje={EJE_24H}
+          series={[
+            { id: 'dia', nombre: 'Ritmo de día', valores: curvas.dia, color: COLOR_RITMO.dia },
+            { id: 'noche', nombre: 'Ritmo de noche', valores: curvas.noche, color: COLOR_RITMO.noche },
+          ]}
+          etiquetaX={hora}
+          unidad=""
+          interpretar={(i) =>
+            `${curvas.dia[i] >= curvas.noche[i] ? 'A esta hora pesa más el ritmo de día.' : 'A esta hora pesa más el ritmo de noche.'} ${metodo}`
+          }
+          descripcion={`Los dos ritmos de referencia: el de día tiene su pico a la ${horaPico(curvas.dia)} y el de noche a las ${horaPico(curvas.noche)}. ${metodo}`}
+        />
+      </Card>
+    );
   const antes = mezcla(ritmo.mitad1).dia;
   const despues = mezcla(ritmo.mitad2).dia;
   const grafica = (
@@ -102,7 +147,7 @@ export function TarjetaRitmo({ ritmo, curvas, vista, className, perfil24 }: Prop
       <p className="muted">
         {cliente
           ? 'Las líneas son dos formas típicas de usar la energía. Tu porcentaje dice a cuál se parecen más tus días; no es la parte exacta de energía que gastas de día.'
-          : `Mezcla de 2 ritmos aprendidos de los días de todos los hogares (NMF). Explican ${num(curvas.explica * 100)} % de la variación entre días: es una descripción parcial. El porcentaje mide parecido, no energía. Nocturno: menos de 45 % de día; diurno: desde 60 % (cortes nuestros).`}
+          : metodo}
       </p>
     </>
   );

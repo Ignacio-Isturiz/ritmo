@@ -637,22 +637,35 @@
   background: var(--cream);
 }
 /* ---------- Ficha ---------- */
+/* Fila de navegación (volver · pestañas · siguiente) y el panel de la pestaña, que llena la hoja */
+.ficha {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
 .fichaNav {
   display: flex;
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
+  flex: none;
 }
 .navBtn {
-  min-height: var(--touch);
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 0 16px;
   border-radius: var(--r-control);
   background: var(--white);
+  box-shadow: var(--shadow-card);
+  color: var(--ink);
   text-decoration: none;
   font-weight: 700;
+  white-space: nowrap;
+}
+.navBtn:hover {
+  color: var(--green);
 }
 .empuja {
   margin-left: auto;
@@ -660,22 +673,236 @@
   align-items: center;
   gap: 12px;
 }
+.fichaPanel {
+  min-width: 0;
+}
+.fichaPestana {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.botonDescargaPrimario {
+  background: var(--green);
+  color: var(--white);
+  box-shadow: var(--shadow-card);
+}
+.botonDescargaPrimario:hover {
+  background: #006a2d;
+  box-shadow: var(--shadow-card);
+}
+
+/* Resumen: la casa a la izquierda (5) y las cifras con el «por qué» a la derecha (7) */
+.fichaResumen {
+  display: grid;
+  gap: var(--gap);
+}
+.fichaDerecha {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  min-width: 0;
+}
+.fichaCifras {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.porque {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
 .razones {
   list-style: none;
   margin: 0;
   padding: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
 }
 .razones li {
   display: flex;
-  gap: 14px;
+  gap: 16px;
   align-items: center;
-  padding: 12px 0;
+  padding: 10px 0;
   border-top: 1px solid var(--line);
 }
 .razones li:first-child {
   border-top: 0;
 }
+.razonNum {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-control);
+  background: var(--lime);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-24);
+  line-height: 1;
+}
+.razonTexto {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.razonTexto > strong {
+  line-height: 1.15;
+}
 
+/* Consumo y pistas: dos curvas arriba y las seis pistas abajo */
+.fichaFila2 {
+  display: grid;
+  gap: var(--gap);
+}
+.cuandoCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* Pagos y mora: cuatro cifras y el historial */
+.fichaCuatro {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.porPagar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+.porPagarSigno {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-24);
+  line-height: 1;
+  color: var(--white);
+}
+.historialCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* Productos y plan */
+.productosFicha {
+  display: grid;
+  gap: var(--gap);
+}
+.productoFicha {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.productoFicha > .senal {
+  flex: 1 1 auto;
+}
+.efecto {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  color: var(--gray);
+}
+.efecto > strong {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-24);
+  line-height: 1;
+  color: var(--green);
+  white-space: nowrap;
+}
+.efecto > .efectoSin {
+  color: var(--gray);
+}
+.planTitulo {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-24);
+  line-height: 30px;
+  flex: none;
+}
+
+@media (min-width: 1024px) {
+  .fichaResumen {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+  .fichaFila2,
+  .productosFicha {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fichaCuatro {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+/* En PC cada pestaña llena la hoja: nada se desplaza */
+@media (min-width: 1024px) and (min-height: 720px) {
+  .ficha {
+    height: calc(100vh - 140px);
+  }
+  .fichaPanel {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .fichaPanel > * {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .fichaResumen {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .fichaEscena {
+    height: 100%;
+    min-height: 0;
+  }
+  .porque {
+    flex: 1 1 auto;
+    padding-bottom: 44px;
+  }
+  /* Cada pista ocupa 4 filas (cabeza, texto, señal, acción): la última se estira y lo sobrante queda abajo */
+  .fichaPestana > .pistasFicha {
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-rows: repeat(2, auto auto auto minmax(0, 1fr));
+  }
+  .historialCard {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .fichaPestana > .pasosFicha {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  /* Más juntas que en la vista del cliente: el plan cabe bajo los productos sin desplazar la hoja */
+  .fichaPestana > .pasosFicha > [aria-label] {
+    row-gap: 6px;
+    padding: 14px 18px;
+  }
+  .fichaPestana > .productosFicha > .productoFicha {
+    gap: 8px;
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+  /* La esquina de abajo a la derecha es del botón del chat: el último «Por qué» le deja sitio */
+  .fichaPestana > .pasosFicha > [aria-label]:last-child > :last-child {
+    margin-right: 40px;
+  }
+}
 /* ---------- El Niño ---------- */
 .pasos3 {
   display: grid;

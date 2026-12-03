@@ -151,3 +151,28 @@
 .cambiar > .botones {
   margin-top: auto;
 }
+
+/* Historial: días de retraso */
+.derecha {
+  text-align: right !important;
+}
+.diasTarde {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-24);
+  line-height: 1;
+  color: var(--amber-ink);
+}
+.diasTardeAlto {
+  color: var(--orange-ink);
+}
+
+/* Ficha del hogar (EPM): filas bajas para que los 8 recibos quepan sin desplazar la hoja */
+table.tablaCompacta th {
+  padding: 6px 12px;
+}
+table.tablaCompacta td {
+  padding: 4px 12px;
+  height: 42px;
+  line-height: 1;
+}

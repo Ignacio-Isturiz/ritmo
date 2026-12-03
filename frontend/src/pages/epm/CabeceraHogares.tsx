@@ -26,13 +26,21 @@ export function BotonDescarga({
   texto,
   label,
   onClick,
+  primario,
 }: {
   texto: string;
   label: string;
   onClick: () => void;
+  /** Verde, como la acción principal de la pantalla (la ficha). */
+  primario?: boolean;
 }) {
   return (
-    <button type="button" className={p.botonDescarga} onClick={onClick} aria-label={label}>
+    <button
+      type="button"
+      className={cx(p.botonDescarga, primario && p.botonDescargaPrimario)}
+      onClick={onClick}
+      aria-label={label}
+    >
       <IconoDescarga />
       {texto}
     </button>

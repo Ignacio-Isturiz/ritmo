@@ -86,3 +86,26 @@
 .detalle {
   margin-top: auto;
 }
+
+/* Ficha EPM: barra fina en dos pastillas y gráfica baja */
+.compacta {
+  gap: 8px;
+}
+.compacta .barra {
+  height: 12px;
+  gap: 4px;
+  border-radius: 0;
+}
+.compacta .barra > span {
+  border-radius: var(--r-pill);
+}
+.cabezaCompacta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cabezaCompacta h2 {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+}

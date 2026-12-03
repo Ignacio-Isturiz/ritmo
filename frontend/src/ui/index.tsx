@@ -580,8 +580,8 @@ export function EmptyState({
   );
 }
 /** «Sin evidencia»: punteado y neutro, nunca rojo. */
-export function SinEvidencia({ children }: { children: ReactNode }) {
-  return <div className={s.emptyDashed}>{children}</div>;
+export function SinEvidencia({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cx(s.emptyDashed, className)}>{children}</div>;
 }
 export function Skeleton({
   alto = 20,

@@ -204,6 +204,11 @@
   gap: 12px;
   flex: none;
 }
+.rotulosPar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
 .rotulo {
   display: flex;
   flex-direction: column;
@@ -222,6 +227,17 @@
 .dia .rotulo h2,
 .dia .rotuloSub {
   color: var(--gray);
+}
+/* Hora y kWh del momento: más específico que «.rotulo h2» para no quedar en 15 */
+.rotulo h2.rotuloCifra {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-24);
+  line-height: 1.2;
+  color: var(--white);
+}
+.dia .rotulo h2.rotuloCifra {
+  color: var(--ink);
 }
 .rotuloCifra {
   font-family: var(--font-display);
