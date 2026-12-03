@@ -34,6 +34,8 @@ interface Props {
   /** Nombre de cada hora en el globo de lectura. */
   etiquetaHora?: (h: number) => string;
   unidad?: string;
+  /** Las filas crecen hasta llenar el alto de la tarjeta (celdas rectangulares). */
+  llenar?: boolean;
 }
 
 /** Mapa de calor hora × día: celdas con radio de 4 px. */
@@ -44,13 +46,19 @@ export function Heatmap({
   eje = ['12 a. m.', '12 p. m.', '11 p. m.'],
   etiquetaHora = (h) => `${h}:00`,
   unidad = 'kWh',
+  llenar,
 }: Props) {
   const todos = matriz.flat();
   const min = Math.min(...todos);
   const max = Math.max(...todos);
   const { ref, enElemento, cerrar, globo } = useGlobo<HTMLDivElement>();
   return (
-    <div ref={ref} className={s.wrap} role="img" aria-label={descripcion}>
+    <div
+      ref={ref}
+      className={llenar ? `${s.wrap} ${s.calorLleno}` : s.wrap}
+      role="img"
+      aria-label={descripcion}
+    >
       <div className={s.calor} aria-hidden="true" onMouseLeave={cerrar}>
         {matriz.map((fila, d) => [
           <span key={`l${d}`} className={s.calorDia}>

@@ -19,18 +19,22 @@ export function CorrelationMatrix({
   variables,
   matriz,
   formato,
+  llenar,
 }: {
   variables: string[];
   matriz: number[][];
   formato: (x: number) => string;
+  /** Las filas reparten el alto de la tarjeta y las cifras van en 24. */
+  llenar?: boolean;
 }) {
   const cols = `minmax(72px, auto) repeat(${variables.length}, minmax(0, 1fr))`;
+  const filas = llenar ? `auto repeat(${variables.length}, minmax(0, 1fr))` : undefined;
   const { ref, enElemento, cerrar, globo } = useGlobo<HTMLDivElement>();
   return (
-    <div ref={ref} className={s.wrap}>
+    <div ref={ref} className={llenar ? `${s.wrap} ${s.matrizLlena}` : s.wrap}>
       <div
         className={s.matriz}
-        style={{ gridTemplateColumns: cols }}
+        style={{ gridTemplateColumns: cols, gridTemplateRows: filas }}
         role="table"
         aria-label="Correlaciones entre variables"
         onMouseLeave={cerrar}

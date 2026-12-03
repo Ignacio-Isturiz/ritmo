@@ -2,10 +2,10 @@ import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { useRef, useState, type ReactNode } from 'react';
 import { HourStrip } from '../../charts/HourStrip';
-import { esNoche, esPunta, SENALES } from '../../domain/catalogo';
+import { esNoche, esPunta, SENALES, USOS } from '../../domain/catalogo';
 import { hora as fmtHora, num } from '../../domain/formato';
-import type { Pista } from '../../domain/types';
-import { Chip, cx, prefiereMenosMovimiento } from '../../ui';
+import type { Pista, Uso } from '../../domain/types';
+import { cx, prefiereMenosMovimiento } from '../../ui';
 import s from '../escena.module.css';
 import { House3D } from './House3D';
 
@@ -25,6 +25,8 @@ export function momento(h: number): string {
 interface Props {
   perfil24: number[];
   pistas: Pista[];
+  /** Reparto por usos: en hora punta, los dos que más pesan son las señales de esa hora. */
+  usos?: Pick<Uso, 'categoria' | 'kwhPunta'>[];
   inyecta: boolean;
   horaInicial?: number;
   /** Con tira de 24 horas clicable. */
@@ -40,6 +42,7 @@ interface Props {
 export function EscenaHogar({
   perfil24,
   pistas,
+  usos,
   inyecta,
   horaInicial = 20,
   interactiva = true,
@@ -61,9 +64,22 @@ export function EscenaHogar({
     },
     { dependencies: [noche] },
   );
-  const activas = pistas
-    .filter((p) => p.confianza !== 'sin' && p.horas.includes(h) && p.senal !== 'solar')
-    .slice(0, 3);
+  // Señales de la hora: en punta, los usos que más pesan de 6 a 9 p. m. (dato del reparto NILM);
+  // a otras horas, las pistas del medidor que se resaltan a esa hora.
+  const enPunta =
+    esPunta(h) && usos?.length
+      ? [...usos]
+          .filter((u) => u.kwhPunta > 0)
+          .sort((a, b) => b.kwhPunta - a.kwhPunta)
+          .slice(0, 2)
+          .map((u) => USOS[u.categoria].nombre)
+      : [];
+  const activas = enPunta.length
+    ? enPunta
+    : pistas
+        .filter((p) => p.confianza !== 'sin' && p.horas.includes(h) && p.senal !== 'solar')
+        .slice(0, 2)
+        .map((p) => SENALES[p.senal].nombre);
   const titulo = `${fmtHora(h)} · ${num(perfil24[h], 2)} kWh`;
   const mover = (d: number) => setH((x) => (x + d + 24) % 24);
   const colorBarra = (hh: number, sel: boolean) => {
@@ -71,27 +87,27 @@ export function EscenaHogar({
     if (esPunta(hh)) return '#D56B00';
     return noche ? '#3E5E4E' : '#AFC3A6';
   };
-  const senales = activas.length > 0 && (
-    <div className={s.senales}>
-      {activas.map((p) => (
-        <Chip key={p.senal} tono="escena">
-          {SENALES[p.senal].nombre}
-        </Chip>
-      ))}
-    </div>
-  );
+  const vidrio = cx('vidrio', !noche && 'vidrio-dia', s.rotulo);
 
   return (
     <section ref={ref} className={cx(s.escena, !noche && s.dia, className)} aria-label="Tu ritmo de 24 horas">
       {cabeza}
       {interactiva && (
         <>
-          <div className={cx(s.cabeza, s.cabezaPc)}>
-            <div className={s.horaTitulo} aria-live="polite">
-              <h2 className="t-24">{titulo}</h2>
-              <span className={s.horaSub}>{momento(h)}</span>
+          {/* Rótulos de vidrio: la hora elegida y las señales de esa hora */}
+          <div className={cx(s.rotulos, s.rotulosPar, s.cabezaPc)}>
+            <div className={vidrio} aria-live="polite">
+              <span className={s.rotuloSub}>{momento(h)}</span>
+              <h2 className={s.rotuloCifra}>{titulo}</h2>
             </div>
-            {senales}
+            <div className={vidrio} aria-live="polite">
+              <span className={s.rotuloSub}>Señales a esta hora</span>
+              {activas.length ? (
+                activas.map((n) => <span key={n}>{n}</span>)
+              ) : (
+                <span>Sin señal fuerte a esta hora</span>
+              )}
+            </div>
           </div>
           <div className={s.movilNav}>
             <button type="button" className={s.flecha} onClick={() => mover(-1)} aria-label="Hora anterior">
@@ -120,7 +136,7 @@ export function EscenaHogar({
           onSeleccion={setH}
           color={colorBarra}
           oscuro={noche}
-          alto={64}
+          alto={36}
           etiqueta={(hh) => `${fmtHora(hh)}: ${num(perfil24[hh], 2)} kWh`}
           descripcion="Consumo por hora. Elige una hora para verla en la casa."
         />

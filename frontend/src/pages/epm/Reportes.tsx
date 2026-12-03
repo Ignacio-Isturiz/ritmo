@@ -15,7 +15,9 @@ import {
 import { useImprimir } from '../../features/reportes/imprimir';
 import { epmService } from '../../services/epmService';
 import { useServicio } from '../../services/useServicio';
-import { Aviso, Button, Card, CardHead, CardTitle, cx, Selector } from '../../ui';
+import { Aviso, Button, Card, cx, Selector, Ticks } from '../../ui';
+import { CabezaTarjeta } from './CabeceraAnalisis';
+import { BotonDescarga } from './CabeceraHogares';
 import g from '../pages.module.css';
 import p from './epm.module.css';
 
@@ -29,45 +31,74 @@ function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Siste
   const fichasTodas = () => imprimir('Fichas RITMO 22 hogares', documentoFichas(hogares));
   const previa = hogares.slice(0, 8);
   return (
-    <>
-      <Card className="solo-pc" aria-labelledby="tabla">
-        <CardHead>
-          <CardTitle id="tabla">Tabla ICE</CardTitle>
-          <div className={g.fila}>
-            <Button onClick={() => void exportarTablaIce(hogares)}>Excel</Button>
-            <Button variante="outline" onClick={() => void exportarTablaIce(hogares, 'csv')}>
-              CSV
-            </Button>
-          </div>
-        </CardHead>
-        <p className="muted">
-          ICE, los 5 subíndices y el segmento de los {hogares.length} hogares. Vista previa de {previa.length}
-          .
-        </p>
-        <table className={cx(g.tabla, p.compacta)}>
+    <div className={p.reportes}>
+      <Card className={cx(p.reportesTabla, 'solo-pc')} aria-labelledby="tabla">
+        <CabezaTarjeta
+          id="tabla"
+          icono="tabla"
+          titulo="Tabla ICE"
+          sub={`ICE, los 5 subíndices y el segmento de los ${hogares.length} hogares · vista previa de ${previa.length}`}
+          derecha={
+            <span className={p.descargas}>
+              <BotonDescarga
+                texto="Excel"
+                label="Descargar la tabla ICE en Excel"
+                primario
+                onClick={() => void exportarTablaIce(hogares)}
+              />
+              <BotonDescarga
+                texto="CSV"
+                label="Descargar la tabla ICE en CSV"
+                onClick={() => void exportarTablaIce(hogares, 'csv')}
+              />
+            </span>
+          }
+        />
+        <table className={cx(g.tabla, p.tablaReporte)}>
+          <colgroup>
+            <col style={{ width: '7%' }} />
+            <col style={{ width: '19%' }} />
+            <col style={{ width: '9%' }} />
+            <col style={{ width: '7%' }} />
+            <col style={{ width: '7%' }} />
+            <col style={{ width: '8%' }} />
+            <col style={{ width: '7%' }} />
+            <col />
+          </colgroup>
           <thead>
             <tr>
-              {['Hogar', 'ICE', 'Permanente', 'Pago', 'Punta', 'Intensidad', 'Reactiva', 'Segmento'].map(
-                (c) => (
-                  <th key={c} scope="col">
-                    {c}
-                  </th>
-                ),
-              )}
+              <th scope="col">Hogar</th>
+              <th scope="col">ICE</th>
+              {['Permanente', 'Pago', 'Punta', 'Intensidad', 'Reactiva'].map((c) => (
+                <th key={c} scope="col" className={p.der}>
+                  {c}
+                </th>
+              ))}
+              <th scope="col">Segmento</th>
             </tr>
           </thead>
           <tbody>
             {previa.map((h) => (
               <tr key={h.id}>
-                <th scope="row" className="strong" style={{ color: 'var(--ink)', position: 'static' }}>
+                <th scope="row" className="strong">
                   {h.id}
                 </th>
-                <td className="strong">{num(h.ice, 1)}</td>
-                <td>{valorSub(h.sub.permanente)}</td>
-                <td>{valorSub(h.sub.pago)}</td>
-                <td>{valorSub(h.sub.punta)}</td>
-                <td>{valorSub(h.sub.intensidad)}</td>
-                <td>{valorSub(h.sub.reactiva)}</td>
+                <td>
+                  <span className={p.iceReporte}>
+                    <strong>{num(h.ice, 1)}</strong>
+                    <Ticks
+                      valor={h.ice}
+                      total={20}
+                      color={h.ice >= 60 ? 'var(--green)' : 'var(--amber)'}
+                      label={`ICE ${num(h.ice, 1)} de 100`}
+                    />
+                  </span>
+                </td>
+                <td className={p.der}>{valorSub(h.sub.permanente)}</td>
+                <td className={p.der}>{valorSub(h.sub.pago)}</td>
+                <td className={p.der}>{valorSub(h.sub.punta)}</td>
+                <td className={p.der}>{valorSub(h.sub.intensidad)}</td>
+                <td className={p.der}>{valorSub(h.sub.reactiva)}</td>
                 <td>
                   <Segmento id={h.segmento} texto={h.segmentoTexto} enLinea />
                 </td>
@@ -77,49 +108,56 @@ function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Siste
         </table>
       </Card>
 
-      <div className={cx(g.grid, 'solo-pc')}>
-        <Card className={g.c4} aria-labelledby="fichas">
-          <CardTitle id="fichas">Fichas por cliente</CardTitle>
+      <div className={cx(p.reportesAbajo, 'solo-pc')}>
+        <Card className={p.reporteCard} aria-labelledby="fichas">
+          <CabezaTarjeta id="fichas" icono="informe" titulo="Fichas por cliente" />
           <p className="muted">Consumo, pagos, ICE, pistas, productos con evidencia y plan en kWh y pesos.</p>
-          <Selector
-            label="Hogar"
-            valor={ficha}
-            opciones={hogares.map((h) => ({ valor: h.id, label: h.id }))}
-            onCambio={setFicha}
-          />
-          <div className={cx(g.empuja, p.botonesFicha)}>
-            <Button bloque onClick={fichaUna}>
-              Descargar PDF
-            </Button>
-            <Button
-              variante="outline"
+          <div className={p.botonesFicha}>
+            <Selector
+              label="Hogar"
+              valor={ficha}
+              opciones={hogares.map((h) => ({ valor: h.id, label: h.id }))}
+              onCambio={setFicha}
+            />
+            <BotonDescarga
+              texto="PDF"
+              label={`Descargar la ficha de ${hFicha.id} en PDF`}
+              primario
+              onClick={fichaUna}
+            />
+            <button
+              type="button"
+              className={p.botonDescarga}
               onClick={fichasTodas}
               aria-label={`Descargar las ${hogares.length} fichas en PDF`}
             >
               Las {hogares.length}
-            </Button>
+            </button>
           </div>
         </Card>
-        <Card className={g.c4} aria-labelledby="nino">
-          <CardTitle id="nino">Aporte ante El Niño</CardTitle>
-          <p className="muted">Cuánto se ahorra, dónde y qué casas necesitan ayuda, con supuestos.</p>
-          <div className={g.empuja}>
-            <Button bloque onClick={nino}>
-              Descargar PDF
-            </Button>
-          </div>
+        <Card className={p.reporteCard} aria-labelledby="nino">
+          <CabezaTarjeta id="nino" icono="impacto" titulo="Aporte ante El Niño" />
+          <p className="muted">Cuánto se ahorra, dónde y qué casas necesitan ayuda, con sus supuestos.</p>
+          <BotonDescarga
+            texto="Descargar PDF"
+            label="Descargar el aporte ante El Niño en PDF"
+            primario
+            className={p.botonBloque}
+            onClick={nino}
+          />
         </Card>
-        <Card className={g.c4} aria-labelledby="prio">
-          <CardTitle id="prio">Prioridades</CardTitle>
-          <p className="muted">Lista ordenada con el porqué de cada hogar.</p>
-          <div className={g.empuja}>
-            <Button bloque onClick={() => void exportarPrioridades(hogares)}>
-              Descargar Excel
-            </Button>
-          </div>
+        <Card className={p.reporteCard} aria-labelledby="prio">
+          <CabezaTarjeta id="prio" icono="prioridades" titulo="Prioridades" />
+          <p className="muted">Lista ordenada con el porqué de cada hogar y su ahorro posible.</p>
+          <BotonDescarga
+            texto="Descargar Excel"
+            label="Descargar las prioridades en Excel"
+            primario
+            className={p.botonBloque}
+            onClick={() => void exportarPrioridades(hogares)}
+          />
         </Card>
       </div>
-
       <Card className="solo-movil">
         <ul className={g.lista}>
           {[
@@ -146,16 +184,26 @@ function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Siste
           ))}
         </ul>
       </Card>
-      <Aviso chip="Aviso">Documentos de análisis con datos del reto. No son facturas oficiales.</Aviso>
+      <div className="solo-movil">
+        <Aviso chip="Aviso">Documentos de análisis con datos del reto. No son facturas oficiales.</Aviso>
+      </div>
       {zona}
-    </>
+    </div>
   );
 }
 
 export default function Reportes() {
   const r = useServicio(() => Promise.all([epmService.hogares(), epmService.sistema()]), []);
   return (
-    <Pagina titulo="Reportes" subtitulo="Descargas para el equipo y el pitch">
+    <Pagina
+      titulo="Reportes"
+      subtitulo={
+        <>
+          Descargas para el equipo y el pitch
+          <span className="solo-pc"> · documentos de análisis, no son facturas oficiales</span>
+        </>
+      }
+    >
       <ConDatos r={r} forma="tabla">
         {([hs, s]) => <Contenido hogares={hs} sistema={s} />}
       </ConDatos>

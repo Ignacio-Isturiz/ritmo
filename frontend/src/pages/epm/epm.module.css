@@ -637,22 +637,35 @@
   background: var(--cream);
 }
 /* ---------- Ficha ---------- */
+/* Fila de navegación (volver · pestañas · siguiente) y el panel de la pestaña, que llena la hoja */
+.ficha {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
 .fichaNav {
   display: flex;
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
+  flex: none;
 }
 .navBtn {
-  min-height: var(--touch);
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 0 16px;
   border-radius: var(--r-control);
   background: var(--white);
+  box-shadow: var(--shadow-card);
+  color: var(--ink);
   text-decoration: none;
   font-weight: 700;
+  white-space: nowrap;
+}
+.navBtn:hover {
+  color: var(--green);
 }
 .empuja {
   margin-left: auto;
@@ -660,22 +673,236 @@
   align-items: center;
   gap: 12px;
 }
+.fichaPanel {
+  min-width: 0;
+}
+.fichaPestana {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.botonDescargaPrimario {
+  background: var(--green);
+  color: var(--white);
+  box-shadow: var(--shadow-card);
+}
+.botonDescargaPrimario:hover {
+  background: #006a2d;
+  box-shadow: var(--shadow-card);
+}
+
+/* Resumen: la casa a la izquierda (5) y las cifras con el «por qué» a la derecha (7) */
+.fichaResumen {
+  display: grid;
+  gap: var(--gap);
+}
+.fichaDerecha {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  min-width: 0;
+}
+.fichaCifras {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.porque {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
 .razones {
   list-style: none;
   margin: 0;
   padding: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
 }
 .razones li {
   display: flex;
-  gap: 14px;
+  gap: 16px;
   align-items: center;
-  padding: 12px 0;
+  padding: 10px 0;
   border-top: 1px solid var(--line);
 }
 .razones li:first-child {
   border-top: 0;
 }
+.razonNum {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-control);
+  background: var(--lime);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-24);
+  line-height: 1;
+}
+.razonTexto {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.razonTexto > strong {
+  line-height: 1.15;
+}
 
+/* Consumo y pistas: dos curvas arriba y las seis pistas abajo */
+.fichaFila2 {
+  display: grid;
+  gap: var(--gap);
+}
+.cuandoCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* Pagos y mora: cuatro cifras y el historial */
+.fichaCuatro {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.porPagar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+.porPagarSigno {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-24);
+  line-height: 1;
+  color: var(--white);
+}
+.historialCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* Productos y plan */
+.productosFicha {
+  display: grid;
+  gap: var(--gap);
+}
+.productoFicha {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.productoFicha > .senal {
+  flex: 1 1 auto;
+}
+.efecto {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  color: var(--gray);
+}
+.efecto > strong {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-24);
+  line-height: 1;
+  color: var(--green);
+  white-space: nowrap;
+}
+.efecto > .efectoSin {
+  color: var(--gray);
+}
+.planTitulo {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-24);
+  line-height: 30px;
+  flex: none;
+}
+
+@media (min-width: 1024px) {
+  .fichaResumen {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+  .fichaFila2,
+  .productosFicha {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fichaCuatro {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+/* En PC cada pestaña llena la hoja: nada se desplaza */
+@media (min-width: 1024px) and (min-height: 720px) {
+  .ficha {
+    height: calc(100vh - 140px);
+  }
+  .fichaPanel {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .fichaPanel > * {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .fichaResumen {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .fichaEscena {
+    height: 100%;
+    min-height: 0;
+  }
+  .porque {
+    flex: 1 1 auto;
+    padding-bottom: 44px;
+  }
+  /* Cada pista ocupa 4 filas (cabeza, texto, señal, acción): la última se estira y lo sobrante queda abajo */
+  .fichaPestana > .pistasFicha {
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-rows: repeat(2, auto auto auto minmax(0, 1fr));
+  }
+  .historialCard {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .fichaPestana > .pasosFicha {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  /* Más juntas que en la vista del cliente: el plan cabe bajo los productos sin desplazar la hoja */
+  .fichaPestana > .pasosFicha > [aria-label] {
+    row-gap: 6px;
+    padding: 14px 18px;
+  }
+  .fichaPestana > .productosFicha > .productoFicha {
+    gap: 8px;
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+  /* La esquina de abajo a la derecha es del botón del chat: el último «Por qué» le deja sitio */
+  .fichaPestana > .pasosFicha > [aria-label]:last-child > :last-child {
+    margin-right: 40px;
+  }
+}
 /* ---------- El Niño ---------- */
 .pasos3 {
   display: grid;
@@ -755,31 +982,180 @@
 }
 
 /* ---------- Análisis ---------- */
-.metodo {
+/* Título de tarjeta con una línea gris debajo */
+.cabezaTextos {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.cabezaTextos h2,
+.cabezaTextos p {
+  margin: 0;
+}
+.cabezaTextos h2 {
+  line-height: 30px;
+}
+/* Patrones: rejilla 7 + 5 en dos filas iguales que llenan la hoja */
+.analisis {
+  display: grid;
+  gap: var(--gap);
+}
+.analisisCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+}
+.analisisGrafica {
+  margin-top: auto;
+  min-width: 0;
+}
+/* Relaciones: la matriz a la izquierda en las dos filas, las dispersiones apiladas a la derecha */
+.relaciones {
+  display: grid;
+  gap: var(--gap);
+}
+@media (min-width: 1024px) {
+  .analisis,
+  .relaciones {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+  .relaciones > :first-child {
+    grid-row: span 2;
+  }
+}
+@media (min-width: 1024px) and (min-height: 720px) {
+  .analisis,
+  .relaciones {
+    height: calc(100vh - 140px);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+  /* La esquina de abajo a la derecha es del botón del chat */
+  .relaciones > :last-child {
+    padding-bottom: 48px;
+  }
+}
+/* Datos y método: cuatro cifras, los seis pasos y dos tarjetas que llenan lo que queda */
+.datos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.datosCifras {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.comoCard {
+  gap: 12px;
+}
+.pasosMetodo {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: grid;
   gap: 12px;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
 }
-.metodo > div {
+.pasosMetodo > li {
   background: var(--bg);
   border-radius: var(--r-control);
-  padding: 12px;
+  padding: 12px 14px;
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
 }
-.tablaSimple {
+.pasoMetodoCab {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pasoMetodoNum {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-inner);
+  background: var(--lime);
+  color: var(--ink);
+  font-weight: 700;
+}
+.pasoMetodoNumOscuro {
+  background: var(--ink);
+  color: var(--white);
+}
+.datosAbajo {
+  display: grid;
+  gap: var(--gap);
+}
+.filasDatos {
   list-style: none;
   margin: 0;
   padding: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
-.tablaSimple li {
+.filasDatos > li {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) auto minmax(0, 1.6fr);
-  gap: 2px 12px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 12px;
   padding: 6px 0;
   border-top: 1px solid var(--line);
+}
+.filasDatos > li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.filasDatos > li > :global(.muted) {
+  grid-column: 1 / -1;
+}
+.valorVerde {
+  color: var(--green);
+  font-weight: 700;
+}
+.pesoValor {
+  display: inline-flex;
   align-items: center;
+  gap: 10px;
+}
+.pesoValor > strong {
+  min-width: 40px;
+  text-align: right;
+}
+@media (min-width: 1024px) {
+  .datosCifras {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .datosAbajo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) and (min-height: 720px) {
+  .datos {
+    height: calc(100vh - 140px);
+  }
+  .datos > * {
+    flex: none;
+  }
+  .datos > .datosAbajo {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  /* La esquina de abajo a la derecha es del botón del chat: los pesos le dejan sitio a la derecha */
+  .datosAbajo > .pesosCard > .filasDatos {
+    padding-right: 44px;
+  }
+  .datos > .datosCifras > * {
+    gap: 8px;
+    padding-top: 18px;
+    padding-bottom: 18px;
+  }
 }
 .relacion {
   display: flex;
@@ -788,39 +1164,88 @@
   gap: 12px;
 }
 
-/* Reportes: «Descargar PDF» y «Las 22» lado a lado; si la tarjeta es estrecha, uno debajo del otro */
-.botonesFicha {
+/* ---------- Reportes ---------- */
+/* La tabla arriba y las tres descargas abajo, que llenan lo que queda de la hoja */
+.reportes {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.reportesTabla {
   gap: 8px;
 }
-.botonesFicha > :first-child {
-  flex: 1 1 140px;
+.descargas {
+  display: inline-flex;
+  gap: 10px;
 }
-.botonesFicha > :last-child {
-  flex: 1 0 auto;
+.tablaReporte {
+  table-layout: fixed;
+}
+.tablaReporte th,
+.tablaReporte td {
+  padding-top: 0;
+  padding-bottom: 0;
+  height: 50px;
+}
+.tablaReporte thead th {
+  height: 40px;
+}
+.tablaReporte tbody th {
+  color: var(--ink);
+  position: static;
+}
+.iceReporte {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.iceReporte > strong {
+  min-width: 34px;
+  font-variant-numeric: tabular-nums;
+}
+.reportesAbajo {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.reporteCard {
+  gap: 12px;
+}
+.reporteCard > :last-child {
+  margin-top: auto;
+}
+/* «Hogar H19 ⌄», «PDF» y «Las 22» en una fila */
+.botonesFicha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: end;
+  gap: 10px;
+}
+.botonBloque {
+  width: 100%;
+  justify-content: center;
+}
+@media (min-width: 1024px) and (min-height: 720px) {
+  .reportes {
+    height: calc(100vh - 140px);
+  }
+  .reportes > * {
+    flex: none;
+  }
+  .reportes > .reportesAbajo {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  /* La esquina de abajo a la derecha es del botón del chat: el último botón le deja sitio */
+  .reportesAbajo > :last-child > .botonBloque {
+    width: calc(100% - 44px);
+  }
 }
 
 .compacta td,
 .compacta th {
   padding-top: 7px !important;
   padding-bottom: 7px !important;
-}
-
-/*
- * Datos y método: la última fila ocupa el alto que queda y sus tarjetas tienen scroll propio, solo si la
- * ventana es amplia; con zoom las tarjetas crecen con su contenido.
- */
-@media (min-width: 1280px) and (min-height: 820px) {
-  .filasDatos {
-    grid-template-rows: auto auto minmax(0, 1fr);
-    height: calc(100vh - 186px);
-    min-height: 560px;
-  }
-  .tarjetaScroll {
-    min-height: 0;
-    overflow-y: auto;
-  }
 }
 
 .comoSeCalcula {

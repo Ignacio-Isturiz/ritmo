@@ -8,23 +8,44 @@ const chipEstado = (f: Factura) => (
   <Chip tono={f.estado === 'Pendiente' ? 'atencion' : 'positivo'}>{f.estado}</Chip>
 );
 
-function textoRetraso(dias: number): string {
-  if (dias <= 0) return '';
-  return ` · ${dias} ${dias === 1 ? 'día' : 'días'} tarde`;
+/** Días de retraso: 0 en gris; con retraso, en grande (ámbar si son pocos, naranja desde 10). */
+function DiasTarde({ f }: { f: Factura }) {
+  if (!f.pagada) return <span aria-label="Sin pagar">—</span>;
+  if (f.diasTarde <= 0) return <span className="muted">0</span>;
+  return (
+    <span
+      className={cx(s.diasTarde, f.diasTarde >= 10 && s.diasTardeAlto)}
+      aria-label={`${f.diasTarde} ${f.diasTarde === 1 ? 'día' : 'días'} tarde`}
+    >
+      {f.diasTarde}
+    </span>
+  );
 }
 
 /** Historial de recibos: tabla en PC, tarjetas en celular. Sin los cancelados. */
-export function Historial({ facturas, max = 7 }: { facturas: Factura[]; max?: number }) {
+export function Historial({
+  facturas,
+  max = 7,
+  compacta,
+}: {
+  facturas: Factura[];
+  max?: number;
+  /** Filas más bajas, para que quepa en la ficha sin desplazar la hoja. */
+  compacta?: boolean;
+}) {
   const historial = facturas.filter((f) => f.estado !== 'Cancelada').slice(0, max);
   return (
     <>
-      <table className={cx(t.tabla, 'solo-pc')}>
+      <table className={cx(t.tabla, compacta && s.tablaCompacta, 'solo-pc')}>
         <thead>
           <tr>
             <th scope="col">Emitido</th>
             <th scope="col">Valor</th>
             <th scope="col">Vence</th>
             <th scope="col">Pagado el</th>
+            <th scope="col" className={s.derecha}>
+              Días tarde
+            </th>
             <th scope="col">Medio</th>
             <th scope="col">Estado</th>
           </tr>
@@ -35,9 +56,9 @@ export function Historial({ facturas, max = 7 }: { facturas: Factura[]; max?: nu
               <td className="strong">{fechaCorta(f.emitida)}</td>
               <td className={s.monto}>{pesos(f.valor)}</td>
               <td>{fechaCorta(f.vence)}</td>
-              <td>
-                {f.pagada ? fechaCorta(f.pagada) : '—'}
-                {textoRetraso(f.diasTarde)}
+              <td>{f.pagada ? fechaCorta(f.pagada) : '—'}</td>
+              <td className={s.derecha}>
+                <DiasTarde f={f} />
               </td>
               <td>{f.medio ?? '—'}</td>
               <td>{chipEstado(f)}</td>

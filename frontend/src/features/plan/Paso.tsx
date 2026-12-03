@@ -36,9 +36,19 @@ export function cifraPaso(p: PasoPlan): CifraPaso | null {
 
 const ETIQUETA = { accion: 'Sin compra', producto: 'Producto sugerido' } as const;
 
-/** Tarjeta de un paso del plan, con la señal que lo justifica («Por qué»). */
-export function PasoCard({ p }: { p: PasoPlan }) {
+/**
+ * Tarjeta de un paso del plan, con la señal que lo justifica («Por qué»).
+ * `epm`: la parte del ahorro y los pesos van en una línea («23 % del ahorro · ≈ $3.158»).
+ */
+export function PasoCard({ p, vista = 'cliente' }: { p: PasoPlan; vista?: 'cliente' | 'epm' }) {
   const c = cifraPaso(p);
+  const epm = vista === 'epm';
+  const conParte = p.parte !== null && p.parte > 0;
+  const pesosParte = p.kwhMes ? ' · ≈ ' + pesos(p.pesosMes ?? 0) : '';
+  const parteTexto = epm
+    ? `${pct(p.parte ?? 0)} del ahorro${pesosParte}`
+    : `${pct(p.parte ?? 0)} de tu ahorro`;
+  const nota = c && !(epm && conParte && p.kwhMes) ? c.nota : null;
   return (
     <Card className={s.paso} aria-label={`Paso ${p.orden}: ${p.titulo}`}>
       <div className={s.cabeza}>
@@ -47,21 +57,21 @@ export function PasoCard({ p }: { p: PasoPlan }) {
       </div>
       <h2 className={s.titulo}>{p.titulo}</h2>
       <div className={s.cifra}>
-        {c ? (
-          <>
-            <Cifra valor={c.valor} formato={c.formato} unidad={c.unidad} color="var(--green)" />
-            <span className="muted">{c.nota}</span>
-          </>
-        ) : (
+        {c && <Cifra valor={c.valor} formato={c.formato} unidad={c.unidad} color="var(--green)" />}
+        {!c && epm && <span className={s.sinEstimacion}>Sin estimación</span>}
+        {!c && !epm && (
           <span className="muted">El notebook no estima un ahorro en kWh para este producto.</span>
         )}
+        {nota && <span className="muted">{nota}</span>}
       </div>
-      {p.parte !== null && p.parte > 0 && (
-        <div className={s.parte}>
-          <Ticks valor={p.parte * 100} color="var(--green)" label={`${pct(p.parte)} de tu ahorro`} />
-          <span className="strong">{pct(p.parte)} de tu ahorro</span>
-        </div>
-      )}
+      <div className={s.parte}>
+        {conParte && (
+          <>
+            <Ticks valor={(p.parte ?? 0) * 100} color="var(--green)" label={parteTexto} />
+            <span className="strong">{parteTexto}</span>
+          </>
+        )}
+      </div>
       <div className={s.porque}>
         <span>Por qué</span>
         <span>{p.porque}</span>
