@@ -106,33 +106,33 @@
   flex-direction: column;
   gap: 12px;
   align-items: center;
+  justify-content: center;
   min-width: 0;
   min-height: 0;
 }
+/* Espacio de la miniatura: con la proporción de la hoja; en pantalla completa, el alto que sobra */
 .recorte {
   width: 100%;
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-height: 0;
+  aspect-ratio: 720 / 930;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+/* La hoja reducida (su ancho y alto los pone HojaPrevia) */
+.hojaMini {
+  flex: none;
   overflow: hidden;
   border-radius: var(--r-surface);
   box-shadow: var(--shadow-card, 0 1px 2px rgba(14, 42, 28, 0.06));
   background: var(--white);
+  transition:
+    transform var(--t-fast) ease,
+    box-shadow var(--t-fast) ease;
 }
 .escala {
   transform-origin: top left;
-}
-/* Hoja de la vista previa: más angosta y al alto de la tarjeta */
-.escalaPrevia {
-  width: var(--ancho-hoja);
-}
-.escalaPrevia .filas li {
-  padding: 5px 0;
-}
-.escalaPrevia .hoja {
-  width: var(--ancho-hoja);
-  min-height: var(--alto-hoja);
-  padding: 20px 22px 18px;
-  gap: 10px;
 }
 
 /* Nota ICE en la hoja */
@@ -239,19 +239,14 @@
   cursor: zoom-in;
   border-radius: var(--r-inner);
 }
-.miniatura:hover .recorte,
-.miniatura:focus-visible .recorte {
+.miniatura:hover .hojaMini,
+.miniatura:focus-visible .hojaMini {
   transform: translateY(-4px);
   box-shadow: 0 14px 32px rgba(14, 42, 28, 0.2);
 }
 .miniatura:focus-visible {
   outline: 3px solid var(--lime);
   outline-offset: 4px;
-}
-.recorte {
-  transition:
-    transform var(--t-fast) ease,
-    box-shadow var(--t-fast) ease;
 }
 .verGrande {
   color: var(--green);
@@ -327,7 +322,7 @@
 .pantallaInforme > * {
   flex: none;
 }
-@media (min-width: 1024px) and (min-height: 720px) {
+@media (min-width: 1280px) and (min-height: 860px) {
   .pantallaInforme {
     height: calc(100vh - 140px);
   }

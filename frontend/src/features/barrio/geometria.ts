@@ -117,6 +117,8 @@ export interface Barrio {
   figuras: Figura[];
   etiquetas: { x: number; y: number; segmento: SegmentoId }[];
   viewBox: string;
+  /** Lo que ocupan las casas y las islas (sin rótulos), para encuadrar el dibujo. */
+  caja: { x0: number; x1: number; y0: number; y1: number };
 }
 
 function puntosDe(f: Figura): [number, number][] {
@@ -272,10 +274,13 @@ export function construirBarrio(casas: CasaBarrio[], escala = 17, ox = 430, oy =
   // Arriba queda espacio para la marca del hogar seleccionado
   const y0 = Math.min(...ys) - 44;
   const y1 = Math.max(...ys) + 12;
+  const cx = nums.map((p) => p[0]);
+  const cy = nums.map((p) => p[1]);
   return {
     figuras: g.ordenadas(),
     etiquetas,
     viewBox: `${x0.toFixed(0)} ${y0.toFixed(0)} ${(x1 - x0).toFixed(0)} ${(y1 - y0).toFixed(0)}`,
+    caja: { x0: Math.min(...cx), x1: Math.max(...cx), y0: Math.min(...cy), y1: Math.max(...cy) },
   };
 }
 

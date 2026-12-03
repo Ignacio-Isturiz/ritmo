@@ -28,7 +28,6 @@ const NOMBRE_SUB: Record<ClaveSub, string> = {
   intensidad: 'Intensidad',
   reactiva: 'Reactiva',
 };
-const POR_PAGINA = 8;
 
 const ORDENES: { valor: Orden; label: string; texto: string }[] = [
   { valor: 'consumo', label: 'Consumo', texto: 'de mayor a menor consumo' },
@@ -59,17 +58,10 @@ function Contenido({
   cambiar: (f: Partial<Filtros>) => void;
 }) {
   const { codigo, seg, orden } = filtros;
-  const [pagina, setPagina] = useState(0);
   const { ref, enElemento, cerrar, globo } = useGlobo<HTMLDivElement>();
   const lista = useMemo(() => filtrarHogares(hogares, codigo, seg, orden), [hogares, codigo, seg, orden]);
-  const paginas = Math.max(1, Math.ceil(lista.length / POR_PAGINA));
-  const pag = Math.min(pagina, paginas - 1);
-  const visibles = lista.slice(pag * POR_PAGINA, (pag + 1) * POR_PAGINA);
   const activos = (codigo.trim() ? 1 : 0) + (seg !== 'todos' ? 1 : 0);
-  const filtrar = (f: Partial<Filtros>) => {
-    setPagina(0);
-    cambiar(f);
-  };
+  const filtrar = (f: Partial<Filtros>) => cambiar(f);
   const limpiar = () => filtrar({ codigo: '', seg: 'todos' });
   const segmentos: { valor: Filtro; label: string }[] = [
     { valor: 'todos', label: 'Todos' },
@@ -170,15 +162,15 @@ function Contenido({
             <div ref={ref} className={p.tablaCaja} onMouseLeave={cerrar}>
               <table className={cx(g.tabla, p.tablaIce)}>
                 <colgroup>
-                  <col style={{ width: 80 }} />
+                  <col className={p.colHogar} />
                   <col />
-                  <col style={{ width: 86 }} />
-                  <col style={{ width: 214 }} />
+                  <col className={p.colKwh} />
+                  <col className={p.colIce} />
                   {CLAVES.map((k) => (
-                    <col key={k} style={{ width: 66 }} />
+                    <col key={k} className={p.colSub} />
                   ))}
-                  <col style={{ width: 84 }} />
-                  <col style={{ width: 70 }} />
+                  <col className={p.colMora} />
+                  <col className={p.colFicha} />
                 </colgroup>
                 <thead>
                   <tr>
@@ -210,12 +202,12 @@ function Contenido({
                   </tr>
                 </thead>
                 <tbody>
-                  {visibles.map((h) => (
+                  {lista.map((h) => (
                     <tr key={h.id}>
                       <th scope="row" className={p.celdaGrande}>
                         {h.id}
                       </th>
-                      <td>
+                      <td className={p.celdaSegmento}>
                         <Segmento
                           id={h.segmento}
                           texto={h.segmentoTexto}
@@ -266,42 +258,10 @@ function Contenido({
               </table>
               {globo}
             </div>
-            <div className={p.paginacion}>
-              <span className="muted" aria-live="polite">
-                Hogares {pag * POR_PAGINA + 1} a {pag * POR_PAGINA + visibles.length} de {lista.length} ·{' '}
-                {ORDENES.find((o) => o.valor === orden)!.texto}
-              </span>
-              <nav className={p.paginas} aria-label="Páginas de la tabla">
-                <button
-                  type="button"
-                  aria-label="Página anterior"
-                  disabled={pag === 0}
-                  onClick={() => setPagina(pag - 1)}
-                >
-                  ‹
-                </button>
-                {Array.from({ length: paginas }, (_, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    aria-label={`Página ${i + 1}`}
-                    aria-current={i === pag ? 'page' : undefined}
-                    onClick={() => setPagina(i)}
-                  >
-                    {i + 1}
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  aria-label="Página siguiente"
-                  disabled={pag >= paginas - 1}
-                  onClick={() => setPagina(pag + 1)}
-                >
-                  ›
-                </button>
-              </nav>
-              <span />
-            </div>
+            <p className={cx('muted', p.resumenTabla)} aria-live="polite">
+              {lista.length} {lista.length === 1 ? 'hogar' : 'hogares'} ·{' '}
+              {ORDENES.find((o) => o.valor === orden)!.texto}
+            </p>
           </Card>
           <ul
             className={cx(g.pila, 'solo-movil')}

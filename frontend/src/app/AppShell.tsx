@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { RhythmLines } from '../charts/RhythmLines';
 import { itemActivo, itemActivoMovil, NAV, type ItemNav } from '../config/nav';
 import { RUTAS } from '../config/routes';
@@ -85,6 +85,25 @@ function Chevrones() {
   );
 }
 
+/** EPM: el mismo selector de hogar del cliente, en el menú; al elegir, abre la ficha de ese hogar. */
+function IrAHogar() {
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const abierto = /^\/epm\/hogar\/([^/]+)/.exec(pathname)?.[1] ?? '';
+  return (
+    <div className={s.rolCard}>
+      <SelectorHogar
+        valor={abierto}
+        label="Ir a la ficha de un hogar"
+        placeholder="Ir a un hogar"
+        onCambiar={(id) => navigate(RUTAS.epm.hogar(id), { state: { desde: 'hogares' } })}
+        oscuro
+        className={s.selectorMenu}
+      />
+    </div>
+  );
+}
+
 export function Sidebar({ plegado = false, onPlegar }: { plegado?: boolean; onPlegar?: () => void }) {
   const { rol, hogarId, cambiarHogar } = useRol();
   const nav = NAV[rol];
@@ -131,6 +150,7 @@ export function Sidebar({ plegado = false, onPlegar }: { plegado?: boolean; onPl
           </Link>
         </div>
       )}
+      {!plegado && rol === 'epm' && <IrAHogar />}
 
       <nav aria-label="Secciones" className={s.secciones}>
         <ul className={s.navList}>

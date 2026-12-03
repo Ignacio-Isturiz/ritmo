@@ -122,7 +122,8 @@ export const USOS: Record<CategoriaUso, { nombre: string; color: string }> = {
   potentes: { nombre: 'Ducha eléctrica y aparatos potentes', color: '#D56B00' },
   motores: { nombre: 'Lavadora y otros motores', color: '#3C6E9F' },
   noche: { nombre: 'Iluminación y TV', color: '#D5A000' },
-  sin_identificar: { nombre: 'Otros equipos', color: '#C9CEC7' },
+  // Cítrico de la paleta (antes gris): se distingue del verde de «Nevera» y no parece «vacío»
+  sin_identificar: { nombre: 'Otros equipos', color: '#7AD400' },
 };
 
 /** Nombres cortos para tarjetas estrechas (cliente). */

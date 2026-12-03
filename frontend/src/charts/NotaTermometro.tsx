@@ -50,11 +50,9 @@ export function NotaTermometro({
   const B = h - 12;
   const y = (v: number) => B - (v / 100) * (B - T);
   const conNombres = w >= 200;
-  const xRiel = conNombres ? 66 : 0;
+  // «Atención» en negrita mide ≈ 70 px y termina 10 px antes del riel
+  const xRiel = conNombres ? 80 : 0;
   const x0 = xRiel + 16;
-  const largo = Math.max(28, Math.min(140, w * (conNombres ? 0.24 : 0.3)));
-  // Los rótulos empiezan pasada la marca del hogar (que es 14 px más larga)
-  const xTexto = x0 + largo + 20;
   const marcas = Array.from({ length: 21 }, (_, i) => i * 5);
   const tu = Math.round(valor / 5) * 5;
   const rango = rangoDe(valor);
@@ -62,6 +60,17 @@ export function NotaTermometro({
   const conMeta = meta != null && Math.round(meta) > valor;
   const refJuntoMeta = conMeta && referencia != null && Math.abs(referencia - meta) < 9;
   const tuCerca = cerca(referencia) || (conMeta && cerca(meta));
+
+  // Ancho del rótulo más largo (≈ 7 px por carácter a 15 px): las marcas se acortan para dejarle sitio
+  const rotulos = [`Tú · ${valor}`];
+  if (referencia != null) rotulos.push(`${refTexto} · ${referencia}`);
+  if (conMeta) rotulos.push(`Meta · ${Math.round(meta!)}`);
+  const anchoRotulo = Math.max(...rotulos.map((t) => t.length)) * 7;
+  const largo = Math.max(28, Math.min(150, w * (conNombres ? 0.28 : 0.3), w - x0 - 20 - anchoRotulo - 4));
+  // Los rótulos empiezan pasada la marca del hogar (que es 14 px más larga)
+  const xTexto = x0 + largo + 20;
+  // Centrado: el dibujo va de 0 al final del rótulo más largo
+  const dx = Math.max(0, Math.round((w - xTexto - anchoRotulo) / 2));
 
   const comparacion = referencia == null ? '' : `. ${refTexto}: ${referencia}`;
   const etiqueta = `Tu nota: ${valor} de 100, rango ${rango.nombre}${comparacion}.`;
@@ -73,7 +82,7 @@ export function NotaTermometro({
       siguiente ? `Con ${siguiente.desde} pasas a ${siguiente.nombre}.` : '',
       conMeta ? `Con las mejoras que marcaste llegarías a ${Math.round(meta!)}.` : '',
     ];
-    enPunto(x0 + largo, y(valor), {
+    enPunto(dx + x0 + largo, y(valor), {
       titulo: `Tu nota: ${valor} de 100`,
       filas: [
         {
@@ -99,87 +108,89 @@ export function NotaTermometro({
         onMouseLeave={cerrar}
         className={s.termometroSvg}
       >
-        {/* Riel de rangos */}
-        {RANGOS.map((r) => {
-          // El rango del hogar y, si hay meta, el que alcanzaría: en color pleno
-          const activo = r === rango || (conMeta && r === rangoDe(Math.round(meta!)));
-          return (
-            <g key={r.nombre}>
-              <rect
-                x={xRiel}
-                y={y(r.hasta) + 1.5}
-                width={6}
-                height={Math.max(0, y(r.desde) - y(r.hasta) - 3)}
-                rx={4}
-                fill={r.color}
-                opacity={activo ? 1 : 0.3}
+        <g transform={`translate(${dx} 0)`}>
+          {/* Riel de rangos */}
+          {RANGOS.map((r) => {
+            // El rango del hogar y, si hay meta, el que alcanzaría: en color pleno
+            const activo = r === rango || (conMeta && r === rangoDe(Math.round(meta!)));
+            return (
+              <g key={r.nombre}>
+                <rect
+                  x={xRiel}
+                  y={y(r.hasta) + 1.5}
+                  width={6}
+                  height={Math.max(0, y(r.desde) - y(r.hasta) - 3)}
+                  rx={4}
+                  fill={r.color}
+                  opacity={activo ? 1 : 0.3}
+                />
+                {conNombres && (
+                  <text
+                    x={xRiel - 10}
+                    y={(y(r.desde) + y(r.hasta)) / 2 + 5}
+                    textAnchor="end"
+                    fontSize={15}
+                    fontWeight={activo ? 800 : 600}
+                    fill={r.texto}
+                  >
+                    {r.nombre}
+                  </text>
+                )}
+              </g>
+            );
+          })}
+          {/* Marcas */}
+          {marcas.map((m) => {
+            const esTu = m === tu;
+            return (
+              <line
+                key={m}
+                x1={x0}
+                x2={x0 + (esTu ? largo + 14 : largo)}
+                y1={y(m)}
+                y2={y(m)}
+                stroke={colorMarca(m, esTu, valor)}
+                strokeWidth={esTu ? 7 : 3}
+                strokeLinecap="round"
               />
-              {conNombres && (
-                <text
-                  x={xRiel - 10}
-                  y={(y(r.desde) + y(r.hasta)) / 2 + 5}
-                  textAnchor="end"
-                  fontSize={15}
-                  fontWeight={activo ? 800 : 600}
-                  fill={r.texto}
-                >
-                  {r.nombre}
-                </text>
-              )}
+            );
+          })}
+          {conMeta && (
+            <g>
+              <line
+                x1={x0}
+                x2={xTexto - 6}
+                y1={y(meta!)}
+                y2={y(meta!)}
+                stroke="#007934"
+                strokeWidth={1.5}
+                strokeDasharray="4 3"
+              />
+              <text x={xTexto} y={y(meta!) + 5} fontSize={15} fontWeight={700} fill="#0E2A1C">
+                Meta · {Math.round(meta!)}
+              </text>
             </g>
-          );
-        })}
-        {/* Marcas */}
-        {marcas.map((m) => {
-          const esTu = m === tu;
-          return (
-            <line
-              key={m}
-              x1={x0}
-              x2={x0 + (esTu ? largo + 14 : largo)}
-              y1={y(m)}
-              y2={y(m)}
-              stroke={colorMarca(m, esTu, valor)}
-              strokeWidth={esTu ? 7 : 3}
-              strokeLinecap="round"
-            />
-          );
-        })}
-        {conMeta && (
-          <g>
-            <line
-              x1={x0}
-              x2={xTexto - 6}
-              y1={y(meta!)}
-              y2={y(meta!)}
-              stroke="#007934"
-              strokeWidth={1.5}
-              strokeDasharray="4 3"
-            />
-            <text x={xTexto} y={y(meta!) + 5} fontSize={15} fontWeight={700} fill="#0E2A1C">
-              Meta · {Math.round(meta!)}
-            </text>
-          </g>
-        )}
-        {referencia != null && (
-          <g>
-            <line
-              x1={x0}
-              x2={xTexto - 6}
-              y1={y(referencia)}
-              y2={y(referencia)}
-              stroke="#0E2A1C"
-              strokeWidth={1.5}
-              strokeDasharray="4 3"
-            />
-            <text x={xTexto} y={y(referencia) + (refJuntoMeta ? -12 : 5)} fontSize={15} fill="#0E2A1C">
-              {refTexto} · {referencia}
-            </text>
-          </g>
-        )}
-        <text x={xTexto} y={y(valor) + (tuCerca ? 24 : 6)} fontSize={15} fontWeight={800} fill="#0E2A1C">
-          Tú · {valor}
-        </text>
+          )}
+          {referencia != null && (
+            <g>
+              <line
+                x1={x0}
+                x2={xTexto - 6}
+                y1={y(referencia)}
+                y2={y(referencia)}
+                stroke="#0E2A1C"
+                strokeWidth={1.5}
+                strokeDasharray="4 3"
+              />
+              <text x={xTexto} y={y(referencia) + (refJuntoMeta ? -12 : 5)} fontSize={15} fill="#0E2A1C">
+                {refTexto} · {referencia}
+              </text>
+            </g>
+          )}
+          <text x={xTexto} y={y(valor) + (tuCerca ? 24 : 6)} fontSize={15} fontWeight={800} fill="#0E2A1C">
+            Tú · {valor}
+          </text>
+        </g>
       </svg>
       {globo}
     </div>

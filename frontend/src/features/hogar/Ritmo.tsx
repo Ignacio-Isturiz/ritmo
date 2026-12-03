@@ -160,7 +160,6 @@ export function TarjetaRitmo({ ritmo, curvas, vista, className, perfil24, compac
           <h2 id="ritmo" className="t-24">
             {titulo}
           </h2>
-          <Chip>{NOMBRE_RITMO[ritmo.perfil]}</Chip>
         </div>
       ) : (
         <CardHead>
@@ -176,14 +175,28 @@ export function TarjetaRitmo({ ritmo, curvas, vista, className, perfil24, compac
         <span style={{ flexGrow: m.dia, background: COLOR_RITMO.dia }} />
         <span style={{ flexGrow: m.noche, background: COLOR_RITMO.noche }} />
       </div>
-      <div className={s.cifras}>
-        <span>
-          <strong>{num(m.dia, 1)} %</strong> de día
-        </span>
-        <span>
-          <strong>{num(m.noche, 1)} %</strong> de noche
-        </span>
-      </div>
+      {cliente ? (
+        <div className={s.reparto}>
+          <span className={s.lado}>
+            <strong style={{ color: COLOR_RITMO.dia }}>{num(m.dia, 1)} %</strong>
+            <span className="muted">de día</span>
+          </span>
+          <Chip>{NOMBRE_RITMO[ritmo.perfil]}</Chip>
+          <span className={cx(s.lado, s.ladoDer)}>
+            <strong style={{ color: COLOR_RITMO.noche }}>{num(m.noche, 1)} %</strong>
+            <span className="muted">de noche</span>
+          </span>
+        </div>
+      ) : (
+        <div className={s.cifras}>
+          <span>
+            <strong>{num(m.dia, 1)} %</strong> de día
+          </span>
+          <span>
+            <strong>{num(m.noche, 1)} %</strong> de noche
+          </span>
+        </div>
+      )}
       {ritmo.cambio && (
         <p className={s.cambio}>
           {cliente ? 'Tu rutina cambió' : 'Cambió de ritmo'}: pasó de {num(antes, 1)} % a {num(despues, 1)} %

@@ -102,12 +102,20 @@
   min-height: 0;
   position: relative;
 }
-/* Igual que el panel: el barrio llena su tarjeta solo cuando el panel cabe de un vistazo */
-@media (min-width: 1280px) and (min-height: 820px) {
+/* En PC el barrio llena el alto libre de su tarjeta (que crece con la columna de al lado) */
+@media (min-width: 1024px) {
+  .lienzo {
+    min-height: 340px;
+  }
   .lienzo .barrioSvg {
     position: absolute;
     inset: 0;
     height: 100%;
+  }
+}
+@media (min-width: 1280px) and (min-height: 860px) {
+  .lienzo {
+    min-height: 0;
   }
 }
 .barrioSvg :global(.zona-clic) {

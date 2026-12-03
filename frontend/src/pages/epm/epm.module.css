@@ -44,7 +44,7 @@
   }
 }
 /* De un vistazo: el panel llena la hoja; las alertas ocupan lo que sobra de su columna */
-@media (min-width: 1024px) and (min-height: 720px) {
+@media (min-width: 1280px) and (min-height: 860px) {
   .panel {
     height: calc(100vh - 140px);
   }
@@ -59,8 +59,7 @@
   }
   .lateral > .alertasCard {
     flex: 1 1 0;
-    min-height: 120px;
-    overflow: hidden;
+    min-height: 160px;
   }
 }
 .selTitulo {
@@ -69,14 +68,14 @@
   font-size: var(--fs-24);
   line-height: 1.2;
   color: var(--white);
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .acciones {
   display: flex;
   gap: 10px;
   align-items: center;
 }
-/* Pastillas blancas del encabezado («Ir a hogar», «Datos al …») */
+/* Pastilla blanca del encabezado («Datos al …») */
 .pildora {
   height: 44px;
   display: inline-flex;
@@ -87,24 +86,6 @@
   background: var(--white);
   box-shadow: var(--shadow-card);
   white-space: nowrap;
-  border: 1.5px solid transparent;
-}
-.irHogar:focus-within {
-  border-color: var(--green);
-}
-.pildoraError {
-  border-color: var(--orange);
-}
-.irHogar input {
-  border: 0;
-  outline: none;
-  background: transparent;
-  width: 150px;
-  min-height: 40px;
-  color: var(--ink);
-}
-.irHogar input::placeholder {
-  color: var(--gray);
 }
 .alertasCard {
   min-width: 0;
@@ -119,7 +100,7 @@
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   }
 }
-@media (min-width: 1024px) and (min-height: 720px) {
+@media (min-width: 1280px) and (min-height: 860px) {
   .prioridades {
     height: calc(100vh - 140px);
   }
@@ -255,7 +236,7 @@
   flex-direction: column;
   gap: var(--gap);
 }
-@media (min-width: 1024px) and (min-height: 720px) {
+@media (min-width: 1280px) and (min-height: 860px) {
   .hogares {
     height: calc(100vh - 140px);
   }
@@ -352,7 +333,7 @@
   box-shadow: inset 0 0 0 1px var(--ink);
 }
 .chipFiltro[aria-pressed='true'] {
-  background: var(--ink);
+  background: var(--green);
   box-shadow: none;
   color: var(--white);
   font-weight: 700;
@@ -388,7 +369,7 @@
   background: var(--bg);
 }
 .ordenBtn[aria-pressed='true'] {
-  background: var(--ink);
+  background: var(--green);
   color: var(--white);
 }
 .limpiar {
@@ -430,6 +411,10 @@
 }
 .tablaCaja {
   position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 .tablaIce {
   table-layout: fixed;
@@ -443,7 +428,12 @@
 }
 .tablaIce thead th {
   height: 40px;
-  position: static;
+  /* La cabecera queda fija al desplazar la tabla */
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--white);
+  box-shadow: inset 0 -1px 0 var(--line);
 }
 .tablaIce th:first-child,
 .tablaIce td:first-child {
@@ -494,45 +484,57 @@
   text-decoration: none;
   white-space: nowrap;
 }
-.paginacion {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 12px;
-  margin-top: auto;
+.resumenTabla {
+  margin: 0;
   padding-top: 12px;
+  flex: none;
 }
-.paginas {
-  display: flex;
-  gap: 6px;
+/* Anchos de columna (la de segmento toma el resto) */
+.colHogar {
+  width: 80px;
 }
-.paginas button {
-  width: 40px;
-  height: 40px;
-  border: 0;
-  border-radius: var(--r-control);
-  background: var(--white);
-  box-shadow: inset 0 0 0 1px var(--line);
-  color: var(--ink);
-  font-weight: 700;
-  cursor: pointer;
+.colKwh {
+  width: 86px;
 }
-.paginas button:hover:not(:disabled) {
-  box-shadow: inset 0 0 0 1px var(--ink);
+.colIce {
+  width: 214px;
 }
-.paginas button[aria-current='page'] {
-  background: var(--ink);
-  color: var(--white);
-  box-shadow: none;
+.colSub {
+  width: 66px;
 }
-.paginas button:disabled {
-  color: var(--gray);
-  cursor: default;
+.colMora {
+  width: 84px;
+}
+.colFicha {
+  width: 70px;
+}
+/* El segmento puede partirse en dos líneas si la columna se angosta */
+.tablaIce tr > td.celdaSegmento {
+  white-space: normal;
+  padding-block: 6px;
 }
 /* Con zoom o ventana estrecha la tabla cabe sin la regleta del ICE (el número sigue) */
 @media (max-width: 1365px) {
   .barraIce > :last-child {
     display: none;
+  }
+  .colHogar {
+    width: 72px;
+  }
+  .colKwh {
+    width: 72px;
+  }
+  .colIce {
+    width: 72px;
+  }
+  .colSub {
+    width: 64px;
+  }
+  .colMora {
+    width: 80px;
+  }
+  .colFicha {
+    width: 64px;
   }
 }
 .tarjetaHogar {
@@ -557,24 +559,27 @@
   /* Tres por fila si caben; con zoom o ventana estrecha bajan a dos o a una, sin perder la alineación */
   grid-template-columns: repeat(auto-fill, minmax(min(100%, max(300px, (100% - 2 * var(--gap)) / 3)), 1fr));
 }
-/* De un vistazo: las dos filas de tarjetas llenan la hoja; lo que sobra queda bajo los hogares */
-@media (min-width: 1280px) and (min-height: 720px) {
+/*
+ * De un vistazo: las dos filas de tarjetas llenan la hoja. Todas las filas son «auto», así que el
+ * espacio que sobra se reparte por igual entre las secciones (no queda un hueco al final de la tarjeta).
+ */
+@media (min-width: 1280px) and (min-height: 860px) {
   .productos {
     height: calc(100vh - 140px);
-    grid-template-rows: repeat(2, auto auto auto auto auto minmax(0, 1fr));
+    grid-template-rows: repeat(14, auto);
   }
 }
 .productos > .producto {
   display: grid;
-  grid-row: span 6;
+  grid-row: span 7;
   grid-template-rows: subgrid;
   grid-template-columns: minmax(0, 134fr) minmax(0, 173fr);
-  row-gap: 8px;
+  row-gap: 6px;
   column-gap: 16px;
-  align-content: start;
 }
 .producto > .prodCabeza,
 .producto > .senal,
+.producto > .idsRotulo,
 .producto > .ids {
   grid-column: 1 / -1;
 }
@@ -582,31 +587,48 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  align-self: start;
 }
-.prodRotulo,
+.prodRotulo {
+  color: var(--gray);
+  align-self: end;
+}
 .prodNota {
   color: var(--gray);
   align-self: start;
 }
 .prodCifra {
-  align-self: end;
+  align-self: center;
   min-width: 0;
+}
+.idsRotulo {
+  align-self: end;
+  color: var(--gray);
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
 }
 .sinEstimacion {
   display: block;
   font-family: var(--font-display);
   font-weight: 800;
   font-size: var(--fs-24);
-  line-height: 56px;
+  line-height: 48px;
   color: var(--gray);
   white-space: nowrap;
 }
 .producto > .senal {
-  margin-top: 4px;
-  align-self: stretch;
+  align-self: center;
 }
+/* Los hogares llenan el ancho de la tarjeta en una cuadrícula pareja */
 .producto > .ids {
   align-self: start;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+  gap: 6px;
+}
+.producto > .ids a {
+  height: 34px;
+  padding: 0 6px;
 }
 .senal {
   background: var(--cream);
@@ -850,7 +872,7 @@
   }
 }
 /* En PC cada pestaña llena la hoja: nada se desplaza */
-@media (min-width: 1024px) and (min-height: 720px) {
+@media (min-width: 1280px) and (min-height: 860px) {
   .ficha {
     height: calc(100vh - 140px);
   }
@@ -1026,7 +1048,7 @@
     grid-row: span 2;
   }
 }
-@media (min-width: 1024px) and (min-height: 720px) {
+@media (min-width: 1280px) and (min-height: 860px) {
   .analisis,
   .relaciones {
     height: calc(100vh - 140px);
@@ -1137,7 +1159,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (min-width: 1024px) and (min-height: 720px) {
+@media (min-width: 1280px) and (min-height: 860px) {
   .datos {
     height: calc(100vh - 140px);
   }
@@ -1226,7 +1248,7 @@
   width: 100%;
   justify-content: center;
 }
-@media (min-width: 1024px) and (min-height: 720px) {
+@media (min-width: 1280px) and (min-height: 860px) {
   .reportes {
     height: calc(100vh - 140px);
   }

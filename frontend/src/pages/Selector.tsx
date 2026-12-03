@@ -1,23 +1,11 @@
 import { useEffect } from 'react';
-import { EJE_24H_CORTO } from '../charts/LineChart';
-import { HourStrip } from '../charts/HourStrip';
-import { RhythmLines } from '../charts/RhythmLines';
-import { esPunta } from '../domain/catalogo';
-import { hora, num } from '../domain/formato';
 import { SelectorHogar } from '../app/SelectorHogar';
 import { RUTAS } from '../config/routes';
-import { House3D } from '../features/hogar/House3D';
-import { epmService } from '../services/epmService';
 import { useHogarElegido } from '../services/hogarElegido';
-import { useServicio } from '../services/useServicio';
-import { ButtonLink, Skeleton } from '../ui';
+import { ButtonLink } from '../ui';
 import { Logo } from '../ui/Logo';
+import { EscenaPortada } from './EscenaPortada';
 import s from './selector.module.css';
-
-function colorPerfil(h: number, valle: Set<number>): string {
-  if (esPunta(h)) return '#D56B00';
-  return valle.has(h) ? '#7AD400' : '#3E6E53';
-}
 
 /** Entrada de la demo: qué es RITMO y selector de rol (no es un inicio de sesión real). */
 export function Selector() {
@@ -25,12 +13,6 @@ export function Selector() {
   useEffect(() => {
     document.title = 'RITMO · Revisa tu ritmo de energía';
   }, []);
-  const r = useServicio(() => epmService.sistema().then((x) => x.perfilPromedio), []);
-  const perfil = r.estado === 'listo' ? r.datos : null;
-  const orden = perfil ? [...perfil.keys()].sort((a, b) => perfil[a] - perfil[b]) : [];
-  const valle = new Set(orden.slice(0, 6));
-  const hMin = orden[0];
-  const hMax = orden.at(-1) ?? 0;
 
   return (
     <main className={s.pagina}>
@@ -68,29 +50,7 @@ export function Selector() {
         <p className="muted">Demo con datos del reto. No es un inicio de sesión real.</p>
       </div>
 
-      <section className={s.escena} aria-label="El ritmo promedio de los hogares">
-        <House3D noche inyecta produce={false} descripcion="Casa de noche con las ventanas encendidas." />
-        {perfil ? (
-          <>
-            <HourStrip
-              valores={perfil}
-              oscuro
-              alto={56}
-              eje={EJE_24H_CORTO}
-              color={(h) => colorPerfil(h, valle)}
-              etiqueta={(h) => `${hora(h)}: ${num(perfil[h], 2)} kWh`}
-              descripcion={`Perfil promedio de 24 horas: valle a las ${hora(hMin)} y punta a las ${hora(hMax)}.`}
-            />
-            <p className={s.pie}>
-              El perfil promedio de los hogares: el valle a las {hora(hMin)} y la punta a las {hora(hMax)}, en
-              naranja.
-            </p>
-            <RhythmLines perfil={perfil} alto={70} opacidad={0.7} />
-          </>
-        ) : (
-          <Skeleton alto={80} style={{ opacity: 0.2 }} />
-        )}
-      </section>
+      <EscenaPortada />
     </main>
   );
 }

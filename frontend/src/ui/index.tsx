@@ -718,10 +718,14 @@ export function Selector<T extends string>({
   oscuro,
   rotuloOculto,
   className,
+  placeholder,
 }: {
   className?: string;
   label: string;
+  /** Si no coincide con ninguna opción, se muestra `placeholder`. */
   valor: T;
+  /** Texto cuando aún no hay nada elegido (p. ej. «Ir a un hogar»). */
+  placeholder?: string;
   opciones: { valor: T; label: string }[];
   onCambio: (v: T) => void;
   blanco?: boolean;
@@ -734,10 +738,9 @@ export function Selector<T extends string>({
   const raiz = useRef<HTMLDivElement>(null);
   const lista = useRef<HTMLUListElement>(null);
   const [abierto, setAbierto] = useState(false);
-  const elegido = Math.max(
-    0,
-    opciones.findIndex((o) => o.valor === valor),
-  );
+  const indice = opciones.findIndex((o) => o.valor === valor);
+  const elegido = Math.max(0, indice);
+  const sinElegir = indice < 0 && placeholder != null;
   const [activo, setActivo] = useState(elegido);
 
   useEffect(() => {
@@ -824,7 +827,7 @@ export function Selector<T extends string>({
         onClick={() => (abierto ? setAbierto(false) : abrir())}
         onKeyDown={tecla}
       >
-        {opciones[elegido]?.label}
+        {sinElegir ? placeholder : opciones[elegido]?.label}
       </button>
       {abierto && (
         <ul
@@ -842,14 +845,14 @@ export function Selector<T extends string>({
               id={`${id}-${i}`}
               data-i={i}
               role="option"
-              aria-selected={i === elegido}
+              aria-selected={i === indice}
               className={cx(s.opcion, i === activo && s.opcionActiva)}
               onMouseDown={(e) => e.preventDefault()}
               onMouseEnter={() => setActivo(i)}
               onClick={() => elegir(i)}
             >
               <span>{o.label}</span>
-              {i === elegido && (
+              {i === indice && (
                 <span className={s.check} aria-hidden="true">
                   ✓
                 </span>

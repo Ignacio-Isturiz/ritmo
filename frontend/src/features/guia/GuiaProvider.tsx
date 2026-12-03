@@ -252,7 +252,11 @@ export function GuiaProvider({ children }: { children: ReactNode }) {
           suelto={activo.suelto}
           onAnterior={() => setActivo((a) => a && { ...a, i: Math.max(0, a.i - 1) })}
           onSiguiente={() => setActivo((a) => (a && a.i < a.pasos.length - 1 ? { ...a, i: a.i + 1 } : null))}
-          onCerrar={() => setActivo(null)}
+          // Cerrar la explicación (Entendido, ×, Esc o tocar fuera) también termina «¿Qué es esto?»
+          onCerrar={() => {
+            setActivo(null);
+            setQueEs(false);
+          }}
           onPreguntar={() => {
             setActivo(null);
             setQueEs(false);

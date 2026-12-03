@@ -7,10 +7,11 @@
   gap: 12px;
   flex-wrap: wrap;
 }
+/* El título no se encoge: si no cabe junto a las pestañas, ellas bajan a la línea siguiente */
 .cabeza h2 {
   margin: 0;
-  flex: 1;
-  min-width: 0;
+  flex: 1 0 auto;
+  max-width: calc(100% - 52px);
 }
 .lectura {
   margin: 0;

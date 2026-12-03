@@ -289,12 +289,6 @@
   transform: translate(var(--tx), var(--ty));
   animation: globoEntra var(--t-fast) ease;
 }
-.globoIzq {
-  --tx: -18px;
-}
-.globoDer {
-  --tx: calc(-100% + 18px);
-}
 .globoAbajo {
   --ty: 22px;
 }
