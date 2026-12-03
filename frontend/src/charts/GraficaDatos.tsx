@@ -77,7 +77,7 @@ function EjeY({ t, y, ancho }: { t: number[]; y: (v: number) => number; ancho: n
       {t.map((v) => (
         <g key={v}>
           <line x1={M.izq} x2={ancho - M.der} y1={y(v)} y2={y(v)} stroke={GUIA} />
-          <text x={M.izq - 8} y={y(v) + 4} textAnchor="end" fontSize={12} fill={GRIS}>
+          <text x={M.izq - 8} y={y(v) + 4} textAnchor="end" fontSize={15} fill={GRIS}>
             {formatoValor(v)}
           </text>
         </g>
@@ -95,7 +95,7 @@ function EjeX({ textos, x, marco }: { textos: string[]; x: (i: number) => number
     <g>
       {textos.map((t, i) =>
         i % cada === 0 ? (
-          <text key={i} x={x(i)} y={marco.alto - 8} textAnchor="middle" fontSize={12} fill={GRIS}>
+          <text key={i} x={x(i)} y={marco.alto - 8} textAnchor="middle" fontSize={15} fill={GRIS}>
             {t.length > 11 ? `${t.slice(0, 10)}…` : t}
           </text>
         ) : null,
@@ -140,7 +140,7 @@ function Barras({ d, marco }: { d: DatosGrafica; marco: Marco }) {
                   x={centro(i)}
                   y={Math.min(y(v), y(0)) - 5}
                   textAnchor="middle"
-                  fontSize={12}
+                  fontSize={15}
                   fill={TINTA}
                 >
                   {formatoValor(v)}
@@ -206,7 +206,7 @@ function Lineas({ d, marco }: { d: DatosGrafica; marco: Marco }) {
               <circle key={q.nombre} cx={x(activo)} cy={y(q.valores[activo])} r={4} fill={q.color} />
             ) : null,
           )}
-          <text x={M.izq} y={12} fontSize={12} fontWeight={700} fill={TINTA}>
+          <text x={M.izq} y={12} fontSize={15} fontWeight={700} fill={TINTA}>
             {detalle}
           </text>
         </g>
@@ -228,7 +228,7 @@ function Dispersion({ d, marco }: { d: DatosGrafica; marco: Marco }) {
     <>
       <EjeY t={t} y={y} ancho={marco.ancho} />
       {tx.map((v) => (
-        <text key={v} x={x(v)} y={marco.alto - 8} textAnchor="middle" fontSize={12} fill={GRIS}>
+        <text key={v} x={x(v)} y={marco.alto - 8} textAnchor="middle" fontSize={15} fill={GRIS}>
           {formatoValor(v)}
         </text>
       ))}
@@ -241,7 +241,7 @@ function Dispersion({ d, marco }: { d: DatosGrafica; marco: Marco }) {
               <title>{`${quien} ${d.x}: ${formatoValor(v)} · ${q.nombre}: ${formatoValor(q.valores[i])}`}</title>
             </circle>
             {quien && xs.length <= 25 && (
-              <text x={x(v) + 7} y={y(q.valores[i]) - 5} fontSize={11} fill={TINTA}>
+              <text x={x(v) + 7} y={y(q.valores[i]) - 5} fontSize={15} fill={TINTA}>
                 {quien}
               </text>
             )}
@@ -278,7 +278,7 @@ function Calor({ d, ancho }: { d: DatosGrafica; ancho: number }) {
           x={M.izq - 6}
           y={i * celdaY + celdaY / 2 + 4}
           textAnchor="end"
-          fontSize={11}
+          fontSize={15}
           fill={GRIS}
         >
           {f.slice(0, 9)}
@@ -292,7 +292,7 @@ function Calor({ d, ancho }: { d: DatosGrafica; ancho: number }) {
             y={filas.indexOf(ys[i]) * celdaY}
             width={Math.max(1, celdaX - 2)}
             height={celdaY - 2}
-            rx={2}
+            rx={4}
             fill={tonoCalor((v - min) / (max - min || 1))}
           >
             <title>{`${ys[i]} · ${xs[i]}: ${formatoValor(v)} ${d.unidad}`}</title>

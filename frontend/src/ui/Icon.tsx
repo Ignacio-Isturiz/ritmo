@@ -1,58 +1,47 @@
-import type { ComponentType, SVGProps } from 'react';
-import Analisis from '../assets/iconos/analisis.svg?react';
-import Consumo from '../assets/iconos/consumo.svg?react';
-import ElNino from '../assets/iconos/el-nino.svg?react';
-import Hogares from '../assets/iconos/hogares.svg?react';
-import Informe from '../assets/iconos/informe-descargar.svg?react';
-import Inicio from '../assets/iconos/inicio-panel.svg?react';
-import Mas from '../assets/iconos/mas.svg?react';
-import Nota from '../assets/iconos/nota.svg?react';
-import Oportunidades from '../assets/iconos/oportunidades.svg?react';
-import Pagos from '../assets/iconos/pagos.svg?react';
-import Pistas from '../assets/iconos/pistas.svg?react';
-import Plan from '../assets/iconos/plan.svg?react';
-import Prioridades from '../assets/iconos/prioridades.svg?react';
-import Recibo from '../assets/iconos/recibo.svg?react';
-import Reportes from '../assets/iconos/reportes.svg?react';
-import Simulador from '../assets/iconos/simulador.svg?react';
 import SimboloCitrico from '../assets/logo/ritmo-simbolo-citrico.svg?react';
 import SimboloVerde from '../assets/logo/ritmo-simbolo-verde.svg?react';
+import { Icon3D, type Nombre3D, type Tono3D } from './Icon3D';
 
-type Svg = ComponentType<SVGProps<SVGSVGElement> & { title?: string }>;
+/** Nombres de la app → ícono 3D del kit v3. */
+export const ICONO_3D = {
+  inicio: 'inicio',
+  consumo: 'consumo',
+  nota: 'nota',
+  pistas: 'energia',
+  recibo: 'recibo',
+  pagos: 'pagos',
+  plan: 'plan',
+  simulador: 'simulador',
+  informe: 'informe',
+  mas: 'mas',
+  hogares: 'hogares',
+  prioridades: 'prioridades',
+  analisis: 'analisis',
+  oportunidades: 'oportunidades',
+  nino: 'impacto',
+  reportes: 'reportes',
+  alerta: 'alerta',
+  bateria: 'bateria',
+  comunidad: 'comunidad',
+  energia: 'energia',
+  tabla: 'tabla',
+} as const satisfies Record<string, Nombre3D>;
 
-const ICONOS = {
-  inicio: Inicio,
-  consumo: Consumo,
-  nota: Nota,
-  pistas: Pistas,
-  recibo: Recibo,
-  pagos: Pagos,
-  plan: Plan,
-  simulador: Simulador,
-  informe: Informe,
-  mas: Mas,
-  hogares: Hogares,
-  prioridades: Prioridades,
-  analisis: Analisis,
-  oportunidades: Oportunidades,
-  nino: ElNino,
-  reportes: Reportes,
-} satisfies Record<string, Svg>;
-
-export type IconName = keyof typeof ICONOS | 'chat' | 'chat-claro';
+export type IconName = keyof typeof ICONO_3D | 'chat' | 'chat-claro';
 
 interface Props {
   name: IconName;
   size?: number;
+  /** Tono del ícono 3D (por defecto verde, para fondos claros). */
+  tone?: Tono3D;
   className?: string;
 }
 
-/** Íconos propios (trazo de 2 px, `currentColor`). El del chat es el símbolo del logo. */
-export function Icon({ name, size = 24, className }: Props) {
+/** Íconos de la app: los 3D del kit v3. El del chat es el símbolo del logo. */
+export function Icon({ name, size = 24, tone = 'green', className }: Props) {
   if (name === 'chat' || name === 'chat-claro') {
     const Simbolo = name === 'chat' ? SimboloCitrico : SimboloVerde;
     return <Simbolo width={size} height={size} className={className} aria-hidden="true" focusable="false" />;
   }
-  const C = ICONOS[name];
-  return <C width={size} height={size} className={className} aria-hidden="true" focusable="false" />;
+  return <Icon3D name={ICONO_3D[name]} tone={tone} size={size} className={className} />;
 }

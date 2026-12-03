@@ -1,0 +1,24 @@
+/* RITMO · tokens v3 (se suman a src/styles/tokens.css; no cambian los de v2) */
+:root {
+  --chart-1: #0B5A2E;      /* serie principal de gráficas */
+  --chart-2: #2DB86A;      /* serie secundaria */
+  --muted-green: #B9CDAE;  /* barras apagadas */
+  --ink-2: #183A2A;        /* ya existe: superficie dentro del marco tinta */
+  --steel: #3F6F8F; --brown: #8A6200; --seg-gray: #8C968E;
+  --shadow-card: 0 2px 8px rgba(14,42,28,.06);
+  --shadow-tip: 0 10px 28px rgba(14,42,28,.30);
+  --r-pill: 999em;          /* única excepción a la escala de radios: barras tipo píldora */
+  --sheet-margin: 12px;     /* margen del marco tinta alrededor de la hoja clara */
+  --menu-w: 236px; --menu-w-collapsed: 76px;
+  --fab: 56px; --fab-inset: 28px; /* botón del chat: círculo, a 28 px del borde del marco */
+  --glass-day: rgba(255,255,255,.62); --glass-day-line: rgba(255,255,255,.9);
+  --glass-night: rgba(255,255,255,.10); --glass-night-line: rgba(255,255,255,.22);
+  --chat-bg: radial-gradient(90% 70% at 85% 105%, #D7F25A 0%, #8FD12A 28%, rgba(46,158,46,0) 62%), linear-gradient(160deg, #0E2A1C 0%, #0F4A26 38%, #1E8A3A 70%, #6FC22A 100%);
+}
+/* Cuadros de íconos 3D (40 px; ícono al 64 %) */
+.tile-light { background:linear-gradient(160deg,#FFFFFF 0%,#E8EFE2 100%); box-shadow:inset 0 1px 0 #FFFFFF,inset 0 -2px 0 rgba(14,42,28,.07),0 3px 8px rgba(14,42,28,.10); border-radius:12px; } /* ícono: tono green */
+.tile-dark { background:linear-gradient(160deg,#28563E 0%,#143220 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -2px 0 rgba(0,0,0,.28),0 3px 8px rgba(0,0,0,.25); border-radius:12px; } /* ícono: tono lime */
+.tile-lime { background:linear-gradient(160deg,#D2FA74 0%,#7AD400 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 0 rgba(0,0,0,.14),0 3px 10px rgba(122,212,0,.35); border-radius:12px; } /* ícono: tono ink */
+.tile-onGreen { background:linear-gradient(160deg,#FFFFFF 0%,#E3F1E7 100%); box-shadow:inset 0 1px 0 #FFFFFF,inset 0 -2px 0 rgba(0,0,0,.08),0 4px 10px rgba(0,0,0,.22); border-radius:12px; } /* ícono: tono green */
+.tile-navOff { background:linear-gradient(160deg,#24503A 0%,#163826 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -2px 0 rgba(0,0,0,.25); border-radius:12px; } /* ícono: tono muted */
+.tile-peach { background:linear-gradient(160deg,#FFF8EE 0%,#FFE6C8 100%); box-shadow:inset 0 1px 0 #FFFFFF,inset 0 -2px 0 rgba(140,70,0,.08),0 3px 8px rgba(213,107,0,.14); border-radius:12px; } /* ícono: tono orange */

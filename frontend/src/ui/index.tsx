@@ -15,7 +15,8 @@ import {
   type RefObject,
 } from 'react';
 import { Link, NavLink, type LinkProps } from 'react-router-dom';
-import { Icon, type IconName } from './Icon';
+import { Icon, ICONO_3D, type IconName } from './Icon';
+import { Icon3D, IconTile, type Nombre3D, type TipoTile, type Tono3D } from './Icon3D';
 import s from './ui.module.css';
 
 gsap.registerPlugin(useGSAP);
@@ -354,14 +355,17 @@ function useAjusteAncho(
     const n = numero.current;
     const padre = el?.parentElement;
     if (!el || !n || !padre || typeof ResizeObserver === 'undefined') return;
+    // La cifra y su unidad van siempre en una línea: si no caben, solo el número se achica.
     let natural = 0;
+    let resto = 0;
     const medir = () => {
       el.style.removeProperty('--ajuste');
       natural = n.scrollWidth;
+      resto = Math.max(0, el.scrollWidth - natural);
     };
     const ajustar = () => {
       const cs = getComputedStyle(padre);
-      const libre = padre.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const libre = padre.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - resto;
       if (natural > libre && libre > 0) el.style.setProperty('--ajuste', (libre / natural).toFixed(3));
       else el.style.removeProperty('--ajuste');
     };
@@ -385,6 +389,143 @@ export function Stat({ label, children, nota }: { label: ReactNode; children: Re
       {children}
       {nota && <span className={s.statLabel}>{nota}</span>}
     </div>
+  );
+}
+
+type IconoApp = Exclude<IconName, 'chat' | 'chat-claro'>;
+
+/**
+ * Tarjeta de cifra v3: cuadro 3D + etiqueta (y un chip opcional a la derecha), la cifra de 56 con su
+ * unidad de 24 y una nota de 15. `oscura` la pinta en tinta con la cifra en cítrico.
+ * Pasa `valor`/`formato` para una Cifra, o `children` para algo propio en su lugar.
+ */
+export function StatCard({
+  icono,
+  label,
+  chip,
+  valor,
+  formato,
+  unidad,
+  color,
+  nota,
+  oscura,
+  className,
+  children,
+  ...rest
+}: {
+  icono: IconoApp;
+  label: ReactNode;
+  chip?: ReactNode;
+  valor?: number;
+  formato?: (x: number) => string;
+  unidad?: ReactNode;
+  color?: string;
+  nota?: ReactNode;
+  oscura?: boolean;
+  className?: string;
+  children?: ReactNode;
+  'aria-label'?: string;
+  'data-guia'?: string;
+}) {
+  return (
+    <Card tono={oscura ? 'oscura' : 'blanca'} className={cx(s.statCard, className)} {...rest}>
+      <div className={s.statHead}>
+        <span className={s.statTitulo}>
+          <IconTile kind={oscura ? 'dark' : 'light'} name={ICONO_3D[icono]} />
+          <span className={s.statLabel}>{label}</span>
+        </span>
+        {chip}
+      </div>
+      {valor != null && formato ? (
+        <Cifra
+          valor={valor}
+          formato={formato}
+          unidad={unidad}
+          color={color ?? (oscura ? 'var(--lime)' : undefined)}
+          grandeEnMovil
+        />
+      ) : (
+        children
+      )}
+      {nota && <p className={s.statNota}>{nota}</p>}
+    </Card>
+  );
+}
+
+export interface ItemAlerta {
+  icono: IconoApp;
+  titulo: ReactNode;
+  texto?: ReactNode;
+  /** «alerta» pinta el ícono en naranja. */
+  tono?: 'normal' | 'alerta';
+  /** Si se da, la fila entera es un enlace. */
+  to?: string;
+}
+
+/** Tarjeta verde de avisos / alertas (#007934) con un enlace «Ver todas ›» arriba a la derecha. */
+export function AlertCard({
+  titulo,
+  enlace,
+  items,
+  vacio,
+  className,
+  ...rest
+}: {
+  titulo: string;
+  enlace?: { to: string; texto: string };
+  items: ItemAlerta[];
+  /** Texto cuando no hay nada que avisar. */
+  vacio?: ReactNode;
+  className?: string;
+  'data-guia'?: string;
+}) {
+  const id = useId();
+  return (
+    <section
+      className={cx(s.card, s.alertCard, className)}
+      aria-labelledby={rest['data-guia'] ? undefined : id}
+      {...rest}
+    >
+      <div className={s.alertHead}>
+        <h2 className={s.cardTitle} id={id}>
+          {titulo}
+        </h2>
+        {enlace && (
+          <Link to={enlace.to} className={s.alertLink}>
+            {enlace.texto} <span aria-hidden="true">›</span>
+          </Link>
+        )}
+      </div>
+      {items.length === 0 && vacio && <p>{vacio}</p>}
+      <ul className={s.alertLista}>
+        {items.map((it, i) => {
+          const cuerpo = (
+            <>
+              <IconTile
+                kind="onGreen"
+                name={ICONO_3D[it.icono]}
+                tone={it.tono === 'alerta' ? 'orange' : 'green'}
+              />
+              <span className={s.alertTexto}>
+                <strong>{it.titulo}</strong>
+                {it.texto && <span>{it.texto}</span>}
+              </span>
+            </>
+          );
+          return (
+            <li key={i}>
+              {it.to ? (
+                <Link to={it.to} className={s.alertFila}>
+                  {cuerpo}
+                </Link>
+              ) : (
+                <div className={s.alertFila}>{cuerpo}</div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
@@ -721,5 +862,5 @@ export function Aviso({
   );
 }
 
-export { Icon, cx };
-export type { IconName };
+export { Icon, Icon3D, IconTile, ICONO_3D, cx };
+export type { IconName, Nombre3D, TipoTile, Tono3D };

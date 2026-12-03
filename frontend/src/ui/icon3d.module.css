@@ -1,0 +1,8 @@
+﻿/* Las clases de color de los cuadros (.tile-light, .tile-dark…) vienen de tokens-v3.css */
+.tile {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-control);
+}

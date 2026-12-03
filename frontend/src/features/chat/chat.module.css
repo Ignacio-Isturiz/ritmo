@@ -120,7 +120,7 @@
 }
 .burbuja {
   background: rgba(14, 42, 28, 0.78);
-  backdrop-filter: blur(4px);
+
   border-radius: var(--r-control);
   padding: 14px 16px;
   display: flex;

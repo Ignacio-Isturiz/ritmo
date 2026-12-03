@@ -2,7 +2,7 @@
  * «Pregúntale a Ritmo» flotante: está en todas las pantallas, sabe en cuál estás, hace el recorrido,
  * explica tarjetas («¿Qué es esto?») y lleva a la vista donde está la respuesta.
  */
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useRol } from '../../app/RoleProvider';
 import type { HogarCliente, HogarDatos } from '../../domain/types';
@@ -230,6 +230,144 @@ function Conversacion({ ctx, descargar }: { ctx: ContextoChat; descargar: Descar
   );
 }
 
+/** Lo que el globo nunca debe tapar: cifras y controles de la pantalla. */
+const PROTEGIDO = [
+  '[class*="cifra"]',
+  'button',
+  'a[href]',
+  'input',
+  'select',
+  'textarea',
+  '[role="tab"]',
+  '[role="combobox"]',
+  '[role="slider"]',
+].join(', ');
+
+interface Lugar {
+  right: number;
+  bottom: number;
+  /** Justo encima del botón del chat (con su pico apuntándolo). */
+  anclado: boolean;
+}
+
+interface Caja {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+function solape(a: Caja, b: Caja): number {
+  const x = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+  const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+  return x > 0 && y > 0 ? x * y : 0;
+}
+
+function medida(nombre: string, porDefecto: number): number {
+  return parseFloat(getComputedStyle(document.documentElement).getPropertyValue(nombre)) || porDefecto;
+}
+
+/**
+ * Busca dónde poner el globo: primero justo encima del botón del chat; si ahí tapa una cifra o un
+ * control, sube por el borde derecho o se corre a la izquierda del botón hasta encontrar un hueco.
+ * Si no hay ninguno libre, elige el lugar que menos tape.
+ */
+function calcularLugar(globo: HTMLElement): Lugar {
+  const w = globo.offsetWidth;
+  const h = globo.offsetHeight;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  // Se mide el botón real (en celular está sobre la barra inferior).
+  const boton = document.querySelector('[data-chat-fab]')?.getBoundingClientRect();
+  const inset = boton ? vw - boton.right : medida('--fab-inset', 28);
+  const piso = boton ? vh - boton.bottom : inset;
+  const fab = boton?.width ?? medida('--fab', 56);
+  const base = piso + fab + 12;
+  const protegidas: Caja[] = [];
+  for (const el of document.getElementById('contenido')?.querySelectorAll(PROTEGIDO) ?? []) {
+    const r = el.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) protegidas.push(r);
+  }
+  const candidatos: Omit<Lugar, 'anclado'>[] = [];
+  for (let b = base; b + h <= vh - 12; b += 8) candidatos.push({ right: inset, bottom: b });
+  for (let b = piso; b + h <= vh - 12; b += 8) candidatos.push({ right: inset + fab + 12, bottom: b });
+  if (!candidatos.length) candidatos.push({ right: inset, bottom: base });
+  let mejor = candidatos[0];
+  let menor = Infinity;
+  for (const c of candidatos) {
+    const caja = {
+      left: vw - c.right - w,
+      right: vw - c.right,
+      top: vh - c.bottom - h,
+      bottom: vh - c.bottom,
+    };
+    const tapa = protegidas.reduce((a, p) => a + solape(caja, p), 0);
+    if (tapa < menor) {
+      menor = tapa;
+      mejor = c;
+    }
+    if (tapa === 0) break;
+  }
+  return { ...mejor, anclado: mejor.right === inset && mejor.bottom === base };
+}
+
+function GloboRecorrido() {
+  const guia = useGuia()!;
+  const ref = useRef<HTMLDivElement>(null);
+  const [lugar, setLugar] = useState<Lugar | null>(null);
+  const { pathname } = useLocation();
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ubicar = () => setLugar(calcularLugar(el));
+    ubicar();
+    // La pantalla puede estar cargando datos: se vuelve a mirar cuando cambia de tamaño.
+    const contenido = document.getElementById('contenido');
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(ubicar);
+    if (contenido) {
+      ro?.observe(contenido);
+      for (const hijo of contenido.children) ro?.observe(hijo);
+    }
+    const tarde = window.setTimeout(ubicar, 900);
+    window.addEventListener('resize', ubicar);
+    return () => {
+      ro?.disconnect();
+      window.clearTimeout(tarde);
+      window.removeEventListener('resize', ubicar);
+    };
+  }, [pathname]);
+
+  return (
+    <div
+      ref={ref}
+      className={cx(s.saludo, lugar?.anclado && s.saludoAnclado)}
+      style={lugar ? { right: lugar.right, bottom: lugar.bottom } : { visibility: 'hidden' }}
+      role="status"
+    >
+      <button
+        type="button"
+        className={s.cerrarSaludo}
+        onClick={guia.descartarRecorrido}
+        aria-label="No mostrar el recorrido de esta pantalla"
+      >
+        ✕
+      </button>
+      <p>
+        ¿Te muestro <b>{guia.pantalla.nombre}</b> parte por parte?
+      </p>
+      <div className={s.herramientas}>
+        <button type="button" className={s.btnPrimario} onClick={guia.iniciarRecorrido}>
+          Hazme un recorrido
+        </button>
+        <button type="button" className={s.btnSecundarioClaro} onClick={guia.descartarRecorrido}>
+          Ahora no
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function Asistente() {
   const guia = useGuia()!;
   const datos = useContextoChat();
@@ -299,39 +437,13 @@ export function Asistente() {
         {datos?.zona}
       </section>
 
-      {/* Aviso de recorrido: en cada pantalla nueva, hasta que se haga o se descarte */}
-      {guia.recorridoPendiente && !guia.abierto && (
-        <div className={s.saludo} role="status">
-          <button
-            type="button"
-            className={s.cerrarSaludo}
-            onClick={guia.descartarRecorrido}
-            aria-label="No mostrar el recorrido de esta pantalla"
-          >
-            ×
-          </button>
-          <p>
-            {guia.primeraVez && (
-              <>
-                ¡Hola! Soy <b>Ritmo</b>.{' '}
-              </>
-            )}
-            ¿Te muestro <b>{guia.pantalla.nombre}</b> parte por parte?
-          </p>
-          <div className={s.herramientas}>
-            <button type="button" className={s.btnPrimario} onClick={guia.iniciarRecorrido}>
-              Hazme un recorrido
-            </button>
-            <button type="button" className={s.btnSecundarioClaro} onClick={guia.descartarRecorrido}>
-              Ahora no
-            </button>
-          </div>
-        </div>
-      )}
+      {/* Globo de recorrido: la primera vez en cada pantalla, hasta que se haga o se descarte */}
+      {guia.recorridoPendiente && !guia.abierto && <GloboRecorrido />}
 
       <button
         type="button"
         ref={boton}
+        data-chat-fab
         className={cx(s.burbuja, guia.abierto && !viaje && s.burbujaAbierta, viaje && s.viajando)}
         style={viaje ? { transform: `translate(${viaje.x}px, ${viaje.y}px)` } : undefined}
         onClick={() => (guia.abierto ? guia.cerrar() : guia.abrir())}
