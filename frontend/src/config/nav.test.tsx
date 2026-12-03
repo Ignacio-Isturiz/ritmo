@@ -61,7 +61,7 @@ describe('opción activa', () => {
   });
   it('en celular, las opciones del grupo «Más» encienden «Más»', () => {
     expect(itemActivoMovil('epm', '/epm/analisis/relaciones')).toBe('mas');
-    expect(itemActivoMovil('cliente', '/cliente/chat')).toBe('mas');
+    expect(itemActivoMovil('cliente', '/cliente/informe')).toBe('mas');
     expect(itemActivoMovil('cliente', '/cliente')).toBe('inicio');
   });
 });

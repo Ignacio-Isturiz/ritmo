@@ -29,7 +29,7 @@ export default function ConsumoPistas() {
       <ConDatos r={r}>
         {(h) => (
           <>
-            <div className={nilm.pistas}>
+            <div className={nilm.pistas} data-guia="pistas">
               {h.pistas.map((p) => (
                 <PistaCard key={p.senal} p={p} perfil24={h.perfil24} />
               ))}

@@ -71,7 +71,7 @@ function Resumen({ h, hogares, prio }: { h: HogarDatos; hogares: HogarDatos[]; p
           }
         />
       </div>
-      <div className={cx(g.c7, g.mo1, g.estrechoIgual)}>
+      <div className={cx(g.c7, g.mo1, g.estrechoIgual)} data-guia="resumen-ficha">
         <div className={g.grid}>
           <Card className={cx(g.c6, g.m1)}>
             <Stat

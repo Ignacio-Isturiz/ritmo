@@ -649,3 +649,12 @@
   border-radius: var(--r-surface);
   flex-wrap: wrap;
 }
+
+/* Modo «¿Qué es esto?» del asistente: las tarjetas invitan a tocarlas */
+:global(body.guia-que-es) :global(#contenido) .card {
+  cursor: help;
+}
+:global(body.guia-que-es) :global(#contenido) .card:hover {
+  outline: 3px dashed var(--lime);
+  outline-offset: 3px;
+}

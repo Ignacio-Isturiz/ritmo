@@ -55,7 +55,7 @@ function Contenido({ hogares, portafolio }: { hogares: HogarDatos[]; portafolio:
         Receta del notebook: solo los {portafolio.length} productos del reto, máximo 3 por hogar.{' '}
         {mensajeSin(sin)}
       </Aviso>
-      <div className={cx(p.productos, 'solo-pc')}>
+      <div className={cx(p.productos, 'solo-pc')} data-guia="productos">
         {datos.map(({ prod, cands, efecto: ef, senal }) => (
           <Card key={prod.id} className={p.producto} aria-labelledby={`p-${prod.id}`}>
             <CardTitle id={`p-${prod.id}`}>{PRODUCTOS[prod.id as ProductoId]}</CardTitle>

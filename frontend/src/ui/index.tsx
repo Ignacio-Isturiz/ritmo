@@ -44,6 +44,8 @@ export function Card({
   plana?: boolean;
   'aria-label'?: string;
   'aria-labelledby'?: string;
+  /** Ancla para el recorrido guiado y «¿Qué es esto?». */
+  'data-guia'?: string;
 }) {
   return (
     <As

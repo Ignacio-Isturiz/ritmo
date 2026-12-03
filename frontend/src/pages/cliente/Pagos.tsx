@@ -16,7 +16,7 @@ function Contenido({ h }: { h: HogarCliente }) {
   return (
     <>
       <div className={g.grid}>
-        <Card className={g.c4}>
+        <Card className={g.c4} data-guia="por-pagar">
           <Stat
             label="Por pagar"
             nota={

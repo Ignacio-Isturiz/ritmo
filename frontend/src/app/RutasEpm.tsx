@@ -1,6 +1,5 @@
 import { Route, Routes } from 'react-router-dom';
 import Analisis from '../pages/epm/Analisis';
-import Chat from '../pages/epm/Chat';
 import Datos from '../pages/epm/Datos';
 import Ficha from '../pages/epm/Ficha';
 import Hogares from '../pages/epm/Hogares';
@@ -10,6 +9,7 @@ import Prioridades from '../pages/epm/Prioridades';
 import Productos from '../pages/epm/Productos';
 import Relaciones from '../pages/epm/Relaciones';
 import Reportes from '../pages/epm/Reportes';
+import AbrirChat from '../features/guia/AbrirChat';
 import Mas from '../pages/Mas';
 import { NoEncontrada } from '../pages/NoEncontrada';
 import { AppShell } from './AppShell';
@@ -31,7 +31,7 @@ export default function RutasEpm() {
           <Route path="analisis/relaciones" element={<Relaciones />} />
           <Route path="analisis/datos" element={<Datos />} />
           <Route path="reportes" element={<Reportes />} />
-          <Route path="chat" element={<Chat />} />
+          <Route path="chat" element={<AbrirChat />} />
           <Route path="mas" element={<Mas />} />
           <Route path="*" element={<NoEncontrada />} />
         </Route>

@@ -190,7 +190,7 @@ function Contenido({ h, ritmos }: { h: HogarCliente; ritmos: Sistema['ritmos'] }
   const dif = h.similares.difPct;
   return (
     <div className={g.grid}>
-      <Card className={cx(g.c3, g.m1, g.mo2)}>
+      <Card className={cx(g.c3, g.m1, g.mo2)} data-guia="consumo-cifras">
         <Stat
           label={capital(mesAnio(ref.mes))}
           nota={<span className="solo-pc">{frenteAlMesAnterior(h)}</span>}
@@ -203,7 +203,7 @@ function Contenido({ h, ritmos }: { h: HogarCliente; ritmos: Sistema['ritmos'] }
           <Cifra valor={promedioDiaMes(h)} formato={(x) => num(x, 1)} unidad="kWh" />
         </Stat>
       </Card>
-      <Card className={cx(g.c3, g.m1, g.mo2)}>
+      <Card className={cx(g.c3, g.m1, g.mo2)} data-guia="similares">
         <Stat
           label="Frente a similares"
           nota={<span className="solo-pc">{h.similares.n} hogares anónimos con tu ritmo</span>}

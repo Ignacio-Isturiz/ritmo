@@ -20,7 +20,7 @@ function Contenido({ h }: { h: HogarCliente }) {
   const siguiente = h.plan[0];
   return (
     <div className={cx(g.grid, g.alto, g.filaFlexible)}>
-      <Card className={cx(g.c3, g.m1, g.mo2, g.llenar)}>
+      <Card className={cx(g.c3, g.m1, g.mo2, g.llenar)} data-guia="nota-inicio">
         <NotaResumen ice={h.ice} banda={h.banda} similares={h.iceSimilares} />
         <div className="solo-pc">
           <TextLink to={RUTAS.cliente.nota}>Qué sube o baja mi nota</TextLink>
@@ -31,6 +31,7 @@ function Contenido({ h }: { h: HogarCliente }) {
       <div
         className={cx(g.c5, g.mo1, g.llenar, g.estrechoPrimero)}
         style={{ display: 'flex', flexDirection: 'column' }}
+        data-guia="casa"
       >
         <EscenaHogar perfil24={h.perfil24} pistas={h.pistas} inyecta={h.inyecta} className={g.llenar} />
       </div>
@@ -40,7 +41,7 @@ function Contenido({ h }: { h: HogarCliente }) {
         <TextLink to={RUTAS.cliente.pistas}>Ver todas las pistas</TextLink>
       </UsosCard>
 
-      <Card className={cx(g.c3, g.m1, g.mo4)}>
+      <Card className={cx(g.c3, g.m1, g.mo4)} data-guia="consumo-mes">
         <Stat
           label={
             <>
@@ -53,7 +54,7 @@ function Contenido({ h }: { h: HogarCliente }) {
           <Cifra valor={ref.kwh} formato={(x) => num(x)} unidad="kWh" />
         </Stat>
       </Card>
-      <Card className={cx(g.c3, 'solo-pc')}>
+      <Card className={cx(g.c3, 'solo-pc')} data-guia="permanente">
         <Stat
           label="Consumo permanente"
           nota={`El ${pct(h.pctPermanente)} de tu consumo, aunque nadie use nada`}
@@ -61,12 +62,12 @@ function Contenido({ h }: { h: HogarCliente }) {
           <Cifra valor={h.permanenteKw} formato={(x) => num(x, 2)} unidad="kW" />
         </Stat>
       </Card>
-      <Card className={cx(g.c3, g.m1, g.mo5)}>
+      <Card className={cx(g.c3, g.m1, g.mo5)} data-guia="punta">
         <Stat label="En hora punta" nota={<span className="solo-pc">De 6 a 9 p. m., la hora más cara</span>}>
           <Cifra valor={h.pctPunta * 100} formato={(x) => `${num(x)} %`} color="var(--orange)" />
         </Stat>
       </Card>
-      <Card tono="oscura" className={cx(g.c3, g.m1, g.mo3)}>
+      <Card tono="oscura" className={cx(g.c3, g.m1, g.mo3)} data-guia="ahorro">
         <Stat
           label={
             <>

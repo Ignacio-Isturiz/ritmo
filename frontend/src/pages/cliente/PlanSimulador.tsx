@@ -46,7 +46,7 @@ function Contenido({ h }: { h: HogarCliente }) {
   return (
     <>
       <div className={g.grid}>
-        <Card className={cx(g.c4, s.simIzq)}>
+        <Card className={cx(g.c4, s.simIzq)} data-guia="cumplimiento">
           <CardTitle>
             <span className="solo-pc">¿Cuánto del plan cumplirías?</span>
             <span className="solo-movil">Cumplo el plan al</span>
@@ -76,7 +76,7 @@ function Contenido({ h }: { h: HogarCliente }) {
           </div>
         </Card>
 
-        <Card className={g.c8} aria-label="Comparación">
+        <Card className={g.c8} aria-label="Comparación" data-guia="comparacion">
           <div
             className={s.comparar}
             role="table"

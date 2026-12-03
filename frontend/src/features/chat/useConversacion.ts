@@ -48,13 +48,14 @@ export function useConversacion(ctx: ContextoChat) {
   const cambiarUltimo = (f: (m: Mensaje) => Mensaje) =>
     setMensajes((todos) => [...todos.slice(0, -1), f(todos.at(-1)!)]);
 
-  const preguntar = async (q: string) => {
+  /** `contexto` (por ejemplo, la pantalla actual) va solo a la IA; en la conversación se ve la pregunta tal cual. */
+  const preguntar = async (q: string, contexto?: string) => {
     const p = q.trim().slice(0, 4000);
     if (!p || control.current) return;
     const propio = new AbortController();
     control.current = propio;
     setOcupado(true);
-    const historial = armarHistorial(historialDe(mensajes), p);
+    const historial = armarHistorial(historialDe(mensajes), contexto ? `${contexto} ${p}` : p);
     setMensajes((m) => [...m, { de: 'usuario', texto: p }, { de: 'ia', r: RESPUESTA_VACIA }]);
     try {
       await preguntarServidor(
