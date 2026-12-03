@@ -31,10 +31,11 @@ function SinPlan() {
  * Si el título no tiene esa forma, va entero.
  */
 function partirPaso(titulo: string): { que: string; cuanto: string | null } {
-  const m = /^(.*?\d+(?:,\d+)? ?%)\s+(.+)$/.exec(titulo);
-  if (!m) return { que: titulo, cuanto: null };
-  const uso = (Object.keys(USOS) as CategoriaUso[]).find((c) => USOS[c].nombre.toLowerCase() === m[2]);
-  return { que: uso ? USOS_CORTO[uso] : capital(m[2]), cuanto: m[1] };
+  const i = titulo.indexOf('%');
+  const resto = i > 0 ? titulo.slice(i + 1).trim() : '';
+  if (!resto) return { que: titulo, cuanto: null };
+  const uso = (Object.keys(USOS) as CategoriaUso[]).find((c) => USOS[c].nombre.toLowerCase() === resto);
+  return { que: uso ? USOS_CORTO[uso] : capital(resto), cuanto: titulo.slice(0, i + 1) };
 }
 
 /** El Niño para una sola casa: cuánto subiría el recibo, con el plan, y por dónde empezar. */
