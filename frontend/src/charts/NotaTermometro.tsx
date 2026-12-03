@@ -4,9 +4,9 @@ import { useCaja } from './useAncho';
 
 /** Rangos de la nota, de arriba abajo, con el color del riel. */
 const RANGOS = [
-  { nombre: 'Bueno', desde: 60, hasta: 100, color: '#007934' },
-  { nombre: 'Medio', desde: 40, hasta: 60, color: '#D5A000' },
-  { nombre: 'Atención', desde: 0, hasta: 40, color: '#D56B00' },
+  { nombre: 'Bueno', desde: 60, hasta: 100, color: '#007934', texto: 'var(--green)' },
+  { nombre: 'Medio', desde: 40, hasta: 60, color: '#D5A000', texto: 'var(--amber-ink)' },
+  { nombre: 'Atención', desde: 0, hasta: 40, color: '#D56B00', texto: 'var(--orange-ink)' },
 ];
 const rangoDe = (v: number) => RANGOS.find((r) => v >= r.desde) ?? RANGOS[2];
 
@@ -17,9 +17,10 @@ function frenteA(valor: number, referencia?: number): string {
   return `Estás ${valor - referencia} puntos por encima de hogares parecidos al tuyo.`;
 }
 
+/** La marca del hogar en cítrico; las de abajo, del color de su rango; las de arriba, grises. */
 function colorMarca(m: number, esTu: boolean, valor: number): string {
   if (esTu) return '#7AD400';
-  return m < valor ? '#007934' : '#D9DED3';
+  return m < valor ? rangoDe(valor).color : '#D9DED3';
 }
 
 /**
@@ -48,11 +49,12 @@ export function NotaTermometro({
   const T = 12;
   const B = h - 12;
   const y = (v: number) => B - (v / 100) * (B - T);
-  const conNombres = w >= 250;
-  const xRiel = conNombres ? 76 : 0;
-  const x0 = xRiel + 18;
-  const largo = Math.max(28, Math.min(140, w * 0.3));
-  const xTexto = x0 + largo + 22;
+  const conNombres = w >= 200;
+  const xRiel = conNombres ? 66 : 0;
+  const x0 = xRiel + 16;
+  const largo = Math.max(28, Math.min(140, w * (conNombres ? 0.24 : 0.3)));
+  // Los rótulos empiezan pasada la marca del hogar (que es 14 px más larga)
+  const xTexto = x0 + largo + 20;
   const marcas = Array.from({ length: 21 }, (_, i) => i * 5);
   const tu = Math.round(valor / 5) * 5;
   const rango = rangoDe(valor);
@@ -117,8 +119,8 @@ export function NotaTermometro({
                   y={(y(r.desde) + y(r.hasta)) / 2 + 5}
                   textAnchor="end"
                   fontSize={15}
-                  fontWeight={activo ? 800 : 500}
-                  fill={activo ? r.color : '#8A918B'}
+                  fontWeight={activo ? 800 : 600}
+                  fill={r.texto}
                 >
                   {r.nombre}
                 </text>
@@ -142,11 +144,6 @@ export function NotaTermometro({
             />
           );
         })}
-        {[100, 0].map((m) => (
-          <text key={m} x={x0 + largo + 6} y={y(m) + 5} fontSize={15} fill="#8A918B">
-            {m}
-          </text>
-        ))}
         {conMeta && (
           <g>
             <line
