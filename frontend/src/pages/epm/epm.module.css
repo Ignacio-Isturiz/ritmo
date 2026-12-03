@@ -566,7 +566,7 @@
 @media (min-width: 1280px) and (min-height: 860px) {
   .productos {
     height: calc(100vh - 140px);
-    grid-template-rows: repeat(2, repeat(7, auto));
+    grid-template-rows: repeat(14, auto);
   }
 }
 .productos > .producto {

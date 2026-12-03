@@ -78,9 +78,9 @@ export function EscenaPortada() {
   return (
     <section ref={ref} className={cx(s.escena, !noche && s.escenaDia)} aria-labelledby="portada-escena">
       <div className={s.cielo} aria-hidden="true">
-        {ESTRELLAS.map((e, i) => (
+        {ESTRELLAS.map((e) => (
           <i
-            key={i}
+            key={`${e.x}-${e.y}`}
             className={s.estrella}
             style={{ left: `${e.x}%`, top: `${e.y}%`, animationDelay: `${e.d}s` }}
           />
