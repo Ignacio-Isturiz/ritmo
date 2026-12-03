@@ -284,3 +284,19 @@
   flex-direction: column;
   min-width: 0;
 }
+
+/* «$» de 24 px junto a una cifra de 56, arriba como la unidad */
+.signoPeso {
+  font-size: var(--fs-24);
+  vertical-align: top;
+  line-height: 1;
+  margin-right: 4px;
+}
+/* Tarjeta cuya tabla llena el alto que queda */
+.tablaLlena {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.tablaLlena > table {
+  height: 100%;
+}

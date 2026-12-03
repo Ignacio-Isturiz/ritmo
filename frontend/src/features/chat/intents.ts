@@ -14,7 +14,7 @@ import {
   TEXTO_PUNTA,
   USOS,
 } from '../../domain/catalogo';
-import { diaMesCorto, hora, mesAnio, mesNombre, num, pct, pesos } from '../../domain/formato';
+import { diaMes, diaMesCorto, hora, mesAnio, mesNombre, num, pct, pesos } from '../../domain/formato';
 import { casasEnApuros, focos, usosDelSistema } from '../../domain/nino';
 import { prioridades } from '../../domain/prioridad';
 import { entradaDelHogar, simularCliente } from '../../domain/simuladorCliente';
@@ -185,6 +185,88 @@ function punta({ hogar: h }: CtxCliente): Respuesta {
   };
 }
 
+/** Recibos pagados, del más reciente al más antiguo (sin cancelados ni pendientes). */
+const pagadasDe = (h: HogarCliente) =>
+  h.facturas.filter((f) => f.estado === 'Pagada').sort((a, b) => b.emitida.localeCompare(a.emitida));
+const mesDe = (iso: string) => mesNombre(iso.slice(0, 7));
+
+function alDia({ hogar: h }: CtxCliente): Respuesta {
+  const pendiente = h.facturas.find((f) => f.estado === 'Pendiente') ?? null;
+  const pagadas = pagadasDe(h).slice(0, 6);
+  const aTiempo = pagadas.filter((f) => f.diasTarde <= 0).length;
+  const tarde = pagadas.find((f) => f.diasTarde > 0);
+  const partes: Parte[] = pendiente
+    ? [
+        'Tienes un recibo pendiente de ',
+        { cifra: pesos(pendiente.valor) },
+        ' que vence el ',
+        { cifra: diaMes(pendiente.vence) },
+        '. ',
+      ]
+    : ['Estás al día: no tienes recibos por pagar. '];
+  if (pagadas.length)
+    partes.push(
+      `Los ${pagadas.length} anteriores los pagaste, `,
+      { cifra: aTiempo === pagadas.length ? 'todos a tiempo' : `${aTiempo} de ellos a tiempo` },
+      '.',
+    );
+  const ultimo = pendiente ?? pagadas[0];
+  return {
+    intencion: 'al-dia',
+    partes,
+    fuente:
+      pagadas.length && ultimo
+        ? `tus recibos de ${mesDe(pagadas.at(-1)!.emitida)} a ${mesDe(ultimo.emitida)}`
+        : 'recibos del hogar',
+    sugerencias: [
+      '¿Cuánto pago en promedio?',
+      ...(tarde ? [`¿Por qué ${mesDe(tarde.emitida)} salió tarde?`] : []),
+    ],
+  };
+}
+
+function promedioPagos({ hogar: h }: CtxCliente): Respuesta {
+  const pagadas = pagadasDe(h).slice(0, 6);
+  if (!pagadas.length)
+    return {
+      intencion: 'promedio',
+      partes: ['Todavía no tienes recibos pagados.'],
+      fuente: 'recibos del hogar',
+    };
+  const prom = pagadas.reduce((a, f) => a + f.valor, 0) / pagadas.length;
+  return {
+    intencion: 'promedio',
+    partes: [
+      `En tus últimos ${pagadas.length} recibos pagaste en promedio `,
+      { cifra: pesos(prom) },
+      ' al mes.',
+    ],
+    fuente: `tus recibos de ${mesDe(pagadas.at(-1)!.emitida)} a ${mesAnio(pagadas[0].emitida.slice(0, 7))}`,
+    acciones: [{ tipo: 'ir', texto: 'Mis pagos', to: RUTAS.cliente.pagos }],
+  };
+}
+
+function pagoTarde({ hogar: h }: CtxCliente): Respuesta {
+  const tarde = pagadasDe(h)
+    .slice(0, 6)
+    .find((f) => f.diasTarde > 0);
+  if (!tarde)
+    return {
+      intencion: 'tarde',
+      partes: ['Tus últimos recibos se pagaron a tiempo.'],
+      fuente: 'recibos del hogar',
+    };
+  return {
+    intencion: 'tarde',
+    partes: [
+      `Tu recibo de ${mesDe(tarde.emitida)} se pagó `,
+      { cifra: `${tarde.diasTarde} ${tarde.diasTarde === 1 ? 'día' : 'días'} después de vencer` },
+      '. Solo veo las fechas de pago, no la razón del retraso.',
+    ],
+    fuente: `tu recibo de ${mesAnio(tarde.emitida.slice(0, 7))}`,
+  };
+}
+
 function recibo({ hogar: h }: CtxCliente): Respuesta {
   if (!h.recibo)
     return { intencion: 'recibo', partes: ['Todavía no tengo un recibo tuyo.'], fuente: 'recibos del hogar' };
@@ -296,6 +378,9 @@ export const INTENCIONES_CLIENTE: IntencionCliente[] = [
   { id: 'reactiva', patrones: [/\breactiva\b/, /\bmotor/], responder: reactiva },
   { id: 'ahorro', patrones: [/\b(ahorr|plan|que hago|que puedo hacer)/], responder: ahorro },
   { id: 'punta', patrones: [/\b(punta|6 a 9|hora cara)\b/], responder: punta },
+  { id: 'al-dia', patrones: [/\bal dia\b/, /\b(atrasad|me atrase|debo algo)/], responder: alDia },
+  { id: 'promedio', patrones: [/\bpromedio\b/], responder: promedioPagos },
+  { id: 'tarde', patrones: [/\b(salio|se pago|pague|pagaste|llego) tarde\b/], responder: pagoTarde },
   { id: 'recibo', patrones: [/\b(recibo|factura|cuanto debo|pagar|pague|vence)\b/], responder: recibo },
   {
     id: 'pistas',

@@ -4,6 +4,23 @@
   gap: 12px;
   height: 100%;
 }
+/* «Mi nota»: cuadro 3D con la etiqueta; chip a la derecha de la cifra */
+.notaEtiqueta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink);
+}
+.notaCifra {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.notaCifra > :last-child {
+  margin-top: 12px;
+}
 .notaTermo {
   flex: 1;
   display: flex;
@@ -59,15 +76,8 @@
   border-radius: var(--r-control);
   transition: background-color var(--t-fast) ease;
 }
-.parte + .parte {
-  box-shadow: 0 -1px 0 var(--line);
-}
 .parteElegida {
   background: var(--cream);
-}
-.parteElegida + .parte,
-.parte + .parteElegida {
-  box-shadow: none;
 }
 .parteCab {
   display: grid;
@@ -106,6 +116,8 @@
   padding: 0 6px 0 14px;
   border-radius: var(--r-control);
   border: 1.5px solid var(--green);
+  min-width: 170px;
+  justify-content: space-between;
   background: var(--white);
   color: var(--green);
   font: inherit;
@@ -117,7 +129,8 @@
     color var(--t-fast) ease;
 }
 .mejorar b {
-  background: var(--cream);
+  background: var(--lime);
+  color: var(--ink);
   border-radius: var(--r-inner);
   padding: 4px 8px;
   font-variant-numeric: tabular-nums;
@@ -127,6 +140,7 @@
 }
 .mejorar[aria-pressed='true'] {
   background: var(--green);
+  border-color: var(--green);
   color: var(--white);
 }
 .mejorar[aria-pressed='true'] b {

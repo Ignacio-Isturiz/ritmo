@@ -214,8 +214,9 @@
 }
 .usuario {
   align-self: flex-end;
-  background: var(--white);
+  background: var(--lime);
   color: var(--ink);
+  font-weight: 600;
   border-radius: var(--r-control);
   padding: 8px 14px;
   margin: 0;

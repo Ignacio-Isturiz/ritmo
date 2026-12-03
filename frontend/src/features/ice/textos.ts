@@ -100,6 +100,9 @@ export const puntosParte = (sub: Partial<Subindices>, k: ClaveSub) =>
 
 export function colorSub(v: number | null): string {
   if (v === null) return 'var(--gray)';
-  return v < 50 ? 'var(--orange)' : 'var(--green)';
+  // Color del rango, como en el termómetro (el ámbar, oscurecido para leerse a 24 px)
+  if (v >= 60) return 'var(--green)';
+  if (v >= 40) return '#A07800';
+  return 'var(--orange)';
 }
 export const valorSub = (v: number | null) => (v === null ? 's/d' : String(Math.round(v)));

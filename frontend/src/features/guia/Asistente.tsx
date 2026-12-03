@@ -106,7 +106,7 @@ function Linea({
       </>
     );
   }
-  return <Burbuja r={m.r} aviso={m.aviso} onAccion={onAccion} onSugerencia={onSugerencia} />;
+  return <Burbuja r={m.r} aviso={m.aviso} onAccion={onAccion} onSugerencia={onSugerencia} panel />;
 }
 
 function Conversacion({ ctx, descargar }: { ctx: ContextoChat; descargar: Descargar }) {

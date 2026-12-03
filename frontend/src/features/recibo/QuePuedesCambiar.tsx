@@ -3,7 +3,7 @@ import { RUTAS } from '../../config/routes';
 import { CONCEPTOS, SENALES } from '../../domain/catalogo';
 import { num, pct, pesos } from '../../domain/formato';
 import type { HogarCliente, LineaRecibo, Recibo } from '../../domain/types';
-import { Button, ButtonLink, Card, CardHead, CardTitle, cx, Slider } from '../../ui';
+import { Button, ButtonLink, Card, Cifra, cx, IconTile, Slider } from '../../ui';
 import { Glyph } from '../../ui/Glyph';
 import s from './recibo.module.css';
 
@@ -35,9 +35,12 @@ export function QuePuedesCambiar({
 
   return (
     <Card className={cx(s.cambiar, className)} aria-labelledby="cambiar">
-      <CardHead>
-        <CardTitle id="cambiar">Qué puedes cambiar</CardTitle>
-      </CardHead>
+      <div className={s.cambiarCabeza}>
+        <IconTile name="recibo" />
+        <h2 id="cambiar" className="t-24">
+          Qué puedes cambiar
+        </h2>
+      </div>
 
       <div className={s.reparto}>
         <div className={s.repartoBarra} aria-hidden="true">
@@ -47,12 +50,16 @@ export function QuePuedesCambiar({
         <dl className={s.repartoCifras}>
           <div>
             <dt>Depende de ti</dt>
-            <dd>{pesos(deTi)}</dd>
-            <dd className={s.repartoNota}>Energía activa y reactiva: lo que usas</dd>
+            <dd>
+              <Cifra valor={deTi} formato={pesos} color="var(--green)" />
+            </dd>
+            <dd className={s.repartoNota}>Energía activa y reactiva</dd>
           </div>
           <div>
             <dt>Fijo o del Estado</dt>
-            <dd>{pesos(fijo)}</dd>
+            <dd>
+              <Cifra valor={fijo} formato={pesos} />
+            </dd>
             <dd className={s.repartoNota}>
               {fijo < 0 ? 'Tu subsidio pesa más que el alumbrado' : 'Alumbrado, subsidio y contribución'}
             </dd>
@@ -97,13 +104,12 @@ export function QuePuedesCambiar({
       )}
 
       <div className={s.botones}>
-        <ButtonLink to={RUTAS.cliente.plan} variante="lime" pequeno>
+        <ButtonLink to={RUTAS.cliente.plan} variante="lime">
           Ver mi plan
         </ButtonLink>
         <ButtonLink
           to={`${RUTAS.cliente.chat}?q=${encodeURIComponent('¿Cómo puedo bajar mi recibo?')}`}
           variante="outline"
-          pequeno
         >
           Preguntar a Ritmo
         </ButtonLink>

@@ -9,17 +9,31 @@ export function Burbuja({
   aviso,
   onAccion,
   onSugerencia,
+  panel,
 }: {
   r: Respuesta;
   aviso?: string;
   onAccion: (a: Accion) => void;
   onSugerencia: (t: string) => void;
+  /** Panel «Pregúntale a Ritmo»: sin avatar, tarjeta translúcida y sugerencias fuera de la burbuja. */
+  panel?: boolean;
 }) {
+  const sugerencias = r.sugerencias && r.sugerencias.length > 0 && (
+    <div className={panel ? s.sugerenciasPanel : `${s.acciones} ${s.sugerenciasBot}`}>
+      {r.sugerencias.map((t) => (
+        <button key={t} type="button" className={s.sugerencia} onClick={() => onSugerencia(t)}>
+          {t}
+        </button>
+      ))}
+    </div>
+  );
   return (
-    <div className={s.bot}>
-      <span className={s.avatar} aria-hidden="true">
-        <Simbolo size={26} />
-      </span>
+    <div className={panel ? s.botPanel : s.bot}>
+      {!panel && (
+        <span className={s.avatar} aria-hidden="true">
+          <Simbolo size={26} />
+        </span>
+      )}
       <div className={s.burbuja}>
         {aviso && <span className={s.aviso}>Modo básico, sin IA. {aviso}</span>}
         <p>
@@ -57,16 +71,9 @@ export function Burbuja({
             ))}
           </div>
         )}
-        {r.sugerencias && r.sugerencias.length > 0 && (
-          <div className={`${s.acciones} ${s.sugerenciasBot}`}>
-            {r.sugerencias.map((t) => (
-              <button key={t} type="button" className={s.sugerencia} onClick={() => onSugerencia(t)}>
-                {t}
-              </button>
-            ))}
-          </div>
-        )}
+        {!panel && sugerencias}
       </div>
+      {panel && sugerencias}
     </div>
   );
 }

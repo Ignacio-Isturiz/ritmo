@@ -1,15 +1,15 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { Bars } from '../../charts/Bars';
 import { EJE_24H, Leyenda, LineChart } from '../../charts/LineChart';
-import { useAncho } from '../../charts/useAncho';
+import { useCaja } from '../../charts/useAncho';
 import { BANDAS, CONCEPTOS, CONFIANZA, SENALES } from '../../domain/catalogo';
 import { capital, mesAnio, num, pesos } from '../../domain/formato';
 import { entradaDelHogar, simularCliente } from '../../domain/simuladorCliente';
 import type { Banda, HogarCliente } from '../../domain/types';
-import { Ticks } from '../../ui';
+import { cx, Ticks } from '../../ui';
 import { Logo } from '../../ui/Logo';
 import { mesesHastaReferencia } from '../hogar/consumo';
-import { textosSubindices, valorSub } from '../ice/textos';
+import { colorSub, textosSubindices, valorSub } from '../ice/textos';
 import { cifraPaso } from '../plan/Paso';
 import { lineasOrdenadas, mesRecibo } from '../recibo/recibo';
 import s from './hoja.module.css';
@@ -91,8 +91,17 @@ function NotaHoja({ ice, similares, banda }: { ice: number; similares: number; b
   );
 }
 
-/** Informe del cliente: 3 páginas (nota y consumo, pistas y recibo, plan y simulación). */
-export function paginasInformeCliente(h: HogarCliente): { titulo: string; nodo: ReactNode }[] {
+/** Ancho al que se arma la hoja en la vista previa: más angosta que la carta para que se lea en pantalla. */
+const ANCHO_PREVIA = 440;
+
+/**
+ * Informe del cliente: 3 páginas (nota y consumo, pistas y recibo, plan y simulación).
+ * `previa`: hojas angostas de la vista previa en pantalla (gráficas más bajas, sin leyenda).
+ */
+export function paginasInformeCliente(
+  h: HogarCliente,
+  previa = false,
+): { titulo: string; nodo: ReactNode }[] {
   const ref = h.mesReferencia;
   const subs = textosSubindices(h);
   const meses = mesesHastaReferencia(h);
@@ -125,7 +134,7 @@ export function paginasInformeCliente(h: HogarCliente): { titulo: string; nodo: 
               <li key={x.clave}>
                 <span>{x.nombre}</span>
                 <span style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-                  <Ticks valor={x.valor ?? 0} />
+                  <Ticks valor={x.valor ?? 0} color={colorSub(x.valor)} />
                   <strong style={{ width: 28, textAlign: 'right' }}>{valorSub(x.valor)}</strong>
                 </span>
               </li>
@@ -133,8 +142,8 @@ export function paginasInformeCliente(h: HogarCliente): { titulo: string; nodo: 
           </ul>
           <span className={s.seccion}>Cuándo usas la energía</span>
           <LineChart
-            anchoFijo={640}
-            alto={180}
+            anchoFijo={previa ? ANCHO_PREVIA - 44 : 640}
+            alto={previa ? 64 : 180}
             eje={EJE_24H}
             series={[
               { id: 's', valores: h.similares.perfil24, color: '#5B615C', discontinua: true, grosor: 2 },
@@ -142,12 +151,14 @@ export function paginasInformeCliente(h: HogarCliente): { titulo: string; nodo: 
             ]}
             descripcion="Consumo por hora de tu hogar frente a hogares similares."
           />
-          <Leyenda
-            items={[
-              { texto: 'Tú', color: '#007934' },
-              { texto: 'Hogares similares', color: '#5B615C', tipo: 'discontinua' },
-            ]}
-          />
+          {!previa && (
+            <Leyenda
+              items={[
+                { texto: 'Tú', color: '#007934' },
+                { texto: 'Hogares similares', color: '#5B615C', tipo: 'discontinua' },
+              ]}
+            />
+          )}
         </Hoja>
       ),
     },
@@ -157,9 +168,9 @@ export function paginasInformeCliente(h: HogarCliente): { titulo: string; nodo: 
         <Hoja derecha={`Hogar ${h.id}`} pagina={2} total={3} titulo="Pistas y recibo">
           <span className={s.seccion}>Mes a mes</span>
           <Bars
-            alto={140}
+            alto={previa ? 96 : 140}
             valores={meses.map((m) => m.kwh)}
-            colores={() => '#3E6E53'}
+            colores={(i) => (i === meses.length - 1 ? '#7AD400' : '#3E6E53')}
             separacion={6}
             descripcion="Consumo mes a mes."
           />
@@ -264,13 +275,22 @@ export function paginasInformeCliente(h: HogarCliente): { titulo: string; nodo: 
 }
 
 /** Hoja a escala para la vista previa en pantalla. */
+
+/**
+ * Miniatura de una hoja: se arma a 440 px de ancho y al alto de su tarjeta (el pie queda abajo), y se
+ * escala al ancho de la tarjeta. El PDF y el visor grande usan la hoja carta de 720 px.
+ */
 export function HojaPrevia({ children, etiqueta }: { children: ReactNode; etiqueta: string }) {
-  const [ref, ancho] = useAncho<HTMLDivElement>(240);
-  const k = ancho / 720;
+  const [ref, { w, h }] = useCaja<HTMLDivElement>({ w: 240, h: 400 });
+  const k = w / ANCHO_PREVIA;
+  const estilo = {
+    '--ancho-hoja': `${ANCHO_PREVIA}px`,
+    '--alto-hoja': `${Math.floor(h / k)}px`,
+  } as CSSProperties;
   return (
     <figure className={s.marco} style={{ margin: 0 }}>
-      <div ref={ref} className={s.recorte} style={{ height: 930 * k }} aria-hidden="true">
-        <div className={s.escala} style={{ transform: `scale(${k})` }}>
+      <div ref={ref} className={s.recorte} aria-hidden="true">
+        <div className={cx(s.escala, s.escalaPrevia)} style={{ ...estilo, transform: `scale(${k})` }}>
           {children}
         </div>
       </div>

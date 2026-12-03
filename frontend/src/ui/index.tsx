@@ -286,11 +286,14 @@ export function Cifra({
   mediana,
   grandeEnMovil,
   className,
+  textoPrefijo,
 }: {
   valor: number;
   formato: (x: number) => string;
   unidad?: ReactNode;
   prefijo?: ReactNode;
+  /** Lo que dice el prefijo cuando es un elemento (p. ej. un «$» pequeño): lo leen los lectores de pantalla. */
+  textoPrefijo?: string;
   color?: string;
   /** Color de la unidad (por defecto, gris; blanco en tarjeta oscura). */
   colorUnidad?: string;
@@ -336,7 +339,7 @@ export function Cifra({
       className={cx(s.cifra, mediana && s.cifraMed, grandeEnMovil && s.cifraGrande, className)}
     >
       <span className="sr-only">
-        {typeof prefijo === 'string' ? prefijo : ''}
+        {typeof prefijo === 'string' ? prefijo : (textoPrefijo ?? '')}
         {final} {typeof unidad === 'string' ? unidad : ''}
       </span>
       <span ref={numero} className={s.cifraNum} style={{ color }} aria-hidden="true">

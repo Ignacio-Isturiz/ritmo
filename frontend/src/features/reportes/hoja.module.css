@@ -95,29 +95,44 @@
 
 /* Vista previa en pantalla: hojas reducidas */
 .previa {
-  background: #e7ebe1;
-  border-radius: var(--r-surface);
-  padding: 20px;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 20px;
+  gap: var(--gap);
+  min-height: 560px;
 }
 .marco {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   align-items: center;
   min-width: 0;
+  min-height: 0;
 }
 .recorte {
   width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow: hidden;
-  border-radius: var(--r-inner);
-  box-shadow: 0 8px 24px rgba(14, 42, 28, 0.12);
+  border-radius: var(--r-surface);
+  box-shadow: var(--shadow-card, 0 1px 2px rgba(14, 42, 28, 0.06));
   background: var(--white);
 }
 .escala {
   transform-origin: top left;
+}
+/* Hoja de la vista previa: más angosta y al alto de la tarjeta */
+.escalaPrevia {
+  width: var(--ancho-hoja);
+}
+.escalaPrevia .filas li {
+  padding: 5px 0;
+}
+.escalaPrevia .hoja {
+  width: var(--ancho-hoja);
+  min-height: var(--alto-hoja);
+  padding: 20px 22px 18px;
+  gap: 10px;
 }
 
 /* Nota ICE en la hoja */
@@ -217,6 +232,7 @@
 /* Miniaturas que abren el visor */
 .miniatura {
   all: unset;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -300,4 +316,23 @@
 }
 .visorPuntos button[aria-current='true'] {
   background: var(--green);
+}
+
+/* Mi informe: la cabecera y las tres miniaturas llenan la ventana */
+.pantallaInforme {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.pantallaInforme > * {
+  flex: none;
+}
+@media (min-width: 1024px) and (min-height: 720px) {
+  .pantallaInforme {
+    height: calc(100vh - 140px);
+  }
+  .pantallaInforme > .previa {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
 }
