@@ -431,3 +431,37 @@
   padding: 4px 10px;
   font-weight: 600;
 }
+
+/* Panel «Pregúntale a Ritmo»: respuesta en tarjeta translúcida, fuente en cítrico y sugerencias debajo */
+.botPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.botPanel .burbuja {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  gap: 8px;
+}
+.botPanel .burbuja p {
+  margin: 0;
+}
+.botPanel .cifra {
+  color: var(--white);
+  font-weight: 800;
+}
+.botPanel .fuente {
+  background: none;
+  padding: 0;
+  color: var(--lime);
+}
+.sugerenciasPanel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.sugerenciasPanel .sugerencia {
+  min-height: 40px;
+  text-align: left;
+}
