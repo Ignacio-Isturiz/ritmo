@@ -36,7 +36,8 @@ export interface ResultadoSimuladorCliente {
   acumulado: number[];
 }
 
-export const ATAJOS_CUMPLIMIENTO = [0, 0.25, 0.5, 0.75, 1];
+/** Atajos del simulador; 60 % es el valor con que abre. */
+export const ATAJOS_CUMPLIMIENTO = [0, 0.25, 0.5, 0.6, 0.75, 1];
 
 export function simularCliente(e: EntradaSimuladorCliente, cumplimiento: number): ResultadoSimuladorCliente {
   const c = Math.min(1, Math.max(0, cumplimiento));

@@ -265,7 +265,56 @@
 
 /* Simulador */
 .simIzq {
-  gap: 14px;
+  gap: 16px;
+}
+.simCabeza {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.simCabeza h2,
+.simCabeza p {
+  margin: 0;
+}
+/* Cifra, barra y atajos: al centro del espacio libre */
+.simControles {
+  margin-block: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.atajos button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-inline: 4px;
+}
+.ahorraCifras {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.signoPeso {
+  font-size: var(--fs-24);
+  vertical-align: top;
+  line-height: 1;
+  margin-right: 4px;
+}
+.simDer {
+  gap: 12px;
+}
+/* Como en el diseño: el texto del aviso deja libre la esquina del botón de chat */
+@media (min-width: 1280px) {
+  .simAviso > * {
+    padding-right: 84px;
+  }
+}
+.simBarras {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
 .ahorraBox {
   margin-top: auto;
@@ -277,7 +326,7 @@
 }
 .comparar {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: center;
 }
 .comparar > * > * {
@@ -285,9 +334,10 @@
   border-bottom: 1px solid var(--line);
 }
 .cab {
+  white-space: nowrap;
   border-bottom: 0 !important;
   border-radius: var(--r-control);
-  padding: 10px 16px !important;
+  padding: 10px 12px !important;
   margin: 0 4px;
   font-family: var(--font-display);
   font-weight: 800;
