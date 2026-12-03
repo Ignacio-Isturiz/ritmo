@@ -3,14 +3,14 @@ import { Pagina } from '../../app/Pagina';
 import { useCliente } from '../../app/RoleProvider';
 import { RUTAS } from '../../config/routes';
 import { TABS } from '../../config/tabs';
-import { enFrase, USOS } from '../../domain/catalogo';
-import { mesAnio, num, pct, pesos } from '../../domain/formato';
+import { enFrase, USOS, USOS_CORTO } from '../../domain/catalogo';
+import { capital, mesAnio, num, pct, pesos } from '../../domain/formato';
 import { focos } from '../../domain/nino';
-import type { HogarCliente } from '../../domain/types';
+import type { CategoriaUso, HogarCliente } from '../../domain/types';
 import { PasoCard, PasoFila } from '../../features/plan/Paso';
 import s from '../../features/plan/plan.module.css';
 import { useServicio } from '../../services/useServicio';
-import { ButtonLink, Card, Cifra, cx, EmptyState, Icon, TabsRutas } from '../../ui';
+import { ButtonLink, Card, Cifra, cx, EmptyState, Icon, IconTile, TabsRutas } from '../../ui';
 import g from '../pages.module.css';
 
 /** Estado «Sin productos recomendados»: tono positivo. */
@@ -26,46 +26,65 @@ function SinPlan() {
   );
 }
 
-/** El Niño para una sola casa: cuánto subiría el recibo, en qué se va la energía y por dónde empezar. */
+/**
+ * «Reduce un 10 % nevera y aparatos en espera» → qué («Nevera y en espera») y cuánto («Reduce un 10 %»).
+ * Si el título no tiene esa forma, va entero.
+ */
+function partirPaso(titulo: string): { que: string; cuanto: string | null } {
+  const m = /^(.*?\d+(?:,\d+)? ?%)\s+(.+)$/.exec(titulo);
+  if (!m) return { que: titulo, cuanto: null };
+  const uso = (Object.keys(USOS) as CategoriaUso[]).find((c) => USOS[c].nombre.toLowerCase() === m[2]);
+  return { que: uso ? USOS_CORTO[uso] : capital(m[2]), cuanto: m[1] };
+}
+
+/** El Niño para una sola casa: cuánto subiría el recibo, con el plan, y por dónde empezar. */
 function Nino({ h, alza }: { h: HogarCliente; alza: number }) {
   const { alzaSinPlan, alzaConPlan } = h.nino;
+  const primero = h.plan[0] ? partirPaso(h.plan[0].titulo) : null;
   return (
-    <Card aria-labelledby="nino">
-      <div className={s.aporte}>
-        <div className={s.aporteTexto}>
-          <span className={s.icono}>
-            <Icon name="nino" />
-          </span>
-          <div className={g.texto2}>
-            <h2 id="nino" className="strong">
-              Si la energía sube {pct(alza)} por El Niño
-            </h2>
-            <span>
-              Tu recibo subiría cerca de <strong>{pesos(alzaSinPlan)}</strong> al mes.{' '}
-              {alzaConPlan <= 0 ? (
-                <>
-                  Si cumples tu plan, <strong>pagarías igual o menos que hoy</strong>.
-                </>
-              ) : (
-                <>
-                  Si cumples tu plan, subiría solo <strong>{pesos(alzaConPlan)}</strong>.
-                </>
-              )}
-            </span>
-            <span className="muted">
-              Donde más se te va (estimación):{' '}
-              {focos(h.usos)
-                .map((u) => `${enFrase(USOS[u.categoria].nombre)} ${pct(u.fraccion)}`)
-                .join(' y ')}
-              .
-            </span>
-            <span>
-              Empieza por: <strong>{enFrase(h.plan[0]?.titulo ?? '')}</strong>
-            </span>
-          </div>
+    <Card aria-labelledby="nino" className={s.nino}>
+      <div className={s.ninoTitulo}>
+        <IconTile name="impacto" />
+        <div className={g.texto2}>
+          <h2 id="nino" className="t-24">
+            El Niño: energía {pct(alza).replace(' ', '\u00A0')} más cara
+          </h2>
+          <span className="muted">Es una estimación, no una promesa.</span>
         </div>
-        <span className="muted">Es una estimación, no una promesa. RITMO no vende ni contrata.</span>
       </div>
+      <div className={s.ninoDato}>
+        <span className="muted">Tu recibo subiría</span>
+        <strong className={s.ninoNaranja}>+ {pesos(alzaSinPlan)}</strong>
+        <span className="muted">al mes, si sigues igual</span>
+      </div>
+      <div className={s.ninoDato}>
+        <span className="muted">Con tu plan</span>
+        {alzaConPlan <= 0 ? (
+          <>
+            <strong className={s.ninoVerde}>Igual o menos</strong>
+            <span className="muted">que hoy</span>
+          </>
+        ) : (
+          <>
+            <strong className={s.ninoVerde}>+ {pesos(alzaConPlan)}</strong>
+            <span className="muted">al mes</span>
+          </>
+        )}
+      </div>
+      {primero && (
+        <div className={s.ninoDato}>
+          <span className="muted">Empieza por</span>
+          <strong className={s.ninoNombre}>{primero.que}</strong>
+          {primero.cuanto && <span className="muted">{primero.cuanto}</span>}
+        </div>
+      )}
+      <p className="sr-only">
+        Donde más se te va (estimación):{' '}
+        {focos(h.usos)
+          .map((u) => `${enFrase(USOS[u.categoria].nombre)} ${pct(u.fraccion)}`)
+          .join(' y ')}
+        . RITMO no vende ni contrata.
+      </p>
     </Card>
   );
 }
@@ -73,7 +92,7 @@ function Nino({ h, alza }: { h: HogarCliente; alza: number }) {
 function Contenido({ h, alza }: { h: HogarCliente; alza: number }) {
   if (!h.plan.length) return <SinPlan />;
   return (
-    <>
+    <div className={s.pantallaPlan}>
       <Card tono="oscura" data-guia="ahorro-plan">
         <div className={s.hero}>
           <div className={g.pila} style={{ gap: 8 }}>
@@ -82,14 +101,19 @@ function Contenido({ h, alza }: { h: HogarCliente; alza: number }) {
               <span className="solo-movil">Si cumples todo, al mes</span>
             </span>
             <div className={s.heroCifras}>
+              <span className="sr-only">Aproximadamente</span>
               <Cifra
                 valor={h.ahorro.kwhMes}
                 formato={(x) => num(x, 1)}
-                prefijo="≈ "
+                prefijo={
+                  <span className={s.aprox} aria-hidden="true">
+                    ≈{' '}
+                  </span>
+                }
                 unidad="kWh"
                 color="var(--lime)"
               />
-              <span className="t-24">≈ {pesos(h.ahorro.pesosMes)}</span>
+              <span className={cx('t-24', s.heroPesos)}>≈ {pesos(h.ahorro.pesosMes)}</span>
               <span className={cx('solo-movil', g.claro)}>· estimación</span>
             </div>
             <span className={cx(s.tarifa, 'solo-pc')}>
@@ -100,7 +124,7 @@ function Contenido({ h, alza }: { h: HogarCliente; alza: number }) {
             <ButtonLink to={RUTAS.cliente.simulador} variante="lime">
               Simular cuánto cumplo
             </ButtonLink>
-            <ButtonLink to={RUTAS.cliente.informe} variante="ghostDark">
+            <ButtonLink to={RUTAS.cliente.informe} variante="ghostDark" icono="informe">
               Descargar informe
             </ButtonLink>
           </div>
@@ -129,10 +153,9 @@ function Contenido({ h, alza }: { h: HogarCliente; alza: number }) {
       </div>
 
       <Nino h={h} alza={alza} />
-    </>
+    </div>
   );
 }
-
 export default function Plan() {
   const cliente = useCliente();
   const r = useServicio(() => Promise.all([cliente.hogar(), cliente.contexto()]), [cliente]);
@@ -141,8 +164,18 @@ export default function Plan() {
       ? `Hogar ${r.datos[0].id} · datos del reto hasta ${mesAnio(r.datos[0].mesReferencia.mes)}`
       : undefined;
   return (
-    <Pagina titulo="Mi plan" subtitulo={sub}>
-      <TabsRutas label="Mi plan" items={TABS.plan} />
+    <Pagina
+      titulo="Mi plan"
+      subtitulo={sub}
+      accion={
+        <div className="solo-pc">
+          <TabsRutas label="Mi plan" items={TABS.plan} />
+        </div>
+      }
+    >
+      <div className="solo-movil">
+        <TabsRutas label="Mi plan" items={TABS.plan} />
+      </div>
       <ConDatos r={r}>{([h, c]) => <Contenido h={h} alza={c.alza} />}</ConDatos>
     </Pagina>
   );

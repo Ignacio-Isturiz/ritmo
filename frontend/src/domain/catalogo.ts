@@ -124,3 +124,12 @@ export const USOS: Record<CategoriaUso, { nombre: string; color: string }> = {
   noche: { nombre: 'Iluminación y TV', color: '#D5A000' },
   sin_identificar: { nombre: 'Otros equipos', color: '#C9CEC7' },
 };
+
+/** Nombres cortos para tarjetas estrechas (cliente). */
+export const USOS_CORTO: Record<CategoriaUso, string> = {
+  base: 'Nevera y en espera',
+  potentes: 'Ducha y potentes',
+  motores: 'Lavadora y motores',
+  noche: 'Iluminación y TV',
+  sin_identificar: 'Otros equipos',
+};

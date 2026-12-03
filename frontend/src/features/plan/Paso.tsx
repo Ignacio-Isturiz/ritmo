@@ -62,14 +62,14 @@ export function PasoCard({ p, vista = 'cliente' }: { p: PasoPlan; vista?: 'clien
         {!c && !epm && (
           <span className="muted">El notebook no estima un ahorro en kWh para este producto.</span>
         )}
-        {nota && <span className="muted">{nota}</span>}
       </div>
-      <div className={s.parte}>
+      <div className={s.detalle}>
+        {nota && <span className="muted">{nota}</span>}
         {conParte && (
-          <>
+          <span className={s.parte}>
             <Ticks valor={(p.parte ?? 0) * 100} color="var(--green)" label={parteTexto} />
             <span className="strong">{parteTexto}</span>
-          </>
+          </span>
         )}
       </div>
       <div className={s.porque}>

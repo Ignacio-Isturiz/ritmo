@@ -1,6 +1,6 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { useGlobo } from '../../charts/Globo';
-import { USOS } from '../../domain/catalogo';
+import { USOS, USOS_CORTO } from '../../domain/catalogo';
 import { num, pct, pesos } from '../../domain/formato';
 import type { CategoriaUso, HogarDatos, Uso } from '../../domain/types';
 import { Card, cx, IconTile } from '../../ui';
@@ -24,15 +24,6 @@ export function cuadritos(usos: Pick<Uso, 'categoria' | 'fraccion'>[]): Categori
     });
   return base.flatMap((b) => Array.from({ length: b.n }, () => b.u.categoria));
 }
-
-/** Nombres cortos para tarjetas estrechas (cliente). */
-const CORTO: Record<CategoriaUso, string> = {
-  base: 'Nevera y en espera',
-  potentes: 'Ducha y potentes',
-  motores: 'Lavadora y motores',
-  noche: 'Iluminación y TV',
-  sin_identificar: 'Otros equipos',
-};
 
 /**
  * En qué se va la energía de un hogar: reparto estimado por categoría de uso (NILM), dibujado como
@@ -65,7 +56,7 @@ export function UsosCard({
   const orden = [...h.usos].sort((a, b) => b.fraccion - a.fraccion);
   const mayor = orden[0];
   const celdas = cuadritos(orden);
-  const nombre = (c: CategoriaUso) => (nombresCortos ? CORTO[c] : USOS[c].nombre);
+  const nombre = (c: CategoriaUso) => (nombresCortos ? USOS_CORTO[c] : USOS[c].nombre);
   /** Cuadritos de cada uso: la frase y el globo dicen lo mismo que se ve en el mosaico. */
   const deCada100 = (cat: CategoriaUso) => celdas.filter((c) => c === cat).length;
 
@@ -101,7 +92,8 @@ export function UsosCard({
             <p className={s.frase}>
               {nombresCortos ? (
                 <>
-                  De cada 100 kWh, {deCada100(mayor.categoria)} van a {CORTO[mayor.categoria].toLowerCase()}
+                  De cada 100 kWh, {deCada100(mayor.categoria)} van a{' '}
+                  {USOS_CORTO[mayor.categoria].toLowerCase()}
                 </>
               ) : (
                 <>
