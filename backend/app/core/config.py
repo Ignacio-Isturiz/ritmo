@@ -26,8 +26,10 @@ class Settings(BaseSettings):
     models_dir: Path = RAIZ_PROYECTO / "models"
     anthropic_api_key: SecretStr = Field(default=SecretStr(""), validation_alias="ANTHROPIC_API_KEY")
     chat_model: str = "claude-opus-5-5"
-    chat_effort: str = "medium"
-    chat_max_vueltas: int = 10
+    # Chat de ayuda: «low» responde rápido y con menos tokens; el bucle se corta en pocas vueltas.
+    chat_effort: str = "low"
+    chat_max_tokens: int = 8000
+    chat_max_vueltas: int = 6
 
 
 @lru_cache

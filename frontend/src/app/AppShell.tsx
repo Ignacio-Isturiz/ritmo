@@ -6,6 +6,8 @@ import { epmService } from '../services/epmService';
 import { useServicio } from '../services/useServicio';
 import { cx, Icon } from '../ui';
 import { Logo } from '../ui/Logo';
+import { Asistente } from '../features/guia/Asistente';
+import { GuiaProvider } from '../features/guia/GuiaProvider';
 import { useRol } from './RoleProvider';
 import { SelectorHogar } from './SelectorHogar';
 import s from './shell.module.css';
@@ -114,12 +116,15 @@ export function BottomNav() {
 
 export function AppShell() {
   return (
-    <div className={s.shell}>
-      <Sidebar />
-      <main className={s.main} id="contenido">
-        <Outlet />
-      </main>
-      <BottomNav />
-    </div>
+    <GuiaProvider>
+      <div className={s.shell}>
+        <Sidebar />
+        <main className={s.main} id="contenido">
+          <Outlet />
+        </main>
+        <BottomNav />
+      </div>
+      <Asistente />
+    </GuiaProvider>
   );
 }

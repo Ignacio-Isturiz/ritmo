@@ -31,7 +31,16 @@ export interface BloqueInforme {
   secciones: SeccionInforme[];
 }
 
-export type Bloque = BloqueGrafica | BloqueIlustracion | BloqueInforme | { tipo: 'fuente'; texto: string };
+/** Botón «Llévame allá»: abre una pantalla de la app y resalta la tarjeta (ver `guia/vistas.ts`). */
+export interface BloqueVista {
+  tipo: 'vista';
+  vista: string;
+  hogar: string | null;
+  motivo: string;
+}
+
+export type Bloque =
+  BloqueGrafica | BloqueIlustracion | BloqueInforme | BloqueVista | { tipo: 'fuente'; texto: string };
 
 export type Evento =
   | { evento: 'texto'; delta: string }
@@ -66,6 +75,7 @@ const HACIENDO: Record<string, string> = {
   simular_nino: 'Simulando El Niño',
   simular_mi_plan: 'Simulando tu plan',
   leer_documento: 'Leyendo el análisis',
+  llevar_a_vista: 'Buscando la pantalla',
 };
 
 function conTexto(r: RespuestaIA, delta: string): RespuestaIA {
@@ -110,6 +120,7 @@ export function resumenParaHistorial(r: RespuestaIA): string {
       if (p.tipo === 'texto') return p.texto;
       if (p.tipo === 'grafica') return `(Mostré la gráfica «${p.titulo}».)`;
       if (p.tipo === 'informe') return `(Creé el informe «${p.titulo}».)`;
+      if (p.tipo === 'vista') return `(Ofrecí llevarte a la pantalla ${p.vista}.)`;
       return `(Mostré una ilustración: ${p.pie})`;
     })
     .join('\n')

@@ -44,7 +44,6 @@ export const NAV: Record<Rol, NavRol> = {
     mas: [
       { id: 'nota', label: 'Mi nota', to: RUTAS.cliente.nota, icon: 'nota' },
       { id: 'informe', label: 'Mi informe', to: RUTAS.cliente.informe, icon: 'informe' },
-      { id: 'chat', label: 'Pregúntale a Ritmo', to: RUTAS.cliente.chat, icon: 'chat' },
     ],
     rutaMas: RUTAS.cliente.mas,
     inicio: RUTAS.cliente.inicio,
@@ -68,7 +67,6 @@ export const NAV: Record<Rol, NavRol> = {
     mas: [
       { id: 'analisis', label: 'Análisis', to: RUTAS.epm.analisis, icon: 'analisis' },
       { id: 'reportes', label: 'Reportes', to: RUTAS.epm.reportes, icon: 'reportes' },
-      { id: 'chat', label: 'Pregúntale a Ritmo', to: RUTAS.epm.chat, icon: 'chat' },
     ],
     rutaMas: RUTAS.epm.mas,
     inicio: RUTAS.epm.panel,
@@ -82,10 +80,8 @@ export const NAV: Record<Rol, NavRol> = {
 export const DESCRIPCION_MAS: Record<string, string> = {
   'cliente:nota': 'Qué sube o baja tu nota',
   'cliente:informe': 'PDF de 3 páginas',
-  'cliente:chat': 'Respuestas sobre tu hogar',
   'epm:analisis': 'Patrones, relaciones, datos y método',
   'epm:reportes': 'Tabla ICE, fichas, El Niño',
-  'epm:chat': 'Rankings, diagnósticos y reportes',
 };
 
 /**

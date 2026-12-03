@@ -33,7 +33,7 @@ function Contenido({ s }: { s: Sistema }) {
   const limpio = s.duplicados === 0 && s.negativos === 0;
   return (
     <div className={cx(g.grid, g.alto, p.filasDatos)}>
-      <Card className={cx(g.c3, g.m1)}>
+      <Card className={cx(g.c3, g.m1)} data-guia="datos-cifras">
         <Stat
           label={
             <>

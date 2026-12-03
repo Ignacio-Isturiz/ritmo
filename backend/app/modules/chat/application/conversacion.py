@@ -21,6 +21,11 @@ def _sin_intento_rechazado(contenido: list) -> list:
     return [b for i, b in enumerate(contenido) if i >= cortes[-1] or b.type not in fuera]
 
 
+# Si el modelo termina solo con herramientas, la persona no recibe explicación: se le pide una vez más.
+PIDE_TEXTO = ("(Nota del sistema: la persona aún no ve ninguna explicación tuya. Escribe ahora tu respuesta "
+              "en texto, corta y sencilla, con lo que ya consultaste. No uses más herramientas.)")
+
+
 def _error(texto: str) -> dict:
     return {"evento": "error", "mensaje": texto}
 
@@ -28,11 +33,12 @@ def _error(texto: str) -> dict:
 def conversar(cliente, caja: Caja, historial: list[dict], settings: Settings) -> Iterator[dict]:
     mensajes = list(historial)
     instrucciones = sistema(caja.rol, caja.base.esquema(), caja.hogar)
+    hubo_texto = pedido = False
     try:
         for _ in range(settings.chat_max_vueltas):
             with cliente.beta.messages.stream(
                 model=settings.chat_model,
-                max_tokens=32000,
+                max_tokens=settings.chat_max_tokens,
                 system=instrucciones,
                 tools=caja.definiciones(),
                 messages=mensajes,
@@ -43,8 +49,13 @@ def conversar(cliente, caja: Caja, historial: list[dict], settings: Settings) ->
             ) as flujo:
                 for e in flujo:
                     if e.type == "text":
+                        hubo_texto = hubo_texto or bool(e.text.strip())
                         yield {"evento": "texto", "delta": e.text}
                 respuesta = flujo.get_final_message()
+            u = getattr(respuesta, "usage", None)
+            if u is not None:
+                log.info("chat: entrada %s (caché %s), salida %s",
+                         u.input_tokens, u.cache_read_input_tokens, u.output_tokens)
 
             if respuesta.stop_reason == "refusal":
                 yield _error("No puedo responder esa solicitud.")
@@ -56,6 +67,10 @@ def conversar(cliente, caja: Caja, historial: list[dict], settings: Settings) ->
             mensajes.append({"role": "assistant", "content": contenido})
             llamadas = [b for b in contenido if b.type == "tool_use"]
             if respuesta.stop_reason != "tool_use" or not llamadas:
+                if not hubo_texto and not pedido:
+                    pedido = True
+                    mensajes.append({"role": "user", "content": PIDE_TEXTO})
+                    continue
                 yield {"evento": "fin"}
                 return
             resultados = []

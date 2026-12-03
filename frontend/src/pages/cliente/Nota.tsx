@@ -29,7 +29,7 @@ export default function Nota() {
           const subs = textosSubindices(h);
           return (
             <div className={cx(g.grid, g.alto)}>
-              <Card className={cx(g.c4, g.llenar)}>
+              <Card className={cx(g.c4, g.llenar)} data-guia="nota">
                 <NotaResumen ice={h.ice} banda={h.banda} similares={h.iceSimilares} />
                 <p className="solo-movil muted">
                   {BANDAS[h.banda].nombre} · Hogares similares: {h.iceSimilares}

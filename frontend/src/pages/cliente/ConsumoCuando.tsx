@@ -32,7 +32,7 @@ function Contenido({ h, ritmos }: { h: HogarCliente; ritmos: Sistema['ritmos'] }
   );
   return (
     <div className={g.grid}>
-      <Card className={cx(g.c3, g.m1, 'solo-pc')}>
+      <Card className={cx(g.c3, g.m1, 'solo-pc')} data-guia="consumo-cifras">
         <Stat label={capital(mesAnio(ref.mes))} nota={frenteAlMesAnterior(h)}>
           <Cifra valor={ref.kwh} formato={(x) => num(x)} unidad="kWh" />
         </Stat>
@@ -42,7 +42,7 @@ function Contenido({ h, ritmos }: { h: HogarCliente; ritmos: Sistema['ritmos'] }
           <Cifra valor={promedioDiaMes(h)} formato={(x) => num(x, 1)} unidad="kWh" />
         </Stat>
       </Card>
-      <Card className={cx(g.c3, 'solo-pc')}>
+      <Card className={cx(g.c3, 'solo-pc')} data-guia="similares">
         <Stat label="Frente a similares" nota={`${h.similares.n} hogares anónimos con tu ritmo`}>
           <Cifra
             valor={dif * 100}

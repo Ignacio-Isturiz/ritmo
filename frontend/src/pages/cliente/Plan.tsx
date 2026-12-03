@@ -74,7 +74,7 @@ function Contenido({ h, alza }: { h: HogarCliente; alza: number }) {
   if (!h.plan.length) return <SinPlan />;
   return (
     <>
-      <Card tono="oscura">
+      <Card tono="oscura" data-guia="ahorro-plan">
         <div className={s.hero}>
           <div className={g.pila} style={{ gap: 8 }}>
             <span className={g.claro}>
@@ -107,12 +107,12 @@ function Contenido({ h, alza }: { h: HogarCliente; alza: number }) {
         </div>
       </Card>
 
-      <div className={cx(s.pasos, 'solo-pc')}>
+      <div className={cx(s.pasos, 'solo-pc')} data-guia="pasos-plan">
         {h.plan.map((p) => (
           <PasoCard key={p.orden} p={p} />
         ))}
       </div>
-      <Card className="solo-movil">
+      <Card className="solo-movil" data-guia="pasos-plan">
         <ul className={s.filas}>
           {h.plan.map((p) => (
             <PasoFila key={p.orden} p={p} />

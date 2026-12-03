@@ -62,7 +62,7 @@ function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Siste
 
   return (
     <div className={p.panel}>
-      <div className={p.kpis}>
+      <div className={p.kpis} data-guia="kpis">
         <Card className={g.m1}>
           <Stat label="Hogares" nota={<span className="solo-pc">{segs} segmentos</span>}>
             <Cifra valor={hogares.length} formato={(x) => num(x)} />
@@ -100,7 +100,7 @@ function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Siste
       </div>
 
       <div className={p.cuerpo}>
-        <div className={p.barrio}>
+        <div className={p.barrio} data-guia="barrio">
           <BarrioCard
             casas={casas}
             perfilPromedio={sistema.perfilPromedio}
