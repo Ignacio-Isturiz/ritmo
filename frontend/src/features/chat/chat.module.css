@@ -381,8 +381,40 @@
   display: none;
 }
 .haciendo {
-  opacity: 0.85;
   font-weight: 600;
+}
+/* Cada letra sube, se ilumina y baja, una tras otra: se nota que está trabajando */
+.onda span {
+  display: inline-block;
+  animation: onda 1.4s ease-in-out infinite;
+}
+@keyframes onda {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.55;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+    color: var(--lime);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .onda span {
+    animation: pulso 1.6s ease-in-out infinite;
+    animation-delay: 0s !important;
+  }
+}
+@keyframes pulso {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 .fallo {
   margin: 0;

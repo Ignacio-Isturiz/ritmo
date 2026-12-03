@@ -80,6 +80,24 @@ class SimularMiPlan(_Entrada):
     alza: Alza = 0.15
 
 
+VistaEpm = Literal["panel", "alertas", "hogares", "productos", "ficha", "nino", "nino_donde", "nino_quien",
+                   "prioridades", "prioridades_rinde", "patrones_curvas", "patrones_semana", "patrones_calor",
+                   "patrones_meses", "relaciones", "relaciones_reactiva", "datos_calidad", "datos_pesos", "reportes"]
+VistaCliente = Literal["inicio", "consumo_cuando", "consumo_semana", "consumo_meses", "en_que_se_va", "nota",
+                       "plan", "plan_nino", "simulador", "recibo", "reactiva", "pagos", "informe"]
+
+
+class LlevarEpm(_Entrada):
+    vista: VistaEpm
+    hogar: str | None = Field(default=None, pattern=r"^H\d{2}$", description="Solo para la vista ficha")
+    motivo: str = Field(max_length=120, description="Qué va a ver allí, en una frase corta")
+
+
+class LlevarCliente(_Entrada):
+    vista: VistaCliente
+    motivo: str = Field(max_length=120, description="Qué va a ver allí, en una frase corta")
+
+
 class LeerDocumento(_Entrada):
     nombre: Literal["resumen", "decisiones", "calidad_datos", "fichas_clientes"]
 
@@ -90,14 +108,17 @@ COMUNES = {
     "mostrar_ilustracion": (MostrarIlustracion, "Muestra una ilustración de la app: casa, barrio o ícono de pista."),
     "crear_informe": (CrearInforme, "Arma un informe descargable (PDF o Excel) con secciones y tablas."),
 }
+LLEVAR = "Ofrece un botón «Llévame allá» que abre la pantalla de la app donde se ve la respuesta y la resalta."
 POR_ROL = {
     "epm": COMUNES | {
         "riesgo_mora": (RiesgoMora, "Modelo ML de mora de un hogar: probabilidad, explicación y «¿qué pasa si?»."),
         "simular_nino": (SimularNino, "El Niño en los 22 hogares: kWh y pesos ahorrados, dónde se ahorra, punta y casas en apuros."),
         "leer_documento": (LeerDocumento, "Lee un documento del análisis: método, límites, calidad de datos o fichas."),
+        "llevar_a_vista": (LlevarEpm, LLEVAR),
     },
     "cliente": COMUNES | {
         "simular_mi_plan": (SimularMiPlan, "Simula el ahorro del hogar del cliente si cumple parte de su plan."),
+        "llevar_a_vista": (LlevarCliente, LLEVAR),
     },
 }
 
@@ -126,7 +147,8 @@ class Caja:
         return json.dumps(resultado, ensure_ascii=False, default=str), bloques, False
 
     def _consultar_datos(self, e: ConsultarDatos):
-        return self.base.consultar(e.sql), [{"tipo": "fuente", "texto": e.fuente}]
+        # Pocas filas para el modelo: cada fila son tokens que se leen en cada vuelta.
+        return self.base.consultar(e.sql, limite=60), [{"tipo": "fuente", "texto": e.fuente}]
 
     def _mostrar_grafica(self, e: MostrarGrafica):
         r = self.base.consultar(e.sql, limite=500)
@@ -142,7 +164,7 @@ class Caja:
         bloque = {"tipo": "grafica", "grafica": e.tipo, **e.model_dump(exclude={"sql", "tipo"}),
                   "columnas": r["columnas"], "filas": r["filas"]}
         resumen = {"mostrada": True, "recortado": r["recortado"], "columnas": r["columnas"],
-                   "primeras_filas": r["filas"][:40]}
+                   "primeras_filas": r["filas"][:15]}
         return resumen, [bloque]
 
     def _mostrar_ilustracion(self, e: MostrarIlustracion):
@@ -178,6 +200,14 @@ class Caja:
     def _simular_mi_plan(self, e: SimularMiPlan):
         r = modelos.simular_mi_plan(self.fuentes, self.hogar, **e.model_dump())
         return r, [{"tipo": "fuente", "texto": "plan ante El Niño de tu hogar"}]
+
+    def _llevar_a_vista(self, e: LlevarEpm | LlevarCliente):
+        hogar = getattr(e, "hogar", None)
+        if e.vista == "ficha" and not hogar:
+            raise ValueError("La vista ficha necesita el código del hogar (H01 a H22).")
+        bloque = {"tipo": "vista", "vista": e.vista, "hogar": hogar if e.vista == "ficha" else None,
+                  "motivo": e.motivo}
+        return {"boton_mostrado": True}, [bloque]
 
     def _leer_documento(self, e: LeerDocumento):
         ruta = self.outputs_dir / f"{e.nombre}.md"

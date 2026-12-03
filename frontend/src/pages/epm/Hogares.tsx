@@ -57,7 +57,7 @@ function Contenido({ hogares }: { hogares: HogarDatos[] }) {
 
   return (
     <>
-      <div className={p.filtros} role="search" aria-label="Filtrar hogares">
+      <div className={p.filtros} data-guia="filtros" role="search" aria-label="Filtrar hogares">
         <div className={p.filtrosFila}>
           <div className={p.campoCodigo}>
             <Campo label="Código" valor={codigo} onCambio={setCodigo} placeholder="H09" inputMode="search" />

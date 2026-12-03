@@ -1,9 +1,9 @@
 import { Route, Routes } from 'react-router-dom';
-import Chat from '../pages/cliente/Chat';
 import ConsumoCuando from '../pages/cliente/ConsumoCuando';
 import ConsumoPistas from '../pages/cliente/ConsumoPistas';
 import Informe from '../pages/cliente/Informe';
 import Inicio from '../pages/cliente/Inicio';
+import AbrirChat from '../features/guia/AbrirChat';
 import Mas from '../pages/Mas';
 import Nota from '../pages/cliente/Nota';
 import Pagos from '../pages/cliente/Pagos';
@@ -32,7 +32,7 @@ export default function RutasCliente() {
           <Route path="recibo" element={<Recibo />} />
           <Route path="recibo/pagos" element={<Pagos />} />
           <Route path="informe" element={<Informe />} />
-          <Route path="chat" element={<Chat />} />
+          <Route path="chat" element={<AbrirChat />} />
           <Route path="mas" element={<Mas />} />
           <Route path="*" element={<NoEncontrada />} />
         </Route>

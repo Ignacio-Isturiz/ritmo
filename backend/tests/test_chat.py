@@ -178,3 +178,70 @@ def test_chat_conoce_los_ritmos(fuentes):
     assert bool(mio["hogares"]["cambio_ritmo"].iloc[0])
     assert len(mio["ritmos_curvas"]) == 24
     assert pd.isna(tablas_cliente(fuentes, "H15")["hogares"]["ritmo_dia"].iloc[0])
+
+
+def test_llevar_a_vista_da_un_boton_valido_por_rol(fuentes):
+    epm = caja(fuentes, "epm")
+    _, bloques, error = epm.ejecutar("llevar_a_vista", {"vista": "ficha", "hogar": "H05", "motivo": "su ficha"})
+    assert not error and bloques == [{"tipo": "vista", "vista": "ficha", "hogar": "H05", "motivo": "su ficha"}]
+    assert epm.ejecutar("llevar_a_vista", {"vista": "ficha", "motivo": "x"})[2]
+    cli = caja(fuentes, "cliente", "H11")
+    assert not cli.ejecutar("llevar_a_vista", {"vista": "reactiva", "motivo": "tu cobro"})[2]
+    # El cliente no puede abrir pantallas de EPM
+    assert cli.ejecutar("llevar_a_vista", {"vista": "prioridades", "motivo": "x"})[2]
+
+
+def test_vistas_iguales_en_backend_y_frontend():
+    """Las pantallas que acepta llevar_a_vista son las mismas que conoce el frontend (guia/vistas.ts)."""
+    import re
+    import typing
+    from pathlib import Path
+
+    from app.modules.chat.application.herramientas import VistaCliente, VistaEpm
+
+    ts = (Path(__file__).parents[2] / "frontend/src/features/guia/vistas.ts").read_text(encoding="utf-8")
+
+    def claves(nombre):
+        bloque = ts.split(f"export const {nombre} = {{")[1].split("} satisfies")[0]
+        return sorted(set(re.findall(r"^  ([a-z_]+):", bloque, re.M)))
+
+    assert claves("VISTAS_EPM") == sorted(typing.get_args(VistaEpm))
+    assert claves("VISTAS_CLIENTE") == sorted(typing.get_args(VistaCliente))
+
+
+def test_si_termina_sin_texto_se_le_pide_la_respuesta():
+    """Un turno que termina solo con herramientas no deja a la persona sin explicación."""
+    from app.modules.chat.application.conversacion import conversar
+
+    class Flujo:
+        def __init__(self, eventos, final):
+            self.eventos, self.final = eventos, final
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def __iter__(self):
+            return iter(self.eventos)
+
+        def get_final_message(self):
+            return self.final
+
+    turnos = iter([
+        Flujo([], NS(stop_reason="end_turn", content=[])),
+        Flujo([NS(type="text", text="Las alertas son avisos.")],
+              NS(stop_reason="end_turn", content=[NS(type="text", text="Las alertas son avisos.")])),
+    ])
+    pedidos = []
+
+    def stream(**kw):
+        pedidos.append(list(kw["messages"]))
+        return next(turnos)
+
+    cliente = NS(beta=NS(messages=NS(stream=stream)))
+    caja = NS(rol="epm", hogar=None, base=NS(esquema=lambda: ""), definiciones=lambda: [])
+    eventos = list(conversar(cliente, caja, [{"role": "user", "content": "¿Qué son las alertas?"}], AJUSTES))
+    assert [e["evento"] for e in eventos] == ["texto", "fin"]
+    assert "Escribe ahora tu respuesta" in pedidos[1][-1]["content"]

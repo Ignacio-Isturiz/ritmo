@@ -28,7 +28,7 @@ export default function ConsumoPistas() {
       <TabsRutas label="Consumo" items={TABS.consumo} />
       <ConDatos r={r}>
         {(h) => (
-          <div className={g.grid}>
+          <div className={g.grid} data-guia="pistas">
             {h.pistas.map((p) => (
               <div key={p.senal} className={g.c4} style={{ display: 'flex', flexDirection: 'column' }}>
                 <PistaCard p={p} perfil24={h.perfil24} />

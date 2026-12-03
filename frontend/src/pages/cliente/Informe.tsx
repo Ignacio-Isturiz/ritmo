@@ -29,7 +29,7 @@ function Contenido({ h }: { h: HogarCliente }) {
   ];
   return (
     <>
-      <Card className="solo-pc">
+      <Card className="solo-pc" data-guia="informe">
         <div className={g.entre}>
           <div className={g.paso}>
             <Icon name="informe" />
@@ -53,7 +53,7 @@ function Contenido({ h }: { h: HogarCliente }) {
         ))}
       </div>
 
-      <Card className="solo-movil">
+      <Card className="solo-movil" data-guia="informe">
         <span className="muted">PDF · 3 páginas</span>
         <h2>Informe del hogar {h.id}</h2>
         <span className="muted">{capital(mes)} · no es una factura oficial</span>
