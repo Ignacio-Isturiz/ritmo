@@ -8,16 +8,25 @@ import { Card, Confianza, cx, SinEvidencia } from '../../ui';
 import { Glyph } from '../../ui/Glyph';
 import s from './nilm.module.css';
 
-/** Cabecera de una pista: glifo (la forma es la señal), nombre y confianza en marcas + texto. */
-export function PistaCabeza({ p }: { p: Pista }) {
+/**
+ * Cabecera de una pista: glifo (la forma es la señal), nombre y confianza en marcas + texto.
+ * `neutra` (pantalla del cliente): glifo en tinta sobre gris; la confianza «Sin evidencia» va apagada.
+ */
+export function PistaCabeza({ p, neutra }: { p: Pista; neutra?: boolean }) {
   const sen = SENALES[p.senal];
   const conf = CONFIANZA[p.confianza];
+  const sin = sinEvidencia(p.confianza);
+  const glifo = neutra ? '#0E2A1C' : sen.color;
   return (
     <div className={s.cabeza}>
-      <Glyph name={sen.glifo} color={sinEvidencia(p.confianza) ? '#5B615C' : sen.color} />
+      <Glyph name={sen.glifo} color={sin ? '#5B615C' : glifo} />
       <div className={s.titulos}>
         <h3 className={s.nombre}>{sen.nombre}</h3>
-        <Confianza marcas={conf.marcas} texto={conf.texto} color="var(--ink)" />
+        <Confianza
+          marcas={conf.marcas}
+          texto={conf.texto}
+          color={neutra && sin ? 'var(--gray)' : 'var(--ink)'}
+        />
       </div>
     </div>
   );
@@ -57,7 +66,7 @@ export function PistaCard({ p, perfil24, compacta }: { p: Pista; perfil24: numbe
       className={cx(s.card, compacta && s.compacta, sin && s.cardSin)}
       aria-label={`${sen.nombre}: ${CONFIANZA[p.confianza].texto}`}
     >
-      <PistaCabeza p={p} />
+      <PistaCabeza p={p} neutra={!compacta} />
       <p className="solo-pc">{compacta ? enTercera(p.descripcion) : p.descripcion}</p>
       <div className={`${s.grafica} solo-pc`}>
         {sin && <SinEvidencia className={compacta ? s.sinCompacta : undefined}>{sinTexto}</SinEvidencia>}
@@ -69,7 +78,7 @@ export function PistaCard({ p, perfil24, compacta }: { p: Pista; perfil24: numbe
         {!sin && !reactiva && (
           <HourStrip
             valores={perfil24}
-            alto={compacta ? 30 : 52}
+            alto={compacta ? 30 : 128}
             eje={compacta ? null : EJE_24H_CORTO}
             color={(h) => (p.horas.includes(h) ? sen.color : '#DDE3D6')}
             etiqueta={(h) => `${hora(h)}: ${num(perfil24[h], 2)} kWh`}
@@ -82,18 +91,18 @@ export function PistaCard({ p, perfil24, compacta }: { p: Pista; perfil24: numbe
           />
         )}
       </div>
-      {compacta ? (
-        !sin && (
-          <p className={s.accion}>
-            <span className={s.accionTitulo}>Qué puede hacer:</span> {p.accion}
-          </p>
-        )
-      ) : (
-        <div className={s.accion}>
-          <span className={`${s.accionTitulo} solo-pc`}>Qué puedes hacer</span>
-          <span>{p.accion}</span>
-        </div>
-      )}
+      {compacta
+        ? !sin && (
+            <p className={s.accion}>
+              <span className={s.accionTitulo}>Qué puede hacer:</span> {p.accion}
+            </p>
+          )
+        : !sin && (
+            <div className={s.accion}>
+              <span className={`${s.accionTitulo} solo-pc`}>Qué puedes hacer</span>
+              <span>{p.accion}</span>
+            </div>
+          )}
     </Card>
   );
 }

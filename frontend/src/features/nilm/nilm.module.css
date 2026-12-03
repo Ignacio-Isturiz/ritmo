@@ -19,7 +19,7 @@
 }
 .accion {
   margin-top: auto;
-  background: var(--bg);
+  background: var(--cream);
   border-radius: var(--r-control);
   padding: 10px 14px;
   display: flex;
@@ -64,6 +64,30 @@
   }
   .pistas > .card > .accion {
     margin-top: 0;
+  }
+  /* Sin evidencia: no hay «Qué puedes hacer»; el aviso punteado queda al centro del espacio */
+  .pistas > .cardSin > .grafica {
+    grid-row: span 2;
+  }
+}
+
+/* Pista sin evidencia: tarjeta apagada, sin sombra; la confianza en gris y sin negrita */
+.cardSin {
+  background: #fafbf7;
+  box-shadow: none;
+}
+.cardSin:not(.compacta) .titulos > :last-child {
+  font-weight: 400;
+}
+
+/*
+ * Pantalla del cliente (6 pistas, dos filas de 3): llena el alto de la ventana; la fila de abajo
+ * estira el espacio de la gráfica.
+ */
+@media (min-width: 1280px) and (min-height: 720px) {
+  .pistasAlto {
+    height: calc(100vh - 140px);
+    grid-template-rows: repeat(6, auto) minmax(0, 1fr) auto;
   }
 }
 

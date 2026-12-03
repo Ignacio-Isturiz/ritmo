@@ -1,18 +1,20 @@
 import AltaPotencia from '../assets/glifos/alta-potencia.svg?react';
 import CargaBase from '../assets/glifos/carga-base.svg?react';
+import Dia from '../assets/glifos/dia.svg?react';
 import Iluminacion from '../assets/glifos/iluminacion-tv.svg?react';
 import Motores from '../assets/glifos/motores.svg?react';
 import Solar from '../assets/glifos/solar.svg?react';
 import Consumo from '../assets/iconos/consumo.svg?react';
 import s from './ui.module.css';
 
-/** `punta` usa el glifo «subida al anochecer»; `consumo` es el ícono de barras (no hay glifo de día). */
+/** `punta` usa el glifo «subida al anochecer»; `dia` es la loma del consumo de día; `consumo` es el ícono de barras. */
 const GLIFOS = {
   base: CargaBase,
   potencia: AltaPotencia,
   motores: Motores,
   punta: Iluminacion,
   solar: Solar,
+  dia: Dia,
   consumo: Consumo,
 };
 export type GlyphName = keyof typeof GLIFOS;
