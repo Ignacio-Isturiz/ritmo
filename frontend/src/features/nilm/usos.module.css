@@ -1,50 +1,61 @@
+/* En qué se va (v3): cuadro 3D + título y frase, chip, mosaico de 25 × 4 y lista con pesos y % */
 .card {
-  gap: 8px;
-  padding: 14px 16px;
+  gap: 14px;
+}
+.cabeza {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+}
+.titulos {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.titulo {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-24);
+  line-height: 1.2;
+}
+.frase {
+  margin: 0;
+  color: var(--gray);
+  line-height: 20px;
 }
 .chip {
   background: var(--amber-soft);
   color: var(--amber-ink);
-  border-radius: 999px;
-  padding: 2px 10px;
+  border-radius: var(--r-inner);
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
   font-weight: 700;
-  font-size: 13px;
-}
-.subtitulo {
-  font-weight: 700;
-}
-.frase {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.35;
-}
-.frase strong {
-  font-size: 1.25em;
+  white-space: nowrap;
 }
 .mosaicoCaja {
   position: relative;
   flex-shrink: 0;
-  container-type: inline-size;
 }
-/* 100 cuadritos: 20 x 5; cada cuadrito escala con el ancho de la tarjeta (zoom y dispositivo) */
+/* 100 cuadritos: 25 × 4, cada uno escala con el ancho de la tarjeta */
 .mosaico {
   display: grid;
-  grid-template-columns: repeat(20, minmax(0, 1fr));
-  gap: 3px;
+  grid-template-columns: repeat(25, minmax(0, 1fr));
+  gap: 4px;
 }
 .celda {
   aspect-ratio: 1;
-  border-radius: 22%;
+  border-radius: var(--r-data);
   background: var(--c);
   transition:
     opacity var(--t-fast) ease,
     transform var(--t-fast) ease;
 }
-/* En tarjetas anchas, 25 x 4: el mosaico no se come el alto de la tarjeta */
-@container (min-width: 400px) {
-  .mosaico {
-    grid-template-columns: repeat(25, minmax(0, 1fr));
-  }
+.puntos .celda {
+  border-radius: 50%;
 }
 .mosaicoFoco .celda {
   opacity: 0.18;
@@ -53,12 +64,13 @@
   opacity: 1;
   transform: scale(1.08);
 }
+@media (prefers-reduced-motion: reduce) {
+  .celda {
+    transition: none;
+  }
+}
 .atenuado {
   opacity: 0.45;
-}
-.lista li {
-  transition: opacity var(--t-fast) ease;
-  cursor: default;
 }
 .lista {
   list-style: none;
@@ -66,15 +78,19 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
 }
 .lista li {
   display: grid;
-  grid-template-columns: 10px minmax(0, 1fr) auto 42px;
-  gap: 8px;
+  grid-template-columns: 10px minmax(0, 1fr) auto 44px;
+  gap: 12px;
   align-items: center;
-  font-size: 13px;
-  line-height: 1.3;
+  min-height: 28px;
+  line-height: 20px;
+  cursor: default;
+  transition: opacity var(--t-fast) ease;
+}
+.lista li + li {
+  border-top: 1px solid var(--line);
 }
 .lista li > span:first-of-type {
   white-space: nowrap;
@@ -84,21 +100,17 @@
 .lista i {
   width: 10px;
   height: 10px;
-  border-radius: 3px;
+  border-radius: 50%;
 }
 .lista strong {
   text-align: right;
+  white-space: nowrap;
 }
 .pesos {
   color: var(--gray);
-  font-size: 12px;
+  text-align: right;
+  white-space: nowrap;
 }
-.nota {
-  margin: 0;
-  color: var(--gray);
-  font-size: 11.5px;
-}
-
 .senales {
   border-top: 1px solid var(--line);
   padding-top: 8px;
@@ -108,7 +120,7 @@
 }
 .senales h3 {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--fs-15);
 }
 .senales ul {
   list-style: none;
@@ -124,50 +136,15 @@
   align-items: center;
   flex-wrap: wrap;
   column-gap: 8px;
-  font-size: 13px;
+  font-size: var(--fs-15);
 }
 
-/* En pantallas altas hay espacio: filas más grandes y aireadas */
-@media (min-width: 1024px) and (min-height: 781px) {
-  .lista {
-    gap: 12px;
-    margin-block: 4px;
-  }
-  .lista li {
-    font-size: 15px;
-  }
-  .pesos {
-    font-size: 13px;
-  }
-}
-
-/* En el inicio comparte fila con la casa: menos aire y, si no cabe, se desplaza por dentro */
+/* En el inicio del cliente comparte fila con la casa */
 @media (min-width: 1024px) {
   .inicio {
-    overflow: auto;
+    overflow: hidden;
   }
   .inicio > * {
     flex-shrink: 0;
-  }
-  .inicio .lista {
-    gap: 8px;
-    margin-block: 2px;
-  }
-  .inicio .lista li > span:first-of-type {
-    white-space: normal;
-  }
-}
-
-/* Con cabeza (panel EPM): comparte columna con las alertas, así que la lista va más junta */
-@media (min-width: 1024px) {
-  .compacto .lista {
-    gap: 5px;
-    margin-block: 0;
-  }
-  .compacto .lista li {
-    font-size: 14px;
-  }
-  .compacto .frase {
-    font-size: 13.5px;
   }
 }

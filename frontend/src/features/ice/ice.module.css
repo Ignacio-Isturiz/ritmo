@@ -83,7 +83,6 @@
 }
 .peso {
   color: var(--gray);
-  font-size: 14px;
 }
 .parteValor {
   display: inline-flex;
@@ -178,7 +177,7 @@
   display: inline-flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 3px;
+  gap: 4px;
 }
 .segmentoLinea {
   display: inline-flex;
@@ -189,12 +188,13 @@
 .segPastilla {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 3px 10px 3px 8px;
+  gap: 8px;
+  height: 30px;
+  padding: 0 10px;
   border-radius: var(--r-inner);
-  background: color-mix(in srgb, var(--seg) 13%, var(--white));
-  color: color-mix(in srgb, var(--seg) 78%, #000);
-  font-weight: 700;
+  background: var(--bg);
+  color: var(--ink);
+  font-weight: 600;
   white-space: nowrap;
 }
 .segPastilla > i {
@@ -206,5 +206,4 @@
 }
 .segDetalle {
   color: var(--gray);
-  font-size: 14px;
 }

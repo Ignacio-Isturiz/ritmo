@@ -1,7 +1,7 @@
 /* Escenarios 3D (casa y barrio): radio 20, fondo de noche o de día */
 .escena {
   border-radius: var(--r-surface);
-  padding: 20px 22px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -122,7 +122,9 @@
 .barrioSvg :global(.etiqueta) {
   font-family: var(--font-ui);
   font-weight: 700;
-  font-size: 15px;
+  /* 15 px reales: --u son unidades del dibujo por píxel */
+  font-size: calc(15px * var(--u, 1));
+  stroke-width: calc(4px * var(--u, 1));
   pointer-events: none;
   transition: opacity var(--t-fast) ease;
 }
@@ -151,7 +153,7 @@
   gap: 6px;
   min-width: 0;
   line-height: 1.25;
-  font-size: 14px;
+  font-size: var(--fs-15);
 }
 .leyendaBarrio li > span:last-child {
   opacity: 0.9;
@@ -166,7 +168,7 @@
 .cuadro {
   width: 14px;
   height: 14px;
-  border-radius: 3px;
+  border-radius: var(--r-data);
 }
 .punto {
   width: 11px;
@@ -178,7 +180,7 @@
 .ventanaMuestra {
   width: 12px;
   height: 14px;
-  border-radius: 2px;
+  border-radius: var(--r-data);
   background: var(--window-night);
   outline: 1.5px solid var(--ink);
 }
@@ -188,8 +190,53 @@
   border-radius: 50%;
   background: var(--lime);
   color: var(--ink);
-  font-size: 12px;
+  font-size: var(--fs-15);
   line-height: 18px;
   text-align: center;
   font-weight: 800;
+}
+
+/* Rótulos de vidrio arriba de la escena (barrio y casa) */
+.rotulos {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex: none;
+}
+.rotulo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  line-height: 20px;
+}
+.rotulo h2,
+.rotuloSub {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: var(--fs-15);
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+.dia .rotulo h2,
+.dia .rotuloSub {
+  color: var(--gray);
+}
+.rotuloCifra {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-24);
+  line-height: 1.2;
+}
+.rotulo a {
+  color: var(--lime);
+  font-weight: 700;
+  text-decoration: none;
+}
+.dia .rotulo a {
+  color: var(--green);
+}
+.rotulo a:hover {
+  text-decoration: underline;
 }

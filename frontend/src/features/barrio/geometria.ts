@@ -109,7 +109,8 @@ export interface CasaBarrio {
   inyecta: boolean;
 }
 
-export const ORDEN: SegmentoId[] = ['punta', 'permanente', 'diurno', 'reactiva', 'sinRasgo', 'autogenera'];
+/** Orden de las islas, de atrás hacia adelante (el del diseño v3). */
+export const ORDEN: SegmentoId[] = ['diurno', 'punta', 'sinRasgo', 'permanente', 'reactiva', 'autogenera'];
 const PASO = 2.3;
 
 export interface Barrio {
@@ -140,8 +141,9 @@ export function construirBarrio(casas: CasaBarrio[], escala = 17, ox = 430, oy =
     // Isla: tierra y pasto
     g.box(x - 0.6, y0 - 0.6, -1.2, 2.8, n * PASO + 0.2, 0.8, null, '#7A5B43', '#654A36', -500 + r);
     g.box(x - 0.6, y0 - 0.6, -0.4, 2.8, n * PASO + 0.2, 0.4, '#A3D65C', '#86C23A', '#74AE2E', -490 + r);
+    // Bajo la esquina delantera de la isla, alineada a la derecha: forman una escalera sin tocar casas
     const [lx, ly] = g.P(r * 5.0 + 2.2, y0 + n * PASO - 0.4, -1.2);
-    etiquetas.push({ x: lx, y: ly + 26, segmento: seg });
+    etiquetas.push({ x: lx - 8, y: ly + 20, segmento: seg });
 
     hs.forEach((c, k) => {
       const yy = y0 + k * PASO;
