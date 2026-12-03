@@ -10,22 +10,22 @@ import s from './nilm.module.css';
 
 /**
  * Cabecera de una pista: glifo (la forma es la señal), nombre y confianza en marcas + texto.
- * `neutra` (pantalla del cliente): glifo en tinta sobre gris; la confianza «Sin evidencia» va apagada.
+ * Como en el diseño, el glifo va en tinta sobre gris (el color de la señal queda para las horas).
+ * La confianza «Sin evidencia» va apagada.
  */
-export function PistaCabeza({ p, neutra }: { p: Pista; neutra?: boolean }) {
+export function PistaCabeza({ p }: { p: Pista }) {
   const sen = SENALES[p.senal];
   const conf = CONFIANZA[p.confianza];
   const sin = sinEvidencia(p.confianza);
-  const glifo = neutra ? '#0E2A1C' : sen.color;
   return (
     <div className={s.cabeza}>
-      <Glyph name={sen.glifo} color={sin ? '#5B615C' : glifo} />
+      <Glyph name={sen.glifo} color={sin ? '#5B615C' : '#0E2A1C'} size="cuadro" />
       <div className={s.titulos}>
         <h3 className={s.nombre}>{sen.nombre}</h3>
         <Confianza
           marcas={conf.marcas}
           texto={conf.texto}
-          color={neutra && sin ? 'var(--gray)' : 'var(--ink)'}
+          color={sin ? 'var(--gray)' : 'var(--ink)'}
         />
       </div>
     </div>
@@ -66,7 +66,7 @@ export function PistaCard({ p, perfil24, compacta }: { p: Pista; perfil24: numbe
       className={cx(s.card, compacta && s.compacta, sin && s.cardSin)}
       aria-label={`${sen.nombre}: ${CONFIANZA[p.confianza].texto}`}
     >
-      <PistaCabeza p={p} neutra={!compacta} />
+      <PistaCabeza p={p} />
       <p className="solo-pc">{compacta ? enTercera(p.descripcion) : p.descripcion}</p>
       <div className={`${s.grafica} solo-pc`}>
         {sin && <SinEvidencia className={compacta ? s.sinCompacta : undefined}>{sinTexto}</SinEvidencia>}

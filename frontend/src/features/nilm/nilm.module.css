@@ -76,7 +76,7 @@
   background: #fafbf7;
   box-shadow: none;
 }
-.cardSin:not(.compacta) .titulos > :last-child {
+.cardSin .titulos > :last-child {
   font-weight: 400;
 }
 

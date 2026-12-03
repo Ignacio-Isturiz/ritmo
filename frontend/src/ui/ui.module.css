@@ -331,6 +331,14 @@
   place-items: center;
   flex: none;
 }
+.glyphCuadro {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-control);
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
 .glyphSm {
   width: 40px;
   height: 32px;
