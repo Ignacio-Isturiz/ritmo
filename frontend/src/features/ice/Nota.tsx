@@ -3,7 +3,7 @@ import { BANDAS } from '../../domain/catalogo';
 import { num, pct } from '../../domain/formato';
 import { banda as bandaDe, iceEnergia } from '../../domain/ice';
 import type { Banda, ClaveSub, Subindices } from '../../domain/types';
-import { Chip, Cifra, cx, Ticks, type TonoChip } from '../../ui';
+import { Chip, Cifra, cx, IconTile, Ticks, type TonoChip } from '../../ui';
 import s from './ice.module.css';
 import { colorSub, notaConMejoras, puntosParte, valorSub, type TextoSub } from './textos';
 
@@ -19,6 +19,7 @@ export function NotaResumen({
   termometro = true,
   meta,
   termometroMovil,
+  pagina,
 }: {
   ice: number;
   banda: Banda;
@@ -29,17 +30,22 @@ export function NotaResumen({
   meta?: number;
   /** Muestra el termómetro también en celular. */
   termometroMovil?: boolean;
+  /** Pantalla «Mi nota»: cuadro 3D junto a la etiqueta y el chip al lado de la cifra. */
+  pagina?: boolean;
 }) {
   return (
     <div className={s.nota}>
-      <span className="muted">
+      <span className={cx('muted', pagina && s.notaEtiqueta)}>
+        {pagina && <IconTile name="nota" />}
         <span className="solo-pc">{etiqueta}</span>
         <span className="solo-movil">Tu nota</span>
       </span>
-      <Cifra valor={ice} formato={(x) => num(x)} unidad="/100" />
-      <span className="solo-pc">
-        <Chip tono={tonoBanda(banda)}>{BANDAS[banda].chip}</Chip>
-      </span>
+      <div className={cx(pagina && s.notaCifra)}>
+        <Cifra valor={ice} formato={(x) => num(x)} unidad="/100" />
+        <span className="solo-pc">
+          <Chip tono={tonoBanda(banda)}>{BANDAS[banda].chip}</Chip>
+        </span>
+      </div>
       {termometro && (
         <div className={cx(s.notaTermo, !termometroMovil && 'solo-pc')}>
           <NotaTermometro valor={Math.round(ice)} referencia={similares} meta={meta} />

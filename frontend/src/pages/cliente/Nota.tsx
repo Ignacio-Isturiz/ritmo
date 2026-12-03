@@ -8,7 +8,7 @@ import { DIAS_MINIMOS_NOTA, InfoInsuficiente } from '../../features/ice/InfoInsu
 import { NotaResumen, PartesNota } from '../../features/ice/Nota';
 import { notaConMejoras, puntosParte, textosSubindices } from '../../features/ice/textos';
 import { useServicio } from '../../services/useServicio';
-import { Card, CardTitle, cx } from '../../ui';
+import { Card, cx, IconTile } from '../../ui';
 import g from '../pages.module.css';
 
 function Contenido({ h }: { h: HogarCliente }) {
@@ -22,17 +22,30 @@ function Contenido({ h }: { h: HogarCliente }) {
   return (
     <div className={cx(g.grid, g.alto)}>
       <Card className={cx(g.c4, g.llenar)} data-guia="nota">
-        <NotaResumen ice={h.ice} banda={h.banda} similares={h.iceSimilares} meta={meta} termometroMovil />
+        <NotaResumen
+          ice={h.ice}
+          banda={h.banda}
+          similares={h.iceSimilares}
+          meta={meta}
+          termometroMovil
+          pagina
+        />
         <p className="solo-movil muted">
           {BANDAS[h.banda].nombre} · Hogares similares: {h.iceSimilares}
         </p>
       </Card>
       <Card className={cx(g.c8, g.llenar)} aria-labelledby="sube">
-        <CardTitle id="sube">Qué sube y qué baja tu nota</CardTitle>
-        <p className="muted">
-          Tu nota junta cuatro partes de tu consumo, cada una de 0 a 100. Marca las que quieres mejorar y mira
-          hasta dónde llegaría.
-        </p>
+        <div className={g.fila} style={{ flexWrap: 'nowrap', alignItems: 'flex-start' }}>
+          <IconTile name="nota" />
+          <div className={g.texto2}>
+            <h2 id="sube" className="t-24">
+              Qué sube y qué baja tu nota
+            </h2>
+            <p className="muted" style={{ margin: 0 }}>
+              Tu nota junta cuatro partes de tu consumo, cada una de 0 a 100. Marca las que quieres mejorar.
+            </p>
+          </div>
+        </div>
         <PartesNota subs={subs} sub={h.sub} ice={h.ice} elegidas={elegidas} onCambiar={setElegidas} />
       </Card>
     </div>

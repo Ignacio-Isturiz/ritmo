@@ -101,7 +101,8 @@ export function NotaTermometro({
       >
         {/* Riel de rangos */}
         {RANGOS.map((r) => {
-          const activo = r === rango;
+          // El rango del hogar y, si hay meta, el que alcanzaría: en color pleno
+          const activo = r === rango || (conMeta && r === rangoDe(Math.round(meta!)));
           return (
             <g key={r.nombre}>
               <rect
@@ -151,12 +152,11 @@ export function NotaTermometro({
               x2={xTexto - 6}
               y1={y(meta!)}
               y2={y(meta!)}
-              stroke="#5E9E00"
-              strokeWidth={2}
-              strokeDasharray="2 4"
-              strokeLinecap="round"
+              stroke="#007934"
+              strokeWidth={1.5}
+              strokeDasharray="4 3"
             />
-            <text x={xTexto} y={y(meta!) + 5} fontSize={15} fontWeight={700} fill="#3F6B00">
+            <text x={xTexto} y={y(meta!) + 5} fontSize={15} fontWeight={700} fill="#0E2A1C">
               Meta · {Math.round(meta!)}
             </text>
           </g>
@@ -168,11 +168,11 @@ export function NotaTermometro({
               x2={xTexto - 6}
               y1={y(referencia)}
               y2={y(referencia)}
-              stroke="#5B615C"
+              stroke="#0E2A1C"
               strokeWidth={1.5}
               strokeDasharray="4 3"
             />
-            <text x={xTexto} y={y(referencia) + (refJuntoMeta ? -12 : 5)} fontSize={15} fill="#5B615C">
+            <text x={xTexto} y={y(referencia) + (refJuntoMeta ? -12 : 5)} fontSize={15} fill="#0E2A1C">
               {refTexto} · {referencia}
             </text>
           </g>
