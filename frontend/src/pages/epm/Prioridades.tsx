@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ConDatos } from '../../app/Estados';
 import { Pagina } from '../../app/Pagina';
+import { useGlobo } from '../../charts/Globo';
 import { Lienzo } from '../../charts/Lienzo';
 import { Leyenda } from '../../charts/LineChart';
 import { Scatter, type Punto } from '../../charts/Scatter';
@@ -13,8 +15,9 @@ import { razonPrincipal } from '../../features/prioridades/prioridades';
 import { exportarPrioridades } from '../../features/reportes/acciones';
 import { epmService } from '../../services/epmService';
 import { useServicio } from '../../services/useServicio';
-import { Button, Card, CardTitle, Chip, cx } from '../../ui';
+import { Card, Chip, cx, IconTile } from '../../ui';
 import g from '../pages.module.css';
+import { BotonDescarga } from './CabeceraHogares';
 import p from './epm.module.css';
 
 const NARANJA = '#D56B00';
@@ -72,6 +75,8 @@ function lecturaPuntaje(x: Prioridad, ahorros: number[], probs: number[], total:
 
 function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Sistema }) {
   const navigate = useNavigate();
+  const { ref, enElemento, cerrar, globo } = useGlobo<HTMLDivElement>();
+  const [como, setComo] = useState(false);
   const todas = prioridades(hogares);
   const lista = todas.slice(0, TAMANO_LISTA);
   const porId = new Map(todas.map((x) => [x.hogar.id, x]));
@@ -83,61 +88,87 @@ function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Siste
   const puesto = (id: string) => porId.get(id)?.puesto ?? 99;
   const enLista = (id: string) => puesto(id) <= TAMANO_LISTA;
   const interpretar = (pt: Punto) => lecturaPuntaje(porId.get(pt.id)!, ahorros, probs, hogares.length);
+  const verComo = (el: Element) => {
+    if (como) {
+      setComo(false);
+      cerrar();
+      return;
+    }
+    setComo(true);
+    enElemento(el, {
+      titulo: 'Cómo se calcula',
+      texto: `Puntaje = ${pct(PESO_AHORRO)} ahorro del plan El Niño + ${pct(PESO_MORA)} probabilidad de mora, escaladas de 0 a 1 entre los ${hogares.length} hogares. Por eso la zona es una diagonal: mucho ahorro compensa poco riesgo y al revés. El riesgo medio empieza en el umbral del modelo (${pct(sistema.mora.umbral)}).`,
+    });
+  };
   return (
     <>
       <Card tono="crema" className="solo-movil">
-        <span className="strong">60 % ahorro posible + 40 % riesgo de mora</span>
+        <span className="strong">
+          {pct(PESO_AHORRO)} ahorro posible + {pct(PESO_MORA)} riesgo de mora
+        </span>
       </Card>
-      <div className={g.grid}>
-        <Card className={g.c7} aria-labelledby="atender">
-          <CardTitle id="atender">
-            <span className="solo-pc">A quién atender primero</span>
-            <span className="sr-only solo-movil">Lista de prioridades</span>
-          </CardTitle>
-          <table className={cx(g.tabla, p.rank, 'solo-pc')}>
-            <thead>
-              <tr>
-                <th scope="col">#</th>
-                <th scope="col">Hogar</th>
-                <th scope="col">Por qué</th>
-                <th scope="col">Ahorro posible</th>
-                <th scope="col">Mora</th>
-                <th scope="col">
-                  <span className="sr-only">Abrir</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {lista.map((x) => (
-                <tr key={x.hogar.id} className={p.filaClic} onClick={() => abrir(x.hogar.id)}>
-                  <td>{x.puesto}</td>
-                  <td className={p.rankHogar}>
-                    <Link
-                      to={RUTAS.epm.hogar(x.hogar.id)}
-                      state={{ desde: 'prioridades' }}
-                      style={{ textDecoration: 'none' }}
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      {x.hogar.id}
-                    </Link>
-                  </td>
-                  <td>{razonPrincipal(x)}</td>
-                  <td className={p.ahorro}>
-                    <b>{num(x.hogar.ahorro.kwhMes, 1)}</b> kWh/mes
-                  </td>
-                  <td>
-                    <Chip tono={x.hogar.mora.nivel}>{NIVEL_MORA[x.hogar.mora.nivel]}</Chip>
-                  </td>
-                  <td>
-                    <span className={p.chev} aria-hidden="true">
-                      ›
-                    </span>
-                  </td>
+      <div className={p.prioridades}>
+        <Card className={p.atender} aria-labelledby="atender">
+          <div className={p.cabeza}>
+            <IconTile name="prioridades" />
+            <h2 id="atender" className="t-24">
+              <span className="solo-pc">A quién atender primero</span>
+              <span className="sr-only solo-movil">Lista de prioridades</span>
+            </h2>
+            <span className={cx('muted', 'solo-pc', p.cabezaNota)}>Toca un hogar para abrir su ficha</span>
+          </div>
+          <div className={cx(p.rankCaja, 'solo-pc')}>
+            <table className={cx(g.tabla, p.rank)}>
+              <colgroup>
+                <col style={{ width: 52 }} />
+                <col style={{ width: 76 }} />
+                <col style={{ width: 172 }} />
+                <col />
+                <col style={{ width: 96 }} />
+                <col style={{ width: 66 }} />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th scope="col">#</th>
+                  <th scope="col">Hogar</th>
+                  <th scope="col">Por qué</th>
+                  <th scope="col">Ahorro posible</th>
+                  <th scope="col">Mora</th>
+                  <th scope="col">
+                    <span className="sr-only">Ficha</span>
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="muted solo-pc">Toca un hogar para abrir su ficha.</p>
+              </thead>
+              <tbody>
+                {lista.map((x) => (
+                  <tr key={x.hogar.id} className={p.filaClic} onClick={() => abrir(x.hogar.id)}>
+                    <td className={p.rankPuesto}>{x.puesto}</td>
+                    <th scope="row" className={p.rankHogar}>
+                      {x.hogar.id}
+                    </th>
+                    <td>{razonPrincipal(x)}</td>
+                    <td className={p.ahorro}>
+                      <b>{num(x.hogar.ahorro.kwhMes, 1)}</b> kWh/mes
+                    </td>
+                    <td>
+                      <Chip tono={x.hogar.mora.nivel}>{NIVEL_MORA[x.hogar.mora.nivel]}</Chip>
+                    </td>
+                    <td>
+                      <Link
+                        to={RUTAS.epm.hogar(x.hogar.id)}
+                        state={{ desde: 'prioridades' }}
+                        className={p.enlaceFicha}
+                        aria-label={`Ficha de ${x.hogar.id}`}
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        Ficha ›
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <ol className={cx(p.rankMovil, 'solo-movil')}>
             {lista.map((x) => (
               <li key={x.hogar.id}>
@@ -155,15 +186,20 @@ function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Siste
             ))}
           </ol>
         </Card>
-        <Card className={cx(g.c5, 'solo-pc')} aria-labelledby="rinde">
-          <CardTitle id="rinde">Dónde rinde más una visita</CardTitle>
+        <Card className={cx(p.rinde, 'solo-pc')} aria-labelledby="rinde">
+          <div className={p.cabeza}>
+            <IconTile name="analisis" />
+            <h2 id="rinde" className="t-24">
+              Dónde rinde más una visita
+            </h2>
+          </div>
           <Leyenda
             items={[
               { texto: `En la lista (${lista.length})`, color: NARANJA, tipo: 'punto' },
               { texto: 'Resto de hogares', color: VERDE_SUAVE, tipo: 'punto' },
             ]}
           />
-          <Lienzo min={300} resta={4}>
+          <Lienzo min={260} resta={0}>
             {(alto) => (
               <Scatter
                 alto={alto}
@@ -181,7 +217,7 @@ function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Siste
                   x: h.ahorro.kwhMes,
                   y: h.mora.prob,
                   color: enLista(h.id) ? NARANJA : VERDE_SUAVE,
-                  etiqueta: enLista(h.id) && (puesto(h.id) <= 4 || h.mora.prob > 0.6) ? h.id : undefined,
+                  etiqueta: enLista(h.id) ? h.id : undefined,
                   r: enLista(h.id) ? 7 : 5,
                 }))}
                 onPunto={abrir}
@@ -189,16 +225,21 @@ function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Siste
               />
             )}
           </Lienzo>
-          <p className="muted">
-            En la zona sombreada, el puntaje alcanza para entrar en la lista. Pasa el cursor por un punto para
-            leerlo; haz clic para abrir su ficha.
-          </p>
-          <details className={p.comoSeCalcula}>
-            <summary>Cómo se calcula</summary>
-            Puntaje = 60 % ahorro del plan El Niño + 40 % probabilidad de mora, escaladas de 0 a 1 entre los{' '}
-            {hogares.length} hogares. Por eso la zona es una diagonal: mucho ahorro compensa poco riesgo y al
-            revés. El riesgo medio empieza en el umbral del modelo ({pct(sistema.mora.umbral)}).
-          </details>
+          <div ref={ref} className={p.notaCaja}>
+            <span>
+              En la zona sombreada el puntaje alcanza para entrar en la lista: {pct(PESO_AHORRO)} ahorro
+              posible, {pct(PESO_MORA)} riesgo de mora.
+            </span>
+            <button
+              type="button"
+              className={p.botonTexto}
+              aria-expanded={como}
+              onClick={(e) => verComo(e.currentTarget)}
+            >
+              Cómo se calcula ›
+            </button>
+            {globo}
+          </div>
         </Card>
       </div>
     </>
@@ -210,13 +251,13 @@ export default function Prioridades() {
   return (
     <Pagina
       titulo="Prioridades"
-      subtitulo="Por potencial de ahorro y riesgo de mora"
+      subtitulo="Por ahorro posible y riesgo de mora"
       accion={
-        r.estado === 'listo' ? (
-          <Button variante="outline" onClick={() => void exportarPrioridades(r.datos[0])}>
-            Descargar lista
-          </Button>
-        ) : undefined
+        <BotonDescarga
+          texto="Descargar lista"
+          label="Descargar la lista de prioridades en Excel"
+          onClick={() => r.estado === 'listo' && void exportarPrioridades(r.datos[0])}
+        />
       }
     >
       <ConDatos r={r} forma="tabla">

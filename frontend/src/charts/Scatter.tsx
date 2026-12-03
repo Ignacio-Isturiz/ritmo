@@ -58,10 +58,10 @@ export function Scatter({
   const xMax = Math.max(...xs);
   const yMin = Math.min(...ys);
   const yMax = Math.max(...ys);
-  const L = 18;
-  const R = 18;
-  const T = 30;
-  const B = 46;
+  const L = 34;
+  const R = 12;
+  const T = 24;
+  const B = 34;
   const X = (v: number) => L + 8 + ((v - xMin) / (xMax - xMin || 1)) * (ancho - L - R - 16);
   const Y = (v: number) => T + 8 + (1 - (v - yMin) / (yMax - yMin || 1)) * (alto - T - B - 16);
   const corteX = guias?.x ?? (xMin + xMax) / 2;
@@ -97,11 +97,16 @@ export function Scatter({
   // (el globo sigue mostrando el nombre).
   type Caja = { x0: number; x1: number; y0: number; y1: number };
   const rotulos = new Map<string, { x: number; y: number; anchor: 'start' | 'end' | 'middle' }>();
-  const ocupadas: Caja[] = [];
-  const choca = (c: Caja) =>
+  // Los puntos también ocupan lugar: ninguna etiqueta queda encima de otro punto.
+  const ocupadas: Caja[] = puntos.map((q) => {
+    const [qx, qy, qr] = [X(q.x), Y(q.y), (q.r ?? 6) + 1];
+    return { x0: qx - qr, x1: qx + qr, y0: qy - qr, y1: qy + qr };
+  });
+  const choca = (c: Caja, propio: Caja) =>
     c.x0 < 0 ||
     c.x1 > ancho ||
-    ocupadas.some((b) => c.x0 < b.x1 && c.x1 > b.x0 && c.y0 < b.y1 && c.y1 > b.y0);
+    c.y1 > alto - B + 4 ||
+    ocupadas.some((b) => b !== propio && c.x0 < b.x1 && c.x1 > b.x0 && c.y0 < b.y1 && c.y1 > b.y0);
   for (const p of [...puntos].filter((q) => q.etiqueta).sort((a, b) => (b.r ?? 6) - (a.r ?? 6))) {
     const w = p.etiqueta!.length * 9.5;
     const [cx, cy, r] = [X(p.x), Y(p.y), p.r ?? 6];
@@ -124,8 +129,15 @@ export function Scatter({
         y: cy - r - 7,
         anchor: 'middle' as const,
       },
+      {
+        caja: { x0: cx - w / 2, x1: cx + w / 2, y0: cy + r + 3, y1: cy + r + 21 },
+        x: cx,
+        y: cy + r + 17,
+        anchor: 'middle' as const,
+      },
     ];
-    const libre = opciones.find((o) => !choca(o.caja));
+    const propio = ocupadas[puntos.indexOf(p)];
+    const libre = opciones.find((o) => !choca(o.caja, propio));
     if (!libre) continue;
     ocupadas.push(libre.caja);
     rotulos.set(p.id, { x: libre.x, y: libre.y, anchor: libre.anchor });
@@ -185,20 +197,22 @@ export function Scatter({
         {/* Ejes */}
         <line x1={L} y1={T - 8} x2={L} y2={alto - B} stroke="#E3E8DD" strokeWidth={2} />
         <line x1={L} y1={alto - B} x2={ancho - R} y2={alto - B} stroke="#E3E8DD" strokeWidth={2} />
-        <text x={L + 6} y={14} fontSize={15} fill="#5B615C">
-          ↑ {ejeY}{' '}
-          <tspan fill="#8A918B">
-            ({formatoY(yMin)} a {formatoY(yMax)})
-          </tspan>
+        <text
+          transform={`translate(14 ${((T + alto - B) / 2).toFixed(1)}) rotate(-90)`}
+          textAnchor="middle"
+          fontSize={15}
+          fill="#5B615C"
+        >
+          {ejeY} ({formatoY(yMin)} a {formatoY(yMax)}) →
         </text>
-        <text x={X(xMin)} y={alto - B + 18} fontSize={15} fill="#8A918B">
+        <text x={L} y={alto - 8} fontSize={15} fill="#5B615C">
           {formatoX(xMin)}
         </text>
-        <text x={X(xMax)} y={alto - B + 18} textAnchor="end" fontSize={15} fill="#8A918B">
-          {formatoX(xMax)}
-        </text>
-        <text x={(L + ancho - R) / 2} y={alto - 6} textAnchor="middle" fontSize={15} fill="#5B615C">
+        <text x={(L + ancho - R) / 2} y={alto - 8} textAnchor="middle" fontSize={15} fill="#5B615C">
           {ejeX} →
+        </text>
+        <text x={ancho - R} y={alto - 8} textAnchor="end" fontSize={15} fill="#5B615C">
+          {formatoX(xMax)}
         </text>
         {ordenados.map((p) => {
           const on = p.id === activo;

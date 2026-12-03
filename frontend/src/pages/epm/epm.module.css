@@ -110,38 +110,120 @@
   min-width: 0;
 }
 /* ---------- Prioridades ---------- */
-.rank td:first-child {
+.prioridades {
+  display: grid;
+  gap: var(--gap);
+}
+@media (min-width: 1024px) {
+  .prioridades {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+@media (min-width: 1024px) and (min-height: 720px) {
+  .prioridades {
+    height: calc(100vh - 140px);
+  }
+}
+.atender,
+.rinde {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+}
+.cabeza {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+}
+.cabeza h2 {
+  margin: 0;
+}
+.cabezaNota {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.rankCaja {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+}
+.rank {
+  table-layout: fixed;
+  height: 100%;
+}
+.rank thead tr {
+  height: 40px;
+}
+.rank th,
+.rank td {
+  padding: 8px 6px;
+}
+.rank thead th {
+  position: static;
+}
+.rank tbody th {
+  position: static;
+  text-align: left;
+}
+.rankPuesto {
   font-family: var(--font-display);
   font-weight: 800;
   font-size: var(--fs-24);
   color: var(--gray);
-  width: 36px;
+  padding-left: 12px !important;
 }
 .rankHogar {
   font-family: var(--font-display);
   font-weight: 800;
   font-size: var(--fs-24);
+  color: var(--ink) !important;
 }
 .ahorro {
   white-space: nowrap;
+  color: var(--gray);
 }
 .ahorro b {
   font-family: var(--font-display);
   font-weight: 800;
   font-size: var(--fs-24);
   color: var(--green);
+  margin-right: 4px;
 }
 .filaClic {
   cursor: pointer;
 }
-.chev {
-  text-decoration: none;
-  font-weight: 800;
-  color: var(--gray);
-  min-width: var(--touch);
-  min-height: var(--touch);
-  display: inline-grid;
-  place-items: center;
+.notaCaja {
+  position: relative;
+  flex: none;
+  background: var(--bg);
+  border-radius: var(--r-control);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.botonTexto {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  color: var(--green);
+  cursor: pointer;
+  text-align: left;
+}
+.botonTexto:hover {
+  text-decoration: underline;
+}
+/* El botón del chat ocupa la esquina de abajo a la derecha: la nota de la gráfica queda por encima */
+@media (min-width: 1024px) {
+  .rinde {
+    padding-bottom: 44px;
+  }
 }
 .rankMovil {
   list-style: none;
