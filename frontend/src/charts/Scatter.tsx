@@ -27,6 +27,8 @@ interface Props {
   formatoY?: (v: number) => string;
   /** Interpretación del punto en el globo; por defecto dice en qué cuadrante está. */
   interpretar?: (p: Punto) => ReactNode;
+  /** Rótulo corto del eje Y, sin el rango (para gráficas bajas); el globo sigue usando `ejeY`. */
+  rotuloY?: string;
 }
 
 const NF = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 });
@@ -48,6 +50,7 @@ export function Scatter({
   formatoX = (v) => NF.format(v),
   formatoY = (v) => NF.format(v),
   interpretar,
+  rotuloY,
 }: Props) {
   const [ref, ancho] = useAncho<HTMLDivElement>(400);
   const { enPunto, cerrar, globo } = useGlobo(ref);
@@ -203,7 +206,7 @@ export function Scatter({
           fontSize={15}
           fill="#5B615C"
         >
-          {ejeY} ({formatoY(yMin)} a {formatoY(yMax)}) →
+          {rotuloY ? `${rotuloY} →` : `${ejeY} (${formatoY(yMin)} a ${formatoY(yMax)}) →`}
         </text>
         <text x={L} y={alto - 8} fontSize={15} fill="#5B615C">
           {formatoX(xMin)}

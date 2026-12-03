@@ -1,14 +1,15 @@
 import { ConDatos } from '../../app/Estados';
 import { Pagina } from '../../app/Pagina';
 import { CorrelationMatrix } from '../../charts/CorrelationMatrix';
+import { Lienzo } from '../../charts/Lienzo';
+import { Leyenda } from '../../charts/LineChart';
 import { Scatter } from '../../charts/Scatter';
-import { TABS } from '../../config/tabs';
 import { num, pct } from '../../domain/formato';
 import type { HogarDatos, Sistema } from '../../domain/types';
 import { epmService } from '../../services/epmService';
 import { useServicio } from '../../services/useServicio';
-import { Card, CardTitle, cx, TabsRutas } from '../../ui';
-import g from '../pages.module.css';
+import { Card, cx } from '../../ui';
+import { CabezaTarjeta, TabsAnalisis } from './CabeceraAnalisis';
 import p from './epm.module.css';
 
 const r2 = (x: number) => num(x, 2);
@@ -43,14 +44,26 @@ function Contenido({ hogares, s }: { hogares: HogarDatos[]; s: Sistema }) {
       d: c('Consumo', 'ICE') < 0 ? 'A más consumo, menor nota.' : 'El consumo y la nota no van en contra.',
     },
   ];
+  const porProb = [...hogares].sort((a, b) => b.mora.prob - a.mora.prob);
+  const masProb = porProb[0];
+  const masIce = [...hogares].sort((a, b) => b.ice - a.ice)[0];
+  // El que más facturas con mora tiene y las dos probabilidades más altas
+  const marcadosRm = new Set([masMora.id, porProb[0].id, porProb[1].id]);
+  const marcadosCi = new Set([masConsumo.id, menosConsumo.id, masIce.id]);
   return (
-    <div className={g.grid}>
-      <Card className={cx(g.c7, 'solo-pc')} aria-labelledby="corr">
-        <CardTitle id="corr">Correlaciones entre variables</CardTitle>
-        <CorrelationMatrix variables={v} matriz={m} formato={r2} />
+    <div className={p.relaciones}>
+      <Card className={cx(p.analisisCard, 'solo-pc')} aria-labelledby="corr">
+        <CabezaTarjeta id="corr" icono="analisis" titulo="Correlaciones entre variables" />
+        <Leyenda
+          items={[
+            { texto: 'Verde: suben juntas', color: 'var(--green)', tipo: 'punto' },
+            { texto: 'Naranja: una sube y la otra baja', color: 'var(--orange)', tipo: 'punto' },
+          ]}
+        />
+        <CorrelationMatrix variables={v} matriz={m} formato={r2} llenar />
         <p className="muted">
-          Verde: suben juntas. Naranja: una sube y la otra baja. Con {hogares.length} hogares, un solo hogar
-          puede mover mucho una correlación.
+          Con {hogares.length} hogares, un solo hogar puede mover mucho una correlación: sirven para ver
+          tendencias, no causas.
         </p>
       </Card>
       {relaciones.map((x) => (
@@ -64,59 +77,67 @@ function Contenido({ hogares, s }: { hogares: HogarDatos[]; s: Sistema }) {
           <p className="muted">{x.d}</p>
         </Card>
       ))}
-      <div className={cx(g.c5, g.pila)}>
-        <Card className="solo-pc" aria-labelledby="rm">
-          <CardTitle id="rm">Reactiva y probabilidad de mora</CardTitle>
-          <Scatter
-            alto={170}
-            ejeX="Reactiva por kWh"
-            ejeY="Probabilidad de mora"
-            puntos={hogares.map((h) => ({
-              id: h.id,
-              x: h.reactivaPorKwh ?? 0,
-              y: h.mora.prob,
-              color: h.id === masMora.id ? '#D56B00' : '#3E6E53',
-              etiqueta: h.id === masMora.id ? h.id : undefined,
-            }))}
-            formatoX={(x) => num(x, 2)}
-            formatoY={(x) => pct(x)}
-            interpretar={(pt) => {
-              if (pt.id === masMora.id)
-                return `El hogar que más pesa en esta correlación: ${masMora.mora.facturasConMora} de ${masMora.mora.facturasEtiquetadas} facturas con mora.`;
-              const lado = pt.y >= s.mora.umbral ? 'sobre' : 'bajo';
-              const cuanta = pt.x >= medReactiva ? 'más' : 'menos';
-              return `Probabilidad de mora ${lado} el umbral del modelo, con ${cuanta} reactiva que la mitad de los hogares.`;
-            }}
-            descripcion={`Reactiva por kWh frente a probabilidad de mora. Correlación ${r2(c('Reactiva', 'Mora'))}.`}
-          />
-        </Card>
-        <Card aria-labelledby="ci">
-          <CardTitle id="ci">
-            <span className="solo-pc">Consumo e ICE</span>
-            <span className="sr-only">Consumo e ICE</span>
-          </CardTitle>
-          <Scatter
-            alto={190}
-            ejeX="kWh por día"
-            ejeY="ICE"
-            puntos={hogares.map((h) => ({
-              id: h.id,
-              x: h.kwhDia,
-              y: h.ice,
-              color: h.id === masConsumo.id || h.id === menosConsumo.id ? '#D56B00' : '#3E6E53',
-              etiqueta: h.id === masConsumo.id || h.id === menosConsumo.id ? h.id : undefined,
-            }))}
-            formatoX={(x) => `${num(x, 1)} kWh`}
-            formatoY={(x) => num(x, 1)}
-            interpretar={(pt) => {
-              if (pt.id === masConsumo.id) return 'El hogar que más consume por día.';
-              if (pt.id === menosConsumo.id) return 'El hogar que menos consume por día.';
-              return `Consume ${pt.x >= medKwh ? 'más' : 'menos'} que la mitad de los hogares y su ICE ${pt.y >= 60 ? 'está en 60 o más' : 'está por debajo de 60'}.`;
-            }}
-            descripcion={`kWh por día frente al ICE de cada hogar. Correlación ${r2(c('Consumo', 'ICE'))}.`}
-          />
-        </Card>
-      </div>
+      <Card className={cx(p.analisisCard, 'solo-pc')} aria-labelledby="rm">
+        <CabezaTarjeta id="rm" icono="alerta" titulo="Reactiva y probabilidad de mora" />
+        <Lienzo min={140} resta={0}>
+          {(alto) => (
+            <Scatter
+              alto={alto}
+              ejeX="Reactiva por kWh"
+              ejeY="Probabilidad de mora"
+              rotuloY="Mora"
+              puntos={hogares.map((h) => ({
+                id: h.id,
+                x: h.reactivaPorKwh ?? 0,
+                y: h.mora.prob,
+                color: marcadosRm.has(h.id) ? '#D56B00' : '#3E6E53',
+                etiqueta: marcadosRm.has(h.id) ? h.id : undefined,
+              }))}
+              formatoX={(x) => num(x, 2)}
+              formatoY={(x) => pct(x)}
+              interpretar={(pt) => {
+                if (pt.id === masMora.id)
+                  return `El hogar que más pesa en esta correlación: ${masMora.mora.facturasConMora} de ${masMora.mora.facturasEtiquetadas} facturas con mora.`;
+                if (pt.id === masProb.id) return 'La probabilidad de mora más alta de los hogares.';
+                if (pt.id === porProb[1].id) return 'La segunda probabilidad de mora más alta.';
+                const lado = pt.y >= s.mora.umbral ? 'sobre' : 'bajo';
+                const cuanta = pt.x >= medReactiva ? 'más' : 'menos';
+                return `Probabilidad de mora ${lado} el umbral del modelo, con ${cuanta} reactiva que la mitad de los hogares.`;
+              }}
+              descripcion={`Reactiva por kWh frente a probabilidad de mora. Correlación ${r2(c('Reactiva', 'Mora'))}.`}
+            />
+          )}
+        </Lienzo>
+      </Card>
+      <Card className={p.analisisCard} aria-labelledby="ci">
+        <CabezaTarjeta id="ci" icono="nota" titulo="Consumo e ICE" />
+        <Lienzo min={180} resta={0}>
+          {(alto) => (
+            <Scatter
+              alto={alto}
+              ejeX="kWh por día"
+              ejeY="ICE"
+              rotuloY="ICE"
+              puntos={hogares.map((h) => ({
+                id: h.id,
+                x: h.kwhDia,
+                y: h.ice,
+                color: marcadosCi.has(h.id) ? '#D56B00' : '#3E6E53',
+                etiqueta: marcadosCi.has(h.id) ? h.id : undefined,
+              }))}
+              formatoX={(x) => `${num(x, 1)} kWh`}
+              formatoY={(x) => num(x, 1)}
+              interpretar={(pt) => {
+                if (pt.id === masConsumo.id) return 'El hogar que más consume por día.';
+                if (pt.id === menosConsumo.id) return 'El hogar que menos consume por día.';
+                if (pt.id === masIce.id) return 'El ICE más alto de los hogares.';
+                return `Consume ${pt.x >= medKwh ? 'más' : 'menos'} que la mitad de los hogares y su ICE ${pt.y >= 60 ? 'está en 60 o más' : 'está por debajo de 60'}.`;
+              }}
+              descripcion={`kWh por día frente al ICE de cada hogar. Correlación ${r2(c('Consumo', 'ICE'))}.`}
+            />
+          )}
+        </Lienzo>
+      </Card>
     </div>
   );
 }
@@ -124,8 +145,8 @@ function Contenido({ hogares, s }: { hogares: HogarDatos[]; s: Sistema }) {
 export default function Relaciones() {
   const r = useServicio(() => Promise.all([epmService.hogares(), epmService.sistema()]), []);
   return (
-    <Pagina titulo="Análisis" subtitulo="Qué variables se mueven juntas">
-      <TabsRutas label="Análisis" items={TABS.analisis} />
+    <Pagina titulo="Análisis" subtitulo="Qué variables se mueven juntas" accion={<TabsAnalisis pc />}>
+      <TabsAnalisis />
       <ConDatos r={r}>{([hs, s]) => <Contenido hogares={hs} s={s} />}</ConDatos>
     </Pagina>
   );

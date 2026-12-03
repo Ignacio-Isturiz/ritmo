@@ -982,31 +982,180 @@
 }
 
 /* ---------- Análisis ---------- */
-.metodo {
+/* Título de tarjeta con una línea gris debajo */
+.cabezaTextos {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.cabezaTextos h2,
+.cabezaTextos p {
+  margin: 0;
+}
+.cabezaTextos h2 {
+  line-height: 30px;
+}
+/* Patrones: rejilla 7 + 5 en dos filas iguales que llenan la hoja */
+.analisis {
+  display: grid;
+  gap: var(--gap);
+}
+.analisisCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+}
+.analisisGrafica {
+  margin-top: auto;
+  min-width: 0;
+}
+/* Relaciones: la matriz a la izquierda en las dos filas, las dispersiones apiladas a la derecha */
+.relaciones {
+  display: grid;
+  gap: var(--gap);
+}
+@media (min-width: 1024px) {
+  .analisis,
+  .relaciones {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+  .relaciones > :first-child {
+    grid-row: span 2;
+  }
+}
+@media (min-width: 1024px) and (min-height: 720px) {
+  .analisis,
+  .relaciones {
+    height: calc(100vh - 140px);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+  /* La esquina de abajo a la derecha es del botón del chat */
+  .relaciones > :last-child {
+    padding-bottom: 48px;
+  }
+}
+/* Datos y método: cuatro cifras, los seis pasos y dos tarjetas que llenan lo que queda */
+.datos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.datosCifras {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.comoCard {
+  gap: 12px;
+}
+.pasosMetodo {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: grid;
   gap: 12px;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
 }
-.metodo > div {
+.pasosMetodo > li {
   background: var(--bg);
   border-radius: var(--r-control);
-  padding: 12px;
+  padding: 12px 14px;
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
 }
-.tablaSimple {
+.pasoMetodoCab {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pasoMetodoNum {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-inner);
+  background: var(--lime);
+  color: var(--ink);
+  font-weight: 700;
+}
+.pasoMetodoNumOscuro {
+  background: var(--ink);
+  color: var(--white);
+}
+.datosAbajo {
+  display: grid;
+  gap: var(--gap);
+}
+.filasDatos {
   list-style: none;
   margin: 0;
   padding: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
-.tablaSimple li {
+.filasDatos > li {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) auto minmax(0, 1.6fr);
-  gap: 2px 12px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 12px;
   padding: 6px 0;
   border-top: 1px solid var(--line);
+}
+.filasDatos > li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.filasDatos > li > :global(.muted) {
+  grid-column: 1 / -1;
+}
+.valorVerde {
+  color: var(--green);
+  font-weight: 700;
+}
+.pesoValor {
+  display: inline-flex;
   align-items: center;
+  gap: 10px;
+}
+.pesoValor > strong {
+  min-width: 40px;
+  text-align: right;
+}
+@media (min-width: 1024px) {
+  .datosCifras {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .datosAbajo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) and (min-height: 720px) {
+  .datos {
+    height: calc(100vh - 140px);
+  }
+  .datos > * {
+    flex: none;
+  }
+  .datos > .datosAbajo {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  /* La esquina de abajo a la derecha es del botón del chat: los pesos le dejan sitio a la derecha */
+  .datosAbajo > .pesosCard > .filasDatos {
+    padding-right: 44px;
+  }
+  .datos > .datosCifras > * {
+    gap: 8px;
+    padding-top: 18px;
+    padding-bottom: 18px;
+  }
 }
 .relacion {
   display: flex;
@@ -1032,22 +1181,6 @@
 .compacta th {
   padding-top: 7px !important;
   padding-bottom: 7px !important;
-}
-
-/*
- * Datos y método: la última fila ocupa el alto que queda y sus tarjetas tienen scroll propio, solo si la
- * ventana es amplia; con zoom las tarjetas crecen con su contenido.
- */
-@media (min-width: 1280px) and (min-height: 820px) {
-  .filasDatos {
-    grid-template-rows: auto auto minmax(0, 1fr);
-    height: calc(100vh - 186px);
-    min-height: 560px;
-  }
-  .tarjetaScroll {
-    min-height: 0;
-    overflow-y: auto;
-  }
 }
 
 .comoSeCalcula {

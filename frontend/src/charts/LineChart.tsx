@@ -41,9 +41,48 @@ interface Props {
   formato?: (v: number) => string;
   /** Interpretación del punto; por defecto compara las curvas. */
   interpretar?: (i: number) => ReactNode;
+  /** Curva suave (monótona: nunca pasa por encima ni por debajo de los datos). */
+  suave?: boolean;
 }
 
-/** Líneas en SVG propio: rectas entre puntos, puntas redondas, guías horizontales suaves. */
+/**
+ * Trazo cúbico monótono (Fritsch–Carlson) por los puntos: suaviza sin inventar picos ni valles
+ * que no estén en los datos.
+ */
+export function curvaMonotona(p: [number, number][]): string {
+  const n = p.length;
+  if (n < 2) return '';
+  const d = p.slice(1).map(([x1, y1], i) => (y1 - p[i][1]) / (x1 - p[i][0] || 1));
+  const m = p.map((_, i) => {
+    if (i === 0) return d[0];
+    if (i === n - 1) return d[n - 2];
+    return d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
+  });
+  for (let i = 0; i < n - 1; i++) {
+    if (d[i] === 0) {
+      m[i] = 0;
+      m[i + 1] = 0;
+      continue;
+    }
+    const a = m[i] / d[i];
+    const b = m[i + 1] / d[i];
+    const h = a * a + b * b;
+    if (h > 9) {
+      const t = 3 / Math.sqrt(h);
+      m[i] = t * a * d[i];
+      m[i + 1] = t * b * d[i];
+    }
+  }
+  const f = (v: number) => v.toFixed(1);
+  let s = `M${f(p[0][0])},${f(p[0][1])}`;
+  for (let i = 0; i < n - 1; i++) {
+    const dx = (p[i + 1][0] - p[i][0]) / 3;
+    s += `C${f(p[i][0] + dx)},${f(p[i][1] + m[i] * dx)} ${f(p[i + 1][0] - dx)},${f(p[i + 1][1] - m[i + 1] * dx)} ${f(p[i + 1][0])},${f(p[i + 1][1])}`;
+  }
+  return s;
+}
+
+/** Líneas en SVG propio: rectas entre puntos (o curva suave), puntas redondas, guías horizontales suaves. */
 export function LineChart({
   series,
   alto = 200,
@@ -59,6 +98,7 @@ export function LineChart({
   unidad = 'kWh',
   formato = (v) => NF.format(v),
   interpretar,
+  suave,
 }: Props) {
   const [ref, medido] = useAncho<HTMLDivElement>();
   const { enPunto, cerrar, globo } = useGlobo(ref);
@@ -121,18 +161,26 @@ export function LineChart({
           const yy = pad + (i / lineasGuia) * (alto - pad * 2);
           return <line key={i} x1={0} x2={ancho} y1={yy} y2={yy} stroke={guia} strokeWidth={1} />;
         })}
-        {series.map((sr) => (
-          <polyline
-            key={sr.id}
-            fill="none"
-            stroke={sr.color}
-            strokeWidth={sr.grosor ?? 2.5}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeDasharray={sr.discontinua ? '6 5' : undefined}
-            points={sr.valores.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')}
-          />
-        ))}
+        {series.map((sr) => {
+          const pts = sr.valores.map((v, i): [number, number] => [x(i), y(v)]);
+          const trazo = {
+            fill: 'none',
+            stroke: sr.color,
+            strokeWidth: sr.grosor ?? 2.5,
+            strokeLinecap: 'round' as const,
+            strokeLinejoin: 'round' as const,
+            strokeDasharray: sr.discontinua ? '6 5' : undefined,
+          };
+          return suave ? (
+            <path key={sr.id} d={curvaMonotona(pts)} {...trazo} />
+          ) : (
+            <polyline
+              key={sr.id}
+              points={pts.map(([px, py]) => `${px.toFixed(1)},${py.toFixed(1)}`).join(' ')}
+              {...trazo}
+            />
+          );
+        })}
         {activo !== null && (
           <g pointerEvents="none">
             <line

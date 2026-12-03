@@ -155,6 +155,25 @@
   color: var(--gray);
   margin-top: 6px;
 }
+/* Mapa que llena su tarjeta: siete filas iguales que reparten el alto */
+.calorLleno {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.calorLleno > .calor {
+  flex: 1 1 auto;
+  min-height: 0;
+  grid-auto-rows: minmax(0, 1fr);
+  align-items: stretch;
+}
+.calorLleno .calorDia {
+  align-self: center;
+}
+.calorLleno .celda {
+  aspect-ratio: auto;
+}
 
 /* Matriz de correlación */
 .matriz {
@@ -181,6 +200,34 @@
   place-items: center;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+
+/* Matriz que llena su tarjeta: celdas altas, cifras de 24 y nombres de fila en negrita */
+.matrizLlena {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.matrizLlena > .matriz {
+  flex: 1 1 auto;
+  min-height: 0;
+  align-items: stretch;
+}
+.matrizLlena .matrizCab {
+  align-self: end;
+  padding-bottom: 2px;
+}
+.matrizLlena .matrizFila {
+  align-self: center;
+  font-weight: 700;
+}
+.matrizLlena .matrizCelda {
+  min-height: 0;
+  border-radius: var(--r-control);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-24);
 }
 
 /* Barra apilada */
