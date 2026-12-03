@@ -19,20 +19,28 @@ const GLIFOS = {
 };
 export type GlyphName = keyof typeof GLIFOS;
 
-/** Glifo de señal NILM: la forma del ícono es la forma de la señal. Caja de 56 × 44 con su color al 8 %. */
-export function Glyph({ name, color, size = 'md' }: { name: GlyphName; color: string; size?: 'md' | 'sm' }) {
+const CAJA = { md: s.glyph, sm: s.glyphSm, cuadro: s.glyphCuadro };
+const TRAZO = { md: [40, 20], sm: [28, 14], cuadro: [32, 16] };
+const ICONO = { md: 22, sm: 18, cuadro: 22 };
+
+/**
+ * Glifo de señal NILM: la forma del ícono es la forma de la señal. Caja de 56 × 44 (`cuadro`: 44 × 44,
+ * la de las pistas) con su color al 8 %.
+ */
+export function Glyph({
+  name,
+  color,
+  size = 'md',
+}: {
+  name: GlyphName;
+  color: string;
+  size?: 'md' | 'sm' | 'cuadro';
+}) {
   const G = GLIFOS[name];
+  const [w, h] = TRAZO[size];
   return (
-    <span
-      className={size === 'sm' ? s.glyphSm : s.glyph}
-      style={{ color, background: `${color}14` }}
-      aria-hidden="true"
-    >
-      {name === 'consumo' ? (
-        <G width={size === 'sm' ? 18 : 22} height={size === 'sm' ? 18 : 22} />
-      ) : (
-        <G width={size === 'sm' ? 28 : 40} height={size === 'sm' ? 14 : 20} />
-      )}
+    <span className={CAJA[size]} style={{ color, background: `${color}14` }} aria-hidden="true">
+      {name === 'consumo' ? <G width={ICONO[size]} height={ICONO[size]} /> : <G width={w} height={h} />}
     </span>
   );
 }

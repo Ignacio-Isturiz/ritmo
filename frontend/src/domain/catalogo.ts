@@ -32,7 +32,7 @@ export const ORDEN_SEGMENTOS: SegmentoId[] = [
 export type GlifoId = Exclude<SenalId, 'diurno'> | 'dia';
 export const SENALES: Record<SenalId, { nombre: string; color: string; glifo: GlifoId }> = {
   base: { nombre: 'Carga permanente', color: '#007934', glifo: 'base' },
-  punta: { nombre: 'Uso en hora punta', color: '#8A6200', glifo: 'punta' },
+  punta: { nombre: 'Uso en hora punta', color: '#D56B00', glifo: 'punta' },
   potencia: { nombre: 'Alta potencia', color: '#D56B00', glifo: 'potencia' },
   motores: { nombre: 'Motores (reactiva)', color: '#3F6F8F', glifo: 'motores' },
   diurno: { nombre: 'Consumo de día', color: '#5B615C', glifo: 'dia' },
