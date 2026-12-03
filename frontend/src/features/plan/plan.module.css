@@ -23,8 +23,9 @@
   gap: 8px;
 }
 .num {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
+  font-size: var(--fs-24);
   flex: none;
   border-radius: var(--r-inner);
   display: grid;
@@ -54,6 +55,11 @@
   flex-direction: column;
   gap: 4px;
 }
+.detalle {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 .parte {
   display: flex;
   align-items: center;
@@ -81,7 +87,7 @@
 }
 .heroCifras {
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
   gap: 12px;
   flex-wrap: wrap;
 }
@@ -134,6 +140,106 @@
   color: var(--gray);
   font-weight: 600;
 }
+/* «≈» de la cifra del plan: 24 px, a la altura de la unidad */
+.aprox {
+  font-size: var(--fs-24);
+  vertical-align: middle;
+  line-height: 1;
+  margin-right: 6px;
+}
+.heroPesos {
+  margin-top: 8px;
+  white-space: nowrap;
+}
+
+/* Pantalla de un vistazo: héroe, pasos (llenan el alto) y la franja de El Niño */
+.pantallaPlan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.pantallaPlan > * {
+  flex: none;
+}
+@media (min-width: 1024px) and (min-height: 720px) {
+  .pantallaPlan {
+    height: calc(100vh - 140px);
+  }
+  .pantallaPlan > .pasos {
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-rows: auto auto auto auto minmax(0, 1fr);
+  }
+  .pantallaPlan .porque {
+    margin-top: 8px;
+    align-self: stretch;
+  }
+}
+
+/* El Niño en una franja: título y tres datos separados por líneas */
+.nino {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.85fr) minmax(0, 0.8fr) minmax(0, 1.15fr);
+  column-gap: 16px;
+  align-items: center;
+  padding: 20px;
+}
+/* Como en el diseño: el último dato deja libre la esquina del botón de chat */
+@media (min-width: 1280px) {
+  .nino {
+    padding-right: 84px;
+  }
+}
+.nino > * + * {
+  border-left: 1px solid var(--line);
+  padding-left: 16px;
+  align-self: stretch;
+}
+.ninoTitulo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.ninoTitulo h2 {
+  margin: 0;
+}
+.ninoDato {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+.ninoDato strong {
+  font-family: var(--font-display);
+  font-size: var(--fs-24);
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.ninoDato strong.ninoNombre {
+  white-space: normal;
+}
+.ninoNaranja {
+  color: var(--orange-ink);
+}
+.ninoVerde {
+  color: var(--green);
+}
+@media (max-width: 1023px) {
+  .nino {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .ninoTitulo {
+    grid-column: 1 / -1;
+  }
+  .nino > * + * {
+    border-left: 0;
+    padding-left: 0;
+    margin-left: 0;
+  }
+}
+
 .aporte {
   display: flex;
   align-items: center;
@@ -159,7 +265,56 @@
 
 /* Simulador */
 .simIzq {
-  gap: 14px;
+  gap: 16px;
+}
+.simCabeza {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.simCabeza h2,
+.simCabeza p {
+  margin: 0;
+}
+/* Cifra, barra y atajos: al centro del espacio libre */
+.simControles {
+  margin-block: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.atajos button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-inline: 4px;
+}
+.ahorraCifras {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.signoPeso {
+  font-size: var(--fs-24);
+  vertical-align: top;
+  line-height: 1;
+  margin-right: 4px;
+}
+.simDer {
+  gap: 12px;
+}
+/* Como en el diseño: el texto del aviso deja libre la esquina del botón de chat */
+@media (min-width: 1280px) {
+  .simAviso > * {
+    padding-right: 84px;
+  }
+}
+.simBarras {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
 .ahorraBox {
   margin-top: auto;
@@ -171,7 +326,7 @@
 }
 .comparar {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: center;
 }
 .comparar > * > * {
@@ -179,9 +334,10 @@
   border-bottom: 1px solid var(--line);
 }
 .cab {
+  white-space: nowrap;
   border-bottom: 0 !important;
   border-radius: var(--r-control);
-  padding: 10px 16px !important;
+  padding: 10px 12px !important;
   margin: 0 4px;
   font-family: var(--font-display);
   font-weight: 800;

@@ -424,7 +424,7 @@
   white-space: nowrap;
   min-height: var(--touch);
   border-radius: var(--r-control);
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--line);
   background: var(--white);
   font-weight: 700;
   cursor: pointer;
@@ -659,6 +659,11 @@
   background: var(--white);
   border-radius: var(--r-surface);
   flex-wrap: wrap;
+}
+/* El texto va junto al chip; baja de línea solo si no cabe */
+.aviso > span:last-child {
+  flex: 1 1 320px;
+  min-width: 0;
 }
 
 /* Modo «¿Qué es esto?» del asistente: las tarjetas invitan a tocarlas */

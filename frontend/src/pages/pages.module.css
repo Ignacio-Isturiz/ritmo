@@ -125,10 +125,9 @@
  * Con zoom alto o ventanas bajas las tarjetas crecen con su contenido y la página se desplaza,
  * en lugar de apretar el contenido dentro de cajas fijas.
  */
-@media (min-width: 1280px) and (min-height: 820px) {
+@media (min-width: 1024px) and (min-height: 720px) {
   .alto {
-    height: calc(100vh - 128px);
-    min-height: 600px;
+    height: calc(100vh - 140px);
   }
   .filaFlexible {
     grid-template-rows: minmax(0, 1fr) auto;

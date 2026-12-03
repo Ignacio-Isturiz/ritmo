@@ -29,13 +29,13 @@ export const ORDEN_SEGMENTOS: SegmentoId[] = [
 ];
 
 /** Pistas NILM del notebook. `glifo` es el SVG de src/assets/glifos que dibuja su forma. */
-export type GlifoId = Exclude<SenalId, 'diurno'> | 'consumo';
+export type GlifoId = Exclude<SenalId, 'diurno'> | 'dia';
 export const SENALES: Record<SenalId, { nombre: string; color: string; glifo: GlifoId }> = {
   base: { nombre: 'Carga permanente', color: '#007934', glifo: 'base' },
   punta: { nombre: 'Uso en hora punta', color: '#8A6200', glifo: 'punta' },
   potencia: { nombre: 'Alta potencia', color: '#D56B00', glifo: 'potencia' },
   motores: { nombre: 'Motores (reactiva)', color: '#3F6F8F', glifo: 'motores' },
-  diurno: { nombre: 'Consumo de día', color: '#5B615C', glifo: 'consumo' },
+  diurno: { nombre: 'Consumo de día', color: '#5B615C', glifo: 'dia' },
   solar: { nombre: 'Autogeneración solar', color: '#5B615C', glifo: 'solar' },
 };
 
@@ -123,4 +123,13 @@ export const USOS: Record<CategoriaUso, { nombre: string; color: string }> = {
   motores: { nombre: 'Lavadora y otros motores', color: '#3C6E9F' },
   noche: { nombre: 'Iluminación y TV', color: '#D5A000' },
   sin_identificar: { nombre: 'Otros equipos', color: '#C9CEC7' },
+};
+
+/** Nombres cortos para tarjetas estrechas (cliente). */
+export const USOS_CORTO: Record<CategoriaUso, string> = {
+  base: 'Nevera y en espera',
+  potentes: 'Ducha y potentes',
+  motores: 'Lavadora y motores',
+  noche: 'Iluminación y TV',
+  sin_identificar: 'Otros equipos',
 };

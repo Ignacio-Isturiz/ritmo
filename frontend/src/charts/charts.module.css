@@ -173,6 +173,8 @@
 }
 .calorLleno .celda {
   aspect-ratio: auto;
+  /* En celular la tarjeta no tiene alto fijo: las celdas no se aplastan */
+  min-height: 20px;
 }
 
 /* Matriz de correlación */

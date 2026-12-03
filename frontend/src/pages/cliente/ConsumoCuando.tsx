@@ -7,17 +7,7 @@ import { colorCalor, Heatmap } from '../../charts/Heatmap';
 import { EJE_24H, Leyenda, LineChart } from '../../charts/LineChart';
 import { Lienzo } from '../../charts/Lienzo';
 import { TABS } from '../../config/tabs';
-import {
-  capital,
-  DIAS,
-  hora,
-  mesAnio,
-  mesInicial,
-  mesNombre,
-  num,
-  pct,
-  pctSigno,
-} from '../../domain/formato';
+import { capital, DIAS, hora, mesAnio, mesInicial, mesNombre, num, pct } from '../../domain/formato';
 import type { HogarCliente, Sistema } from '../../domain/types';
 import {
   frenteAlMesAnterior,
@@ -27,7 +17,7 @@ import {
 } from '../../features/hogar/consumo';
 import { TarjetaRitmo } from '../../features/hogar/Ritmo';
 import { useServicio } from '../../services/useServicio';
-import { Card, CardHead, CardTitle, Cifra, cx, Segmented, Stat, TabsRutas } from '../../ui';
+import { Card, cx, IconTile, Segmented, StatCard, TabsRutas } from '../../ui';
 import g from '../pages.module.css';
 import s from './consumo.module.css';
 
@@ -38,8 +28,6 @@ const VISTAS: { valor: Vista; label: string }[] = [
   { valor: 'semana', label: 'Tu semana' },
   { valor: 'meses', label: 'Mes a mes' },
 ];
-
-const PISTA = 'Pasa el cursor (o toca) la gráfica para leer cada punto.';
 
 function comparaSimilares(dif: number, n: number) {
   if (Math.abs(dif) < 0.05) return <>Gastas casi lo mismo que {n} hogares parecidos al tuyo.</>;
@@ -72,6 +60,7 @@ function VistaDia({ h }: { h: HogarCliente }) {
           <LineChart
             alto={alto}
             eje={EJE_24H}
+            suave
             banda={{ desde: 18, hasta: 20, color: '#FFE6CC' }}
             series={[
               {
@@ -116,6 +105,7 @@ function VistaSemana({ h }: { h: HogarCliente }) {
         matriz={h.perfilSemana}
         filas={DIAS}
         etiquetaHora={hora}
+        llenar
         descripcion={`Consumo por hora y día de la semana. El máximo: ${momentoMaximo(h)}.`}
       />
     </>
@@ -173,65 +163,84 @@ function CuandoCard({ h, className }: { h: HogarCliente; className?: string }) {
   const [vista, setVista] = useState<Vista>('dia');
   return (
     <Card className={cx(s.cuando, className)} aria-labelledby="cuando">
-      <CardHead>
-        <CardTitle id="cuando">Cuándo usas la energía</CardTitle>
+      <div className={s.cabeza}>
+        <IconTile name="consumo" />
+        <h2 id="cuando" className="t-24">
+          Cuándo usas la energía
+        </h2>
         <Segmented label="Ver el consumo por" opciones={VISTAS} valor={vista} onCambio={setVista} />
-      </CardHead>
+      </div>
       {vista === 'dia' && <VistaDia h={h} />}
       {vista === 'semana' && <VistaSemana h={h} />}
       {vista === 'meses' && <VistaMeses h={h} />}
-      <p className={cx(s.pista, 'solo-pc')}>{PISTA}</p>
     </Card>
   );
+}
+
+/** «−4», «+9», «0»: el signo va con la cifra y el «%» como unidad. */
+function conSigno(x: number): string {
+  const v = Math.round(x);
+  if (v > 0) return `+${num(v)}`;
+  if (v < 0) return `−${num(-v)}`;
+  return '0';
 }
 
 function Contenido({ h, ritmos }: { h: HogarCliente; ritmos: Sistema['ritmos'] }) {
   const ref = h.mesReferencia;
   const dif = h.similares.difPct;
   return (
-    <div className={g.grid}>
-      <Card className={cx(g.c3, g.m1, g.mo2)} data-guia="consumo-cifras">
-        <Stat
-          label={capital(mesAnio(ref.mes))}
-          nota={<span className="solo-pc">{frenteAlMesAnterior(h)}</span>}
-        >
-          <Cifra valor={ref.kwh} formato={(x) => num(x)} unidad="kWh" />
-        </Stat>
-      </Card>
-      <Card className={cx(g.c3, g.m1, g.mo2)}>
-        <Stat label="Por día" nota={<span className="solo-pc">Máximo: {momentoMaximo(h)}</span>}>
-          <Cifra valor={promedioDiaMes(h)} formato={(x) => num(x, 1)} unidad="kWh" />
-        </Stat>
-      </Card>
-      <Card className={cx(g.c3, g.m1, g.mo2)} data-guia="similares">
-        <Stat
-          label="Frente a similares"
-          nota={<span className="solo-pc">{h.similares.n} hogares anónimos con tu ritmo</span>}
-        >
-          <Cifra
-            valor={dif * 100}
-            formato={(x) => pctSigno(x / 100)}
-            color={dif > 0 ? 'var(--orange)' : 'var(--green)'}
-          />
-        </Stat>
-      </Card>
+    <div className={cx(g.grid, g.alto, g.filasIguales, s.pantalla)}>
+      <StatCard
+        icono="consumo"
+        className={cx(g.c3, g.m1, g.mo2)}
+        data-guia="consumo-cifras"
+        label={capital(mesAnio(ref.mes))}
+        valor={ref.kwh}
+        formato={(x) => num(x)}
+        unidad="kWh"
+        nota={<span className="solo-pc">{frenteAlMesAnterior(h)}</span>}
+      />
+      <StatCard
+        icono="energia"
+        className={cx(g.c3, g.m1, g.mo2)}
+        label="Por día"
+        valor={promedioDiaMes(h)}
+        formato={(x) => num(x, 1)}
+        unidad="kWh"
+        nota={<span className="solo-pc">Máximo: {momentoMaximo(h)}</span>}
+      />
+      <StatCard
+        icono="hogares"
+        className={cx(g.c3, g.m1, g.mo2)}
+        data-guia="similares"
+        label="Frente a similares"
+        valor={dif * 100}
+        formato={conSigno}
+        unidad="%"
+        color={dif > 0 ? 'var(--orange)' : 'var(--green)'}
+        nota={<span className="solo-pc">{h.similares.n} hogares anónimos con tu ritmo</span>}
+      />
       {h.aviso ? (
-        <Card tono="durazno" className={cx(g.c3, g.mo4)} aria-label="Aviso">
-          <span className="strong" style={{ color: 'var(--orange-ink)' }}>
-            Aviso
+        <Card tono="durazno" className={cx(g.c3, g.mo4, s.aviso)} aria-labelledby="aviso">
+          <span className={s.avisoCab}>
+            <IconTile name="alerta" tone="orange" />
+            <span id="aviso">Aviso</span>
           </span>
-          <h2>{h.aviso.dias} días casi en cero</h2>
+          <h2 className={s.avisoTitulo}>{h.aviso.dias} días casi en cero</h2>
           <p className="muted">Tu medidor marcó casi nada esos días. ¿Estuviste fuera?</p>
         </Card>
       ) : (
-        <Card className={cx(g.c3, g.m1, g.mo2)}>
-          <Stat
-            label="En hora punta"
-            nota={<span className="solo-pc">De 6 a 9 p. m., la hora más cara</span>}
-          >
-            <Cifra valor={h.pctPunta * 100} formato={(x) => `${num(x)} %`} color="var(--orange)" />
-          </Stat>
-        </Card>
+        <StatCard
+          icono="alerta"
+          tonoIcono="orange"
+          className={cx(g.c3, g.m1, g.mo2)}
+          label="En hora punta"
+          valor={h.pctPunta * 100}
+          formato={(x) => num(x)}
+          unidad="%"
+          color="var(--orange)"
+          nota={<span className="solo-pc">De 6 a 9 p. m., la hora más cara</span>}
+        />
       )}
 
       <CuandoCard h={h} className={cx(g.c8, g.mo1)} />
@@ -240,13 +249,12 @@ function Contenido({ h, ritmos }: { h: HogarCliente; ritmos: Sistema['ritmos'] }
         curvas={ritmos}
         perfil24={h.perfil24}
         vista="cliente"
-        className={cx(g.c4, g.mo3)}
+        className={cx(g.c4, g.mo3, s.ritmo)}
       />
       <p className="sr-only">{`En hora punta usas el ${pct(h.pctPunta)} de tu energía.`}</p>
     </div>
   );
 }
-
 export default function ConsumoCuando() {
   const cliente = useCliente();
   const r = useServicio(() => Promise.all([cliente.hogar(), cliente.contexto()]), [cliente]);
@@ -255,8 +263,18 @@ export default function ConsumoCuando() {
       ? `Hogar ${r.datos[0].id} · datos del reto hasta ${mesAnio(r.datos[0].mesReferencia.mes)}`
       : undefined;
   return (
-    <Pagina titulo="Consumo" subtitulo={sub}>
-      <TabsRutas label="Consumo" items={TABS.consumo} />
+    <Pagina
+      titulo="Consumo"
+      subtitulo={sub}
+      accion={
+        <div className="solo-pc">
+          <TabsRutas label="Consumo" items={TABS.consumo} />
+        </div>
+      }
+    >
+      <div className="solo-movil">
+        <TabsRutas label="Consumo" items={TABS.consumo} />
+      </div>
       <ConDatos r={r}>{([h, c]) => <Contenido h={h} ritmos={c.ritmos} />}</ConDatos>
     </Pagina>
   );

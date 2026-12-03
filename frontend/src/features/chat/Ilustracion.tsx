@@ -21,7 +21,7 @@ const GLIFOS: Record<string, { glifo: GlyphName; color: string }> = {
   punta: { glifo: 'punta', color: '#d56b00' },
   potencia: { glifo: 'potencia', color: '#8a6200' },
   motores: { glifo: 'motores', color: '#3f6f8f' },
-  diurno: { glifo: 'consumo', color: '#8a6200' },
+  diurno: { glifo: 'dia', color: '#8a6200' },
   solar: { glifo: 'solar', color: '#007934' },
 };
 

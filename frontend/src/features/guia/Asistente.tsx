@@ -417,15 +417,15 @@ export function Asistente() {
         aria-label="Pregúntale a Ritmo"
         hidden={!guia.abierto}
       >
+        {/* Se cierra con el botón del chat (que pasa a ser una equis) o con Escape */}
         <header className={s.cabeza}>
-          <Simbolo size={28} />
+          <span className={s.logoTile} aria-hidden="true">
+            <Simbolo size={28} />
+          </span>
           <div className={s.cabezaTexto}>
             <strong>Pregúntale a Ritmo</strong>
             <span>Te explico la pantalla y te llevo a lo que buscas</span>
           </div>
-          <button type="button" className={s.cerrar} onClick={guia.cerrar} aria-label="Cerrar el asistente">
-            ×
-          </button>
         </header>
         {datos ? (
           <Conversacion ctx={datos.ctx} descargar={datos.descargar} />

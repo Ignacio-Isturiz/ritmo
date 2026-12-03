@@ -36,6 +36,7 @@
 }
 .burbujaAbierta {
   background: var(--lime);
+  border-radius: var(--r-control);
 }
 .equis {
   font-size: var(--fs-24);
@@ -119,8 +120,8 @@
 .cabeza {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 14px 14px 12px 18px;
+  gap: 12px;
+  padding: 16px 18px 14px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.14);
 }
 .cabezaTexto {
@@ -129,22 +130,24 @@
   flex: 1;
   min-width: 0;
 }
+.logoTile {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-control);
+  background: rgba(14, 42, 28, 0.55);
+}
 .cabezaTexto strong {
-  font-size: var(--fs-15);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-24);
+  line-height: 30px;
 }
 .cabezaTexto span {
   font-size: var(--fs-15);
   opacity: 0.8;
-}
-.cerrar {
-  border: 0;
-  background: rgba(255, 255, 255, 0.12);
-  color: var(--white);
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  font-size: var(--fs-24);
-  cursor: pointer;
 }
 .cuerpo {
   flex: 1;
@@ -169,10 +172,16 @@
 }
 .kicker {
   font-size: var(--fs-15);
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: 700;
   color: var(--lime);
+}
+/* En el panel oscuro la acción principal va en cítrico */
+.aqui .btnPrimario {
+  background: var(--lime);
+  color: var(--ink);
+}
+.aqui .btnPrimario:hover {
+  background: #8fe31a;
 }
 .pista {
   font-size: var(--fs-15);
@@ -238,14 +247,14 @@
   min-height: var(--touch);
   border-radius: var(--r-control);
   border: 0;
-  background: var(--lime);
-  color: var(--ink);
+  background: var(--ink);
+  color: var(--lime);
   font-weight: 700;
   padding: 0 14px;
   cursor: pointer;
 }
 .enviar:disabled {
-  opacity: 0.5;
+  opacity: 0.75;
   cursor: default;
 }
 .cargando {
