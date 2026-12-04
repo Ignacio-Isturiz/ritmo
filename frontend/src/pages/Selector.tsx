@@ -31,7 +31,13 @@ export function Selector() {
             <span className={s.etiquetaLime}>Rol EPM</span>
             <h3 id="rol-epm">Ver todos los hogares</h3>
             <p>A quién atender primero, por qué y cuánto aporta cada plan ante El Niño.</p>
-            <ButtonLink to={RUTAS.epm.panel} variante="lime" pequeno aria-label="Entrar como EPM">
+            <ButtonLink
+              to={RUTAS.epm.panel}
+              variante="lime"
+              pequeno
+              className={s.entrar}
+              aria-label="Entrar como EPM"
+            >
               Entrar
             </ButtonLink>
           </section>
@@ -42,7 +48,12 @@ export function Selector() {
               Tu nota, en qué se va tu energía y tu plan de ahorro. Elige el hogar que quieres analizar.
             </p>
             <SelectorHogar valor={hogarId} onCambiar={elegirHogar} className={s.selectorHogar} />
-            <ButtonLink to={RUTAS.cliente.inicio} pequeno aria-label="Entrar como cliente">
+            <ButtonLink
+              to={RUTAS.cliente.inicio}
+              pequeno
+              className={s.entrar}
+              aria-label="Entrar como cliente"
+            >
               Entrar
             </ButtonLink>
           </section>

@@ -74,7 +74,11 @@
     justify-content: space-between;
     gap: 8px;
   }
-  .cabezaPc {
+  /* En celular la hora ya va en el navegador de horas: queda solo el rótulo de señales, a lo ancho */
+  .rotulosPar.cabezaPc {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rotulosPar.cabezaPc > :first-child {
     display: none;
   }
   .escena {

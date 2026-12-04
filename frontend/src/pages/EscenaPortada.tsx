@@ -116,7 +116,7 @@ export function EscenaPortada() {
               <path d="M3 1.5v11l9.5-5.5z" fill="currentColor" />
             )}
           </svg>
-          {andando ? 'Pausar' : 'Reproducir'}
+          <span className={s.pausaTexto}>{andando ? 'Pausar' : 'Reproducir'}</span>
         </button>
       </div>
 

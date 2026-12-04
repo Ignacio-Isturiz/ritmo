@@ -100,7 +100,10 @@ export function BarrioCard({ casas, perfilPromedio, seleccion, onSeleccion, hoga
           <span className={s.rotuloCifra}>{hora(h)}</span>
         </div>
         {rotulo && (
-          <div className={cx('vidrio', !noche && 'vidrio-dia', s.rotulo, s.rotuloCompacto)}>{rotulo}</div>
+          // En celular este dato va en una tarjeta propia, bajo la escena
+          <div className={cx('vidrio', !noche && 'vidrio-dia', s.rotulo, s.rotuloCompacto, 'solo-pc')}>
+            {rotulo}
+          </div>
         )}
       </div>
       <div ref={lienzo} className={s.lienzo}>

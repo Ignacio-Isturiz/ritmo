@@ -41,7 +41,7 @@ export function NotaResumen({
         <span className="solo-movil">Tu nota</span>
       </span>
       <div className={cx(pagina && s.notaCifra)}>
-        <Cifra valor={ice} formato={(x) => num(x)} unidad="/100" />
+        <Cifra valor={ice} formato={(x) => num(x)} unidad="/100" grandeEnMovil />
         <span className="solo-pc">
           <Chip tono={tonoBanda(banda)}>{BANDAS[banda].chip}</Chip>
         </span>

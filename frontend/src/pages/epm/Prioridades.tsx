@@ -103,6 +103,7 @@ function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Siste
   return (
     <>
       <Card tono="crema" className="solo-movil">
+        <span className="muted">Se ordena por </span>
         <span className="strong">
           {pct(PESO_AHORRO)} ahorro posible + {pct(PESO_MORA)} riesgo de mora
         </span>
@@ -112,10 +113,9 @@ function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Siste
           <div className={p.cabeza}>
             <IconTile name="prioridades" />
             <h2 id="atender" className="t-24">
-              <span className="solo-pc">A quién atender primero</span>
-              <span className="sr-only solo-movil">Lista de prioridades</span>
+              A quién atender primero
             </h2>
-            <span className={cx('muted', 'solo-pc', p.cabezaNota)}>Toca un hogar para abrir su ficha</span>
+            <span className={cx('muted', p.cabezaNota)}>Toca un hogar para abrir su ficha</span>
           </div>
           <div className={cx(p.rankCaja, 'solo-pc')}>
             <table className={cx(g.tabla, p.rank)}>

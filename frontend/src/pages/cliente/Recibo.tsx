@@ -37,7 +37,7 @@ function Contenido({ h }: { h: HogarCliente }) {
             <span className="solo-movil">{r.estado}</span>
           </Chip>
         </div>
-        <Cifra valor={r.valor} formato={pesos} />
+        <Cifra valor={r.valor} formato={pesos} grandeEnMovil />
         <div className="solo-pc">
           <StackBar
             alto={20}

@@ -45,22 +45,24 @@
   gap: 12px;
   flex-wrap: wrap;
 }
+/* Historial en celular: filas separadas por una línea, alineadas con el título de la tarjeta */
 .facturas {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
 }
 .factura {
-  background: var(--white);
-  border-radius: var(--r-surface);
-  padding: 16px 18px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 4px 12px;
   align-items: center;
+}
+.factura > :nth-child(even) {
+  justify-self: end;
 }
 
 /* Recibo explicado: una sola fila que llena la ventana (el aviso va solo en celular) */

@@ -253,6 +253,11 @@
   color: var(--gray);
 }
 
+/* «Entrar» siempre al pie de su tarjeta: con los roles lado a lado, los dos botones quedan alineados */
+.rol > .entrar {
+  margin-top: auto;
+}
+
 @media (max-width: 1023px) {
   .izq {
     padding: 8px 4px;
@@ -260,10 +265,55 @@
   }
   .escena {
     padding: 16px;
-    min-height: 480px;
+    min-height: 0;
   }
+  /* Rótulo y botón en una fila: el rótulo usa el ancho libre */
   .cabeza {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+  }
+  .reloj {
+    flex: 1 1 auto;
+  }
+  /* El sol y la luna recorren el cielo bajo el rótulo, sin pasar detrás del botón */
+  .cielo {
+    top: 120px;
+  }
+  .astro {
+    top: calc(var(--ay) * 0.45);
+  }
+  .lienzo {
+    min-height: 300px;
+  }
+}
+
+/* Celular: botones a todo el ancho (fáciles de tocar) y la pausa solo con su ícono */
+@media (max-width: 719px) {
+  .rol {
+    padding: 20px;
+  }
+  .rol > .entrar,
+  .selectorHogar {
+    align-self: stretch;
+    max-width: none;
+  }
+  .rol > .entrar {
+    height: 48px;
+    justify-content: center;
+    margin-top: 4px;
+  }
+  .pausa {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .pausaTexto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 
@@ -275,6 +325,9 @@
   }
   .selectorHogar {
     max-width: none;
+  }
+  .lienzo {
+    min-height: 420px;
   }
 }
 

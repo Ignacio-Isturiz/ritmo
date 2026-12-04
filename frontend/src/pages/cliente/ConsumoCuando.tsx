@@ -211,14 +211,19 @@ function Contenido({ h, ritmos }: { h: HogarCliente; ritmos: Sistema['ritmos'] }
       />
       <StatCard
         icono="hogares"
-        className={cx(g.c3, g.m1, g.mo2)}
+        // Con el aviso en su lugar, en celular esta cifra queda sola: ocupa la fila entera
+        className={cx(g.c3, !h.aviso && g.m1, g.mo2)}
         data-guia="similares"
         label="Frente a similares"
         valor={dif * 100}
         formato={conSigno}
         unidad="%"
         color={dif > 0 ? 'var(--orange)' : 'var(--green)'}
-        nota={<span className="solo-pc">{h.similares.n} hogares anónimos con tu ritmo</span>}
+        nota={
+          <span className={h.aviso ? undefined : 'solo-pc'}>
+            {h.similares.n} hogares anónimos con tu ritmo
+          </span>
+        }
       />
       {h.aviso ? (
         <Card tono="durazno" className={cx(g.c3, g.mo4, s.aviso)} aria-labelledby="aviso">

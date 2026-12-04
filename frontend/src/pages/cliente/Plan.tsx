@@ -115,7 +115,7 @@ function Contenido({ h, alza }: { h: HogarCliente; alza: number }) {
                 color="var(--lime)"
               />
               <span className={cx('t-24', s.heroPesos)}>≈ {pesos(h.ahorro.pesosMes)}</span>
-              <span className={cx('solo-movil', g.claro)}>· estimación</span>
+              <span className={cx('solo-movil', g.claro, s.heroNota)}>Es una estimación</span>
             </div>
             <span className={cx(s.tarifa, 'solo-pc')}>
               Con la tarifa de tu último recibo: {pesos(h.tarifa)} por kWh

@@ -95,6 +95,19 @@ export function EscenaHogar({
       {interactiva && (
         <>
           {/* Rótulos de vidrio: la hora elegida y las señales de esa hora */}
+          {/* Celular: la hora con flechas; las señales van debajo, a lo ancho */}
+          <div className={s.movilNav}>
+            <button type="button" className={s.flecha} onClick={() => mover(-1)} aria-label="Hora anterior">
+              ‹
+            </button>
+            <div className={s.centro} aria-live="polite">
+              <h2 className="t-24">{titulo}</h2>
+              <span className={s.horaSub}>{momento(h)}</span>
+            </div>
+            <button type="button" className={s.flecha} onClick={() => mover(1)} aria-label="Hora siguiente">
+              ›
+            </button>
+          </div>
           <div className={cx(s.rotulos, s.rotulosPar, s.cabezaPc)}>
             <div className={vidrio} aria-live="polite">
               <span className={s.rotuloSub}>{momento(h)}</span>
@@ -108,18 +121,6 @@ export function EscenaHogar({
                 <span>Sin señal fuerte a esta hora</span>
               )}
             </div>
-          </div>
-          <div className={s.movilNav}>
-            <button type="button" className={s.flecha} onClick={() => mover(-1)} aria-label="Hora anterior">
-              ‹
-            </button>
-            <div className={s.centro} aria-live="polite">
-              <h2 className="t-24">{titulo}</h2>
-              <span className={s.horaSub}>{momento(h)}</span>
-            </div>
-            <button type="button" className={s.flecha} onClick={() => mover(1)} aria-label="Hora siguiente">
-              ›
-            </button>
           </div>
         </>
       )}
