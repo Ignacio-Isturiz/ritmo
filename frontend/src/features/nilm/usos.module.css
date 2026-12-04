@@ -146,3 +146,16 @@
     flex-shrink: 0;
   }
 }
+/*
+ * Pantalla completa: «En qué se va» siempre entera; los avisos toman el alto que queda y, si hay más
+ * de los que caben, se desplazan dentro de su tarjeta.
+ */
+@media (min-width: 1280px) and (min-height: 860px) {
+  .inicio {
+    flex: none;
+  }
+  .avisosInicio {
+    flex: 1 1 0;
+    min-height: 140px;
+  }
+}

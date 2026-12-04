@@ -28,8 +28,11 @@
   .monto {
     font-size: var(--fs-15);
   }
+  /* Sin el cuadro de color (solo PC): concepto a la izquierda y monto a la derecha */
   .linea {
     padding: 10px 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
   }
 }
 .dosCifras {

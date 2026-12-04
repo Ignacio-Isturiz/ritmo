@@ -67,8 +67,9 @@ function encuadre(b: Barrio, u: number, conRotulos: boolean, cimaY: number | nul
   const centro = (izq + caja.x1) / 2;
   const mitad = (caja.x1 - izq) / 2 + 6 * u;
   // Arriba solo se reserva lugar para la marca del hogar elegido si sobresale de las casas
-  const y0 = Math.min(caja.y0 - 8 * u, cimaY == null ? Infinity : cimaY - 6 - 44 * u);
-  const y1 = Math.max(caja.y1, ...etiquetas.map((e) => e.y + 5 * u)) + 6 * u;
+  // Mismo aire arriba y abajo (16 px), para que el barrio no quede pegado a la tira de horas
+  const y0 = Math.min(caja.y0 - 16 * u, cimaY == null ? Infinity : cimaY - 6 - 48 * u);
+  const y1 = Math.max(caja.y1, ...etiquetas.map((e) => e.y + 5 * u)) + 16 * u;
   return `${(centro - mitad).toFixed(1)} ${y0.toFixed(1)} ${(2 * mitad).toFixed(1)} ${(y1 - y0).toFixed(1)}`;
 }
 

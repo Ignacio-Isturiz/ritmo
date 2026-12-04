@@ -224,6 +224,16 @@
   min-width: 0;
   line-height: 20px;
 }
+/* Barrio: rótulos bajos para que el dibujo tenga más alto */
+.rotuloCompacto {
+  padding: 8px 14px;
+}
+.rotuloLinea {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 10px;
+  white-space: nowrap;
+}
 .rotulo h2,
 .rotuloSub {
   font-family: var(--font-ui);

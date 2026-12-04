@@ -137,16 +137,16 @@ function Contenido({ hogares, sistema }: { hogares: HogarDatos[]; sistema: Siste
             hogares={hogares}
             rotulo={
               <>
-                <span id="sel">Hogar seleccionado</span>
                 <span className={p.selTitulo} aria-live="polite">
+                  <span className="sr-only">Hogar seleccionado: </span>
                   {h.id} · {SEGMENTOS[h.segmento].nombre}
                 </span>
                 <span>
-                  ICE {num(h.ice, 1)} · {num(h.kwhMes)} kWh/mes · mora {pct(h.mora.prob)}
+                  ICE {num(h.ice, 1)} · {num(h.kwhMes)} kWh/mes · mora {pct(h.mora.prob)} ·{' '}
+                  <Link to={abrirFicha} state={{ desde: 'panel' }} style={{ whiteSpace: 'nowrap' }}>
+                    Abrir ficha ›
+                  </Link>
                 </span>
-                <Link to={abrirFicha} state={{ desde: 'panel' }}>
-                  Abrir ficha ›
-                </Link>
               </>
             }
           />
