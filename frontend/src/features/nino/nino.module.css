@@ -452,6 +452,12 @@
   color: var(--orange-ink);
 }
 
+/* Tableta: los cuatro escenarios caben en una fila */
+@media (min-width: 560px) and (max-width: 1023px) {
+  .recorte .pastillas {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
 /* Celular: cifras en dos columnas y el número de cada casa más compacto */
 @media (max-width: 1023px) {
   .cifras {
@@ -463,6 +469,7 @@
   .pastillas {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-self: stretch;
   }
   .pastilla {
     justify-content: center;

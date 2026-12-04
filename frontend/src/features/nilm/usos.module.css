@@ -36,6 +36,18 @@
   font-weight: 700;
   white-space: nowrap;
 }
+/* Celular: el chip baja bajo la frase para que el título y la frase usen todo el ancho */
+@media (max-width: 639px) {
+  .cabeza {
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 8px;
+  }
+  .cabeza > .chip {
+    grid-column: 2;
+    justify-self: start;
+    height: 26px;
+  }
+}
 .mosaicoCaja {
   position: relative;
   flex-shrink: 0;

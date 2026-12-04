@@ -31,8 +31,14 @@
     flex-shrink: 0;
   }
 }
-/* PC estrecho o con zoom: cifras en 3 + 2 para que cada una quepa con su unidad */
-@media (min-width: 1024px) and (max-width: 1279px) {
+/* Celular: cifras de dos en dos; la que queda sola ocupa todo el ancho */
+@media (max-width: 639px) {
+  .kpis > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+/* Tableta, PC estrecho o con zoom: cifras en 3 + 2 para que cada una quepa con su unidad */
+@media (min-width: 640px) and (max-width: 1279px) {
   .kpis {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
@@ -147,6 +153,18 @@
 .cabezaNota {
   margin-left: auto;
   white-space: nowrap;
+}
+/* Celular: la nota baja bajo el título */
+@media (max-width: 1023px) {
+  .cabeza:has(> .cabezaNota) {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .cabezaNota {
+    margin-left: 0;
+    flex-basis: 100%;
+    white-space: normal;
+  }
 }
 .rankCaja {
   flex: 1 1 auto;

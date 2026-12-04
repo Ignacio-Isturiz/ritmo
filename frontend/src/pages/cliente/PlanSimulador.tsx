@@ -106,7 +106,9 @@ function Contenido({ h }: { h: HogarCliente }) {
               Si sigo igual
             </span>
             <span role="columnheader" className={cx(s.cab, s.cabPlan)} aria-live="polite">
-              Si cumplo {pctTxt.replace(' ', ' ')}
+              {/* En celular la columna es angosta: «Al 60 %» cabe sin cortarse */}
+              <span className="solo-movil">Al</span>
+              <span className="solo-pc">Si cumplo</span> {pctTxt.replace(' ', ' ')}
             </span>
           </div>
           {filas.map((f) => (
@@ -153,6 +155,9 @@ function Contenido({ h }: { h: HogarCliente }) {
             {capital(mesAnio(ref.mes))} ({num(ref.kwh)} kWh) como punto de partida · tarifa {pesos(h.tarifa)}
             /kWh · plan completo = {num(h.ahorro.kwhMes, 1)} kWh/mes · alza por El Niño del análisis del
             equipo.
+          </span>
+          <span className="solo-movil">
+            Parte de {mesAnio(ref.mes)} ({num(ref.kwh)} kWh) y de tu tarifa: {pesos(h.tarifa)}/kWh.
           </span>
         </Aviso>
       </div>

@@ -295,6 +295,15 @@
 .cifraGrande {
   row-gap: 0;
 }
+/* La pone Cifra cuando la unidad no cabe al lado sin encoger mucho el número */
+.cifra[data-apilada] {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.cifra[data-apilada] .cifraUnidad {
+  flex-basis: 100%;
+  margin-top: 0;
+}
 @media (max-width: 1023px) {
   .cifra:not(.cifraGrande) .cifraNum {
     font-size: calc(var(--fs-24) * var(--ajuste, 1));

@@ -369,17 +369,24 @@ function useAjusteAncho(
     const n = numero.current;
     const padre = el?.parentElement;
     if (!el || !n || !padre || typeof ResizeObserver === 'undefined') return;
-    // La cifra y su unidad van siempre en una línea: si no caben, solo el número se achica.
+    // La cifra y su unidad van en una línea. Si no caben, el número se achica un poco; si tuviera que
+    // achicarse mucho (unidad larga en tarjeta estrecha), la unidad baja a la línea de abajo.
     let natural = 0;
     let resto = 0;
     const medir = () => {
       el.style.removeProperty('--ajuste');
+      delete el.dataset.apilada;
       natural = n.scrollWidth;
       resto = Math.max(0, el.scrollWidth - natural);
     };
     const ajustar = () => {
       const cs = getComputedStyle(padre);
-      const libre = padre.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - resto;
+      const ancho = padre.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const enLinea = ancho - resto;
+      const apilar = resto > 0 && natural > enLinea && (enLinea <= 0 || enLinea / natural < 0.6);
+      if (apilar) el.dataset.apilada = '';
+      else delete el.dataset.apilada;
+      const libre = apilar ? ancho : enLinea;
       if (natural > libre && libre > 0) el.style.setProperty('--ajuste', (libre / natural).toFixed(3));
       else el.style.removeProperty('--ajuste');
     };

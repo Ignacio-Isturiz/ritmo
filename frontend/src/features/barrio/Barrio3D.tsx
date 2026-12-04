@@ -50,6 +50,8 @@ const TINTA = '#0E2A1C';
 
 /** Ancho aproximado de un carácter de los nombres de segmento (15 px, negrita), en px. */
 const ANCHO_LETRA = 8.8;
+/** Ancho mínimo del dibujo, en px, para mostrar los nombres de segmento sin que se monten. */
+const ANCHO_CON_ROTULOS = 520;
 
 /**
  * Encuadre del dibujo: centrado en las casas y con espacio justo para los nombres de segmento (que
@@ -80,10 +82,14 @@ function encuadre(b: Barrio, u: number, conRotulos: boolean, cimaY: number | nul
 function useEncuadre(
   ref: RefObject<SVGSVGElement | null>,
   b: Barrio,
-  conRotulos: boolean,
+  permitirRotulos: boolean,
   cimaY: number | null,
-): { u: number; viewBox: string } {
+): { u: number; viewBox: string; conRotulos: boolean } {
   const [u, setU] = useState(1);
+  const [ancho, setAncho] = useState(0);
+  // En un dibujo angosto (celular) los nombres de segmento se montarían unos sobre otros: no se
+  // dibujan, y el globo de cada casa ya dice su segmento.
+  const conRotulos = permitirRotulos && ancho >= ANCHO_CON_ROTULOS;
   const viewBox = encuadre(b, u, conRotulos, cimaY);
   useLayoutEffect(() => {
     const el = ref.current;
@@ -91,6 +97,7 @@ function useEncuadre(
     const [, , w, h] = viewBox.split(' ').map(Number);
     const medir = () => {
       const r = el.getBoundingClientRect();
+      setAncho(Math.round(r.width));
       const escala = Math.min(r.width / w, r.height / h);
       // Solo cambia si la diferencia se nota: el encuadre depende de u y no debe oscilar
       if (escala > 0) setU((p) => (Math.abs(1 / escala - p) / p > 0.01 ? 1 / escala : p));
@@ -100,7 +107,7 @@ function useEncuadre(
     ro.observe(el);
     return () => ro.disconnect();
   }, [ref, viewBox]);
-  return { u, viewBox };
+  return { u, viewBox, conRotulos };
 }
 
 /** Marca del hogar elegido: una etiqueta lima con estrella que apunta al techo de la casa. */
@@ -156,7 +163,12 @@ export function Barrio3D({
   const porId = useMemo(() => new Map(casas.map((c) => [c.id, c])), [casas]);
   const segSenalado = senalada ? porId.get(senalada)?.segmento : undefined;
   const cima = barrio.figuras.find((f) => f.tipo === 'zona' && f.hogar === seleccion);
-  const { u, viewBox } = useEncuadre(ref, barrio, !soloVer, seleccion ? (cima?.cy ?? null) : null);
+  const { u, viewBox, conRotulos } = useEncuadre(
+    ref,
+    barrio,
+    !soloVer,
+    seleccion ? (cima?.cy ?? null) : null,
+  );
 
   useGSAP(
     () => {
@@ -253,7 +265,7 @@ export function Barrio3D({
           />
         );
       })}
-      {(soloVer ? [] : barrio.etiquetas).map((e) => (
+      {(conRotulos ? barrio.etiquetas : []).map((e) => (
         <text
           key={e.segmento}
           x={e.x}

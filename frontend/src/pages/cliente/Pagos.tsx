@@ -22,6 +22,7 @@ function Pesos56({ valor }: { valor: number }) {
         </span>
       }
       textoPrefijo="$"
+      grandeEnMovil
     />
   );
 }
