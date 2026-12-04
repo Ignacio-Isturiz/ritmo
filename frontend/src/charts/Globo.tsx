@@ -51,15 +51,22 @@ export function useGlobo<T extends HTMLElement = HTMLDivElement>(externo?: RefOb
 function Globo({ x, y, l, ancho }: Estado & { ancho: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const [izq, setIzq] = useState<number | null>(null);
+  const [abajo, setAbajo] = useState(false);
   useLayoutEffect(() => {
-    const w = ref.current?.offsetWidth ?? 0;
+    const el = ref.current;
+    const w = el?.offsetWidth ?? 0;
     const max = Number.isFinite(ancho) ? ancho - w - 4 : Infinity;
     setIzq(Math.max(4, Math.min(max, x - w / 2)));
-  }, [x, ancho, l]);
+    // Arriba de la marca si cabe en la pantalla; si no, debajo (nunca empuja la hoja hacia abajo)
+    const padre = el?.offsetParent?.getBoundingClientRect();
+    const arriba = (padre?.top ?? 0) + y - (el?.offsetHeight ?? 0) - 16;
+    const minimo = el?.closest('#contenido')?.getBoundingClientRect().top ?? 0;
+    setAbajo(arriba < minimo);
+  }, [x, y, ancho, l]);
   return (
     <div
       ref={ref}
-      className={[s.globo, y < 90 ? s.globoAbajo : ''].filter(Boolean).join(' ')}
+      className={[s.globo, abajo ? s.globoAbajo : ''].filter(Boolean).join(' ')}
       style={{ left: izq ?? x, top: y, ['--tx' as string]: izq == null ? '-50%' : '0px' }}
       aria-hidden="true"
     >

@@ -121,7 +121,7 @@ function Contenido({ h }: { h: HogarCliente }) {
         <UsosCard h={h} className={usos.inicio} nombresCortos />
         <AlertCard
           titulo="Avisos"
-          className="solo-pc"
+          className={usos.avisosInicio}
           enlace={{ to: RUTAS.cliente.pistas, texto: 'Ver pistas' }}
           items={avisosDe(h)}
           vacio="Nada pendiente por ahora."

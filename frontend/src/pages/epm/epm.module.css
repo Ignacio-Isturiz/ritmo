@@ -59,7 +59,29 @@
   }
   .lateral > .alertasCard {
     flex: 1 1 0;
-    min-height: 160px;
+    min-height: 150px;
+    padding-block: 14px;
+  }
+  /*
+   * Alto fijo: solo se ven las alertas que caben enteras. Las demás pasan a una segunda columna oculta
+   * (siguen en la página para el lector de pantalla y el teclado, y en «Ver todas»).
+   */
+  .lateral > .alertasCard ul {
+    flex-wrap: wrap;
+    align-content: flex-start;
+    column-gap: 48px;
+    overflow: hidden;
+  }
+  /* Las filas visibles se reparten el alto libre de la tarjeta */
+  .lateral > .alertasCard ul > li {
+    width: 100%;
+    flex: 1 0 auto;
+    display: flex;
+    align-items: center;
+  }
+  .lateral > .alertasCard ul > li > * {
+    flex: 1;
+    padding-block: 6px;
   }
 }
 .selTitulo {

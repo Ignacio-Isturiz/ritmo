@@ -93,14 +93,15 @@ export function BarrioCard({ casas, perfilPromedio, seleccion, onSeleccion, hoga
     >
       {/* Rótulos de vidrio sobre la escena (el vidrio solo existe aquí y en la casa) */}
       <div className={s.rotulos}>
-        <div className={cx('vidrio', !noche && 'vidrio-dia', s.rotulo)}>
+        <div className={cx('vidrio', !noche && 'vidrio-dia', s.rotulo, s.rotuloCompacto, s.rotuloLinea)}>
           <h2 id="barrio-titulo" className={s.rotuloSub}>
-            Barrio de ritmos
+            Barrio de ritmos<span className="sr-only">: toca una casa para leerla</span>
           </h2>
           <span className={s.rotuloCifra}>{hora(h)}</span>
-          <span className={s.rotuloSub}>Toca una casa para leerla</span>
         </div>
-        {rotulo && <div className={cx('vidrio', !noche && 'vidrio-dia', s.rotulo)}>{rotulo}</div>}
+        {rotulo && (
+          <div className={cx('vidrio', !noche && 'vidrio-dia', s.rotulo, s.rotuloCompacto)}>{rotulo}</div>
+        )}
       </div>
       <div ref={lienzo} className={s.lienzo}>
         <Barrio3D
